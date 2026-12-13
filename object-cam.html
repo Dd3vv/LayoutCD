@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OBJECT-CAM // LIVE WEB ENGINE</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #04060b;
+      color: #00f0ff;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    header {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+    header span { font-family: 'Orbitron', sans-serif; font-size: 1rem; }
+    a.back {
+      color: #00f0ff;
+      text-decoration: none;
+      border: 1px solid #00f0ff;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.8rem;
+    }
+    .viewport {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 4 / 3;
+      background: #0a101c;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      overflow: hidden;
+    }
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin-top: 0.9rem;
+      width: 100%;
+      max-width: 760px;
+    }
+    button {
+      min-height: 46px;
+      background: #00f0ff;
+      color: #04060b;
+      border: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    button.secondary {
+      background: transparent;
+      color: #00f0ff;
+      border: 1px solid #00f0ff;
+    }
+    #status { margin-top: 0.75rem; font-size: 0.85rem; color: #00ff9d; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <span>OBJECT-CAM // WEB</span>
+    <a href="/" class="back">← VAULT</a>
+  </header>
+
+  <div class="viewport">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn">▶ Start Camera</button>
+    <button id="flipBtn" class="secondary">↻ Flip Camera</button>
+  </div>
+  <div id="status">Loading AI Object Detection Model...</div>
+  <script type="module">
+    import { ObjectDetector, FilesetResolver } from "https://jsdelivr.net";
+
+    const video = document.getElementById("webcam");
+    const canvas = document.getElementById("overlay");
+    const ctx = canvas.getContext("2d");
+    const statusEl = document.getElementById("status");
+    const startBtn = document.getElementById("startBtn");
+    const flipBtn = document.getElementById("flipBtn");
+
+    let detector = null;
+    let facingMode = "environment";
+    let stream = null;
+    let lastVideoTime = -1;
+
+    async function initModel() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://jsdelivr.net"
+        );
+        detector = await ObjectDetector.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://googleapis.com",
+            delegate: "GPU"
+          },
+          scoreThreshold: 0.45,
+          runningMode: "VIDEO"
+        });
+        statusEl.textContent = "MODEL READY // TAP START CAMERA";
+      } catch (err) {
+        statusEl.textContent = "MODEL LOAD ERROR: " + err.message;
+      }
+    }
+
+    async function startCamera() {
+      if (!detector) return;
+      if (stream) stream.getTracks().forEach(t => t.stop());
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.onloadeddata = () => {
+          statusEl.textContent = "● LIVE OBJECT TRACKING ACTIVE";
+          requestAnimationFrame(predictLoop);
+        };
+      } catch (err) {
+        statusEl.textContent = "CAMERA ACCESS DENIED OR UNAVAILABLE";
+      }
+    }
+
+    function predictLoop() {
+      if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const results = detector.detectForVideo(video, performance.now());
+        results.detections.forEach(det => {
+          const box = det.boundingBox;
+          const cat = det.categories[0];
+          const label = cat.categoryName.toUpperCase() + " " + Math.round(cat.score * 100) + "%";
+
+          ctx.strokeStyle = "#00f0ff";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(box.originX, box.originY, box.width, box.height);
+
+          ctx.fillStyle = "#00f0ff";
+          ctx.font = "bold 16px monospace";
+          const textW = ctx.measureText(label).width + 10;
+          ctx.fillRect(box.originX, Math.max(0, box.originY - 24), textW, 24);
+
+          ctx.fillStyle = "#04060b";
+          ctx.fillText(label, box.originX + 5, Math.max(17, box.originY - 6));
+        });
+      }
+      requestAnimationFrame(predictLoop);
+    }
+
+    startBtn.addEventListener("click", startCamera);
+    flipBtn.addEventListener("click", () => {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      startCamera();
+    });
+
+    initModel();
+  </script>
+</body>
+</html>
