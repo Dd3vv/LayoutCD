@@ -33,7 +33,6 @@
       overflow-x: hidden;
     }
 
-    /* Subtle CRT scanline overlay */
     body::after {
       content: "";
       position: fixed;
@@ -94,7 +93,7 @@
     h1 {
       font-family: 'Orbitron', sans-serif;
       font-size: clamp(1.8rem, 4vw, 2.5rem);
-      font-weight: 900;
+      font-weight: 800;
       letter-spacing: 3px;
       text-transform: uppercase;
       background: linear-gradient(90deg, #ffffff, var(--cyan));
@@ -236,61 +235,40 @@
         <div class="status"><span class="pulse"></span> SYSTEM ONLINE // Dd3vv UPLINK ACTIVE</div>
         <h1>Cyber Vault</h1>
       </div>
-      <a id="github-profile-link" href="https://github.com" target="_blank" class="profile-btn">GitHub // Dd3vv ↗</a>
+      <a href="https://github.com" target="_blank" class="profile-btn">GitHub // Dd3vv ↗</a>
     </header>
 
-    <main id="project-grid" class="grid"></main>
+    <main class="grid">
+      <!-- Project 1: Cam2.py -->
+      <article class="card">
+        <div>
+          <span class="tag">PYTHON // MEDIAPIPE // CV2</span>
+          <h2>Cam2.py — Gesture FX</h2>
+          <p>Real-time webcam gesture recognition engine with MediaPipe Holistic tracking, spatial audio, and anime visual shaders (Black Flash, Hollow Purple, Diavolo Loop).</p>
+        </div>
+        <div class="actions">
+          <a href="https://github.com" target="_blank" class="btn btn-live">View Code</a>
+          <a href="https://github.com" target="_blank" class="btn btn-dl">Download ZIP</a>
+        </div>
+      </article>
+
+      <!-- Project 2: object-cam.py -->
+      <article class="card">
+        <div>
+          <span class="tag">PYTHON // COMPUTER VISION</span>
+          <h2>object-cam.py</h2>
+          <p>Real-time camera object detection and tracking pipeline built with OpenCV and Python.</p>
+        </div>
+        <div class="actions">
+          <a href="https://github.com" target="_blank" class="btn btn-live">View Code</a>
+          <a href="https://github.com" target="_blank" class="btn btn-dl">Download ZIP</a>
+        </div>
+      </article>
+    </main>
 
     <footer>
       [ TERMINAL READY // ALL MODULES VERIFIED ]
     </footer>
   </div>
-
-  <script>
-    const GITHUB_USERNAME = "Dd3vv";
-
-    const PROJECTS = [
-      {
-        tag: "PYTHON // MEDIAPIPE // CV2",
-        title: "Cam2.py — Gesture FX",
-        description: "Real-time webcam gesture recognition engine with MediaPipe Holistic tracking, spatial audio, and anime visual shaders (Black Flash, Hollow Purple, Diavolo Loop).",
-        repo: "Cam2",
-        filePath: "Cam2.py"
-      },
-      {
-        tag: "PYTHON // COMPUTER VISION",
-        title: "object-cam.py",
-        description: "Real-time camera object detection and tracking pipeline built with OpenCV and Python.",
-        repo: "Object-Cam",
-        filePath: "object-cam.py"
-      }
-    ];
-
-    document.getElementById("github-profile-link").href = "https://github.com" + GITHUB_USERNAME;
-
-    const grid = document.getElementById("project-grid");
-    PROJECTS.forEach(project => {
-      const codeUrl = project.filePath
-        ? "https://github.com" + GITHUB_USERNAME + "/" + project.repo + "/blob/main/" + project.filePath
-        : "https://github.com" + GITHUB_USERNAME + "/" + project.repo;
-
-      const zipUrl = "https://github.com" + GITHUB_USERNAME + "/" + project.repo + "/archive/refs/heads/main.zip";
-
-      const card = document.createElement("article");
-      card.className = "card";
-      card.innerHTML = `
-        <div>
-          <span class="tag">${project.tag}</span>
-          <h2>${project.title}</h2>
-          <p>${project.description}</p>
-        </div>
-        <div class="actions">
-          <a href="${codeUrl}" target="_blank" class="btn btn-live">View Code</a>
-          <a href="${zipUrl}" target="_blank" class="btn btn-dl">Download ZIP</a>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  </script>
 </body>
 </html>
