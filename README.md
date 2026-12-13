@@ -1,6 +1,6 @@
 # LayoutCD
 Just a Layout nothing much.
-[layoutcd.html](https://github.com/user-attachments/files/36288187/layoutcd.html)
+[index.html](https://github.com/user-attachments/files/36288187/layoutcd.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
