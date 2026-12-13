@@ -266,15 +266,15 @@
       }
     ];
 
-    document.getElementById("github-profile-link").href = `https://github.com{GITHUB_USERNAME}`;
+    document.getElementById("github-profile-link").href = "https://github.com" + GITHUB_USERNAME;
 
     const grid = document.getElementById("project-grid");
     PROJECTS.forEach(project => {
       const codeUrl = project.filePath
-        ? `https://github.com{GITHUB_USERNAME}/${project.repo}/blob/main/${project.filePath}`
-        : `https://github.com{GITHUB_USERNAME}/${project.repo}`;
+        ? "https://github.com" + GITHUB_USERNAME + "/" + project.repo + "/blob/main/" + project.filePath
+        : "https://github.com" + GITHUB_USERNAME + "/" + project.repo;
 
-      const zipUrl = `https://github.com{GITHUB_USERNAME}/${project.repo}/archive/refs/heads/main.zip`;
+      const zipUrl = "https://github.com" + GITHUB_USERNAME + "/" + project.repo + "/archive/refs/heads/main.zip";
 
       const card = document.createElement("article");
       card.className = "card";
