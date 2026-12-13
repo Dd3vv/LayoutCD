@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CAM2 // GESTURE FX ENGINE</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #04060b;
+      color: #00f0ff;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    header {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+    header span { font-family: 'Orbitron', sans-serif; font-size: 1rem; }
+    a.back {
+      color: #00f0ff;
+      text-decoration: none;
+      border: 1px solid #00f0ff;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.8rem;
+    }
+    .viewport {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 4 / 3;
+      background: #0a101c;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      overflow: hidden;
+    }
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+      width: 100%;
+      max-width: 760px;
+    }
+    .fx-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      width: 100%;
+      max-width: 760px;
+    }
+    button {
+      min-height: 44px;
+      background: #00f0ff;
+      color: #04060b;
+      border: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    button.secondary { background: transparent; color: #00f0ff; border: 1px solid #00f0ff; }
+    button.fx-bf { background: rgba(255, 20, 60, 0.18); color: #ff2a55; border: 1px solid #ff2a55; }
+    button.fx-hp { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid #c084fc; }
+    button.fx-dl { background: rgba(0, 255, 157, 0.15); color: #00ff9d; border: 1px solid #00ff9d; }
+    #status { margin-top: 0.7rem; font-size: 0.82rem; color: #00ff9d; text-align: center; }
+    .guide {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: #7c8da6;
+      text-align: center;
+      max-width: 760px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span>CAM2 // GESTURE FX</span>
+    <a href="/" class="back">← VAULT</a>
+  </header>
+
+  <div class="viewport">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="fxCanvas"></canvas>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn">▶ Start Camera + Audio</button>
+    <button id="flipBtn" class="secondary">↻ Flip Camera</button>
+  </div>
+
+  <div class="fx-bar">
+    <button class="fx-bf" id="btnBF">✊ Black Flash</button>
+    <button class="fx-hp" id="btnHP">✌️ Hollow Purple</button>
+    <button class="fx-dl" id="btnDL">🖐️ Diavolo Loop</button>
+  </div>
+
+  <div id="status">Loading MediaPipe Hand Engine...</div>
+  <div class="guide">Gestures: ✊ Fist = Black Flash • ✌️ Peace = Hollow Purple • 🖐️ Open Hand = Diavolo Loop (or tap buttons above)</div>
+  <script type="module">
+    import { HandLandmarker, FilesetResolver } from "https://jsdelivr.net";
+
+    const video = document.getElementById("webcam");
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    const statusEl = document.getElementById("status");
+    const startBtn = document.getElementById("startBtn");
+    const flipBtn = document.getElementById("flipBtn");
+
+    let handLandmarker = null;
+    let facingMode = "user";
+    let stream = null;
+    let audioCtx = null;
+
+    let activeEffect = null;
+    let effectTimer = 0;
+    let lastTrigger = 0;
+    let handPos = { x: 0.5, y: 0.5 };
+    const trailBuffer = [];
+    const offscreen = document.createElement("canvas");
+    const offCtx = offscreen.getContext("2d");
+
+    function playSound(type) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (type === "BLACK_FLASH") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      } else if (type === "HOLLOW_PURPLE") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(90, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.6);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.45);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+      }
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.65);
+    }
+
+    function triggerEffect(name) {
+      activeEffect = name;
+      effectTimer = 45;
+      lastTrigger = performance.now();
+      playSound(name);
+      statusEl.textContent = "⚡ ACTIVE FX: " + name.replace("_", " ");
+    }
+
+    document.getElementById("btnBF").addEventListener("click", () => triggerEffect("BLACK_FLASH"));
+    document.getElementById("btnHP").addEventListener("click", () => triggerEffect("HOLLOW_PURPLE"));
+    document.getElementById("btnDL").addEventListener("click", () => triggerEffect("DIAVOLO_LOOP"));
+
+    async function init() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://jsdelivr.net"
+        );
+        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://googleapis.com",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 1
+        });
+        statusEl.textContent = "ENGINE READY // TAP START CAMERA";
+      } catch (err) {
+        statusEl.textContent = "MODEL LOAD ERROR: " + err.message;
+      }
+    }
+
+    async function startCamera() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (stream) stream.getTracks().forEach(t => t.stop());
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.onloadeddata = () => {
+          statusEl.textContent = "● GESTURE TRACKING ONLINE";
+          requestAnimationFrame(renderLoop);
+        };
+      } catch (e) {
+        statusEl.textContent = "CAMERA PERMISSION BLOCKED";
+      }
+    }
+
+    function countExtendedFingers(lm) {
+      let count = 0;
+      const tips =;
+      const pips =;
+      for (let i = 0; i < 4; i++) {
+        if (lm[tips[i]].y < lm[pips[i]].y) count++;
+      }
+      if (Math.abs(lm[4].x - lm[2].x) > 0.05) count++;
+      return count;
+    }
+
+    function drawBlackFlash(w, h) {
+      ctx.fillStyle = "rgba(10, 0, 5, 0.45)";
+      ctx.fillRect(0, 0, w, h);
+      const cx = handPos.x * w;
+      const cy = handPos.y * h;
+
+      for (let b = 0; b < 10; b++) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        let x = cx;
+        let y = cy;
+        for (let s = 0; s < 6; s++) {
+          x += (Math.random() - 0.5) * 140;
+          y += (Math.random() - 0.5) * 140;
+          ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = b % 2 === 0 ? "#ff1744" : "#000000";
+        ctx.lineWidth = b % 2 === 0 ? 4 : 7;
+        ctx.stroke();
+      }
+    }
+
+    function drawHollowPurple(w, h) {
+      const cx = handPos.x * w;
+      const cy = handPos.y * h;
+      const radius = 55 + Math.sin(effectTimer * 0.3) * 12;
+
+      const grad = ctx.createRadialGradient(cx, cy, 5, cx, cy, radius * 1.8);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.3, "#d946ef");
+      grad.addColorStop(0.7, "#6b21a8");
+      grad.addColorStop(1, "rgba(107, 33, 168, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawDiavoloLoop(w, h) {
+      trailBuffer.forEach((frame, idx) => {
+        ctx.save();
+        ctx.globalAlpha = (idx + 1) / (trailBuffer.length * 2.2);
+        const shift = (trailBuffer.length - idx) * 14;
+        ctx.drawImage(frame, shift, Math.sin(idx) * 6, w, h);
+        ctx.restore();
+      });
+      ctx.fillStyle = "rgba(255, 0, 85, 0.12)";
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function renderLoop() {
+      if (video.readyState >= 2) {
+        const w = video.videoWidth;
+        const h = video.videoHeight;
+        canvas.width = w;
+        canvas.height = h;
+        offscreen.width = w;
+        offscreen.height = h;
+
+        ctx.save();
+        if (facingMode === "user") {
+          ctx.translate(w, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(video, 0, 0, w, h);
+        ctx.restore();
+
+        offCtx.drawImage(canvas, 0, 0, w, h);
+        const snap = document.createElement("canvas");
+        snap.width = w;
+        snap.height = h;
+        snap.getContext("2d").drawImage(offscreen, 0, 0);
+        trailBuffer.push(snap);
+        if (trailBuffer.length > 10) trailBuffer.shift();
+
+        if (handLandmarker) {
+          const res = handLandmarker.detectForVideo(video, performance.now());
+          if (res.landmarks && res.landmarks.length > 0) {
+            const lm = res.landmarks[0];
+            handPos = {
+              x: facingMode === "user" ? 1 - lm[9].x : lm[9].x,
+              y: lm[9].y
+            };
+
+            const fingers = countExtendedFingers(lm);
+            const now = performance.now();
+            if (now - lastTrigger > 1200) {
+              if (fingers === 0) triggerEffect("BLACK_FLASH");
+              else if (fingers === 2) triggerEffect("HOLLOW_PURPLE");
+              else if (fingers >= 5) triggerEffect("DIAVOLO_LOOP");
+            }
+          }
+        }
+
+        if (effectTimer > 0) {
+          if (activeEffect === "BLACK_FLASH") drawBlackFlash(w, h);
+          else if (activeEffect === "HOLLOW_PURPLE") drawHollowPurple(w, h);
+          else if (activeEffect === "DIAVOLO_LOOP") drawDiavoloLoop(w, h);
+          effectTimer--;
+        }
+      }
+      requestAnimationFrame(renderLoop);
+    }
+
+    startBtn.addEventListener("click", startCamera);
+    flipBtn.addEventListener("click", () => {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      startCamera();
+    });
+
+    init();
+  </script>
+</body>
+</html>
