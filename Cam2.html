@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CAM2 // GESTURE FX ENGINE</title>
+  <title>CAM2 // HOLISTIC GESTURE FX</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -24,7 +24,7 @@
       align-items: center;
       margin-bottom: 0.8rem;
     }
-    header span { font-weight: 800; font-size: 1.05rem; letter-spacing: 1.5px; }
+    header span { font-weight: 800; font-size: 1rem; letter-spacing: 1.5px; }
     a.back {
       color: #00f0ff;
       text-decoration: none;
@@ -42,13 +42,7 @@
       overflow: hidden;
       box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
     }
-    video, canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -70,144 +64,118 @@
     }
     button.secondary { background: transparent; color: #00f0ff; border: 1px solid #00f0ff; }
     #status { margin-top: 0.8rem; font-size: 0.88rem; color: #00ff9d; text-align: center; font-weight: bold; }
-    .guide {
-      margin-top: 0.45rem;
-      font-size: 0.78rem;
-      color: #7c8da6;
-      text-align: center;
-      max-width: 760px;
-    }
+    .guide { margin-top: 0.45rem; font-size: 0.76rem; color: #7c8da6; text-align: center; max-width: 760px; line-height: 1.4; }
   </style>
 </head>
 <body>
   <header>
-    <span>CAM2 // GESTURE FX</span>
+    <span>CAM2 // DUAL HAND + FACE FX</span>
     <a href="/" class="back">← VAULT</a>
   </header>
-
   <div class="viewport">
     <video id="webcam" autoplay playsinline muted></video>
     <canvas id="fxCanvas"></canvas>
   </div>
-
   <div class="controls">
     <button id="startBtn">▶ Start Camera + Audio</button>
     <button id="flipBtn" class="secondary">↻ Flip Camera</button>
   </div>
+  <div id="status">Loading Dual-Hand & Face Vision Models...</div>
+  <div class="guide">☝️ 1 Finger Each Hand = Blue + Red (Touch Tips = Hollow Purple) • ✊ Fist = Black Flash • 🖐️ Open Hand = Diavolo Loop</div>
 
-  <div id="status">Loading Hand Tracking Engine...</div>
-  <div class="guide">✊ Fist = Black Flash • ✌️ Peace = Hollow Purple • 🖐️ Open Hand = Diavolo Loop</div>
   <script type="module">
     const CDN_BASE = "https:/" + "/cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
     const HOST = "storage." + "googleapis" + ".com";
-    const MODEL_URL = "https://" + HOST + "/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+    const HAND_MODEL = "https://" + HOST + "/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+    const FACE_MODEL = "https://" + HOST + "/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
     const video = document.getElementById("webcam");
     const canvas = document.getElementById("fxCanvas");
     const ctx = canvas.getContext("2d");
     const statusEl = document.getElementById("status");
-    const startBtn = document.getElementById("startBtn");
-    const flipBtn = document.getElementById("flipBtn");
 
-    let handLandmarker = null;
-    let facingMode = "user";
-    let stream = null;
-    let audioCtx = null;
-
-    let activeEffect = null;
-    let effectTimer = 0;
-    const maxTimer = 55;
-    let lastTrigger = 0;
-    let smoothHand = { x: 0.5, y: 0.5 };
+    let handLandmarker = null, faceLandmarker = null;
+    let facingMode = "user", stream = null, audioCtx = null;
+    let activeEffect = null, effectTimer = 0, lastTrigger = 0;
+    const maxTimer = 60;
+    let fxCenter = { x: 0.5, y: 0.5 };
     const trailBuffer = [];
     const offscreen = document.createElement("canvas");
     const offCtx = offscreen.getContext("2d");
 
-    const HAND_CONNECTIONS = new Array(
-      new Array(0, 1), new Array(1, 2), new Array(2, 3), new Array(3, 4),
-      new Array(0, 5), new Array(5, 6), new Array(6, 7), new Array(7, 8),
-      new Array(5, 9), new Array(9, 10), new Array(10, 11), new Array(11, 12),
-      new Array(9, 13), new Array(13, 14), new Array(14, 15), new Array(15, 16),
-      new Array(13, 17), new Array(17, 18), new Array(18, 19), new Array(19, 20),
-      new Array(0, 17)
+    const HAND_LINKS = new Array(
+      new Array(0,1),new Array(1,2),new Array(2,3),new Array(3,4),
+      new Array(0,5),new Array(5,6),new Array(6,7),new Array(7,8),
+      new Array(5,9),new Array(9,10),new Array(10,11),new Array(11,12),
+      new Array(9,13),new Array(13,14),new Array(14,15),new Array(15,16),
+      new Array(13,17),new Array(17,18),new Array(18,19),new Array(19,20),new Array(0,17)
     );
-
+    const FACE_OVAL = new Array(10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109,10);
     function unlockAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    function playFXSound(type) {
+    function playSound(type) {
       unlockAudio();
       const now = audioCtx.currentTime;
-
       if (type === "BLACK_FLASH") {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(28, now + 0.45);
-        gain.gain.setValueAtTime(0.6, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.45);
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.5);
+        gain.gain.setValueAtTime(0.65, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.5);
       } else if (type === "HOLLOW_PURPLE") {
-        const freqs = new Array(110, 165);
-        freqs.forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = idx === 0 ? "sine" : "triangle";
-          osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 4, now + 0.55);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.85);
-          gain.gain.setValueAtTime(0.35, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.85);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.85);
+        const freqs = new Array(85, 128, 170);
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = i === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 3.5, now + 0.4);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.95);
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.95);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.95);
         });
-      } else if (type === "DIAVOLO_LOOP") {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+      } else {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(480, now);
         osc.frequency.exponentialRampToValueAtTime(42, now + 0.6);
         gain.gain.setValueAtTime(0.55, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.6);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.6);
       }
     }
 
-    function triggerEffect(name) {
+    function triggerFX(name, pos) {
       activeEffect = name;
       effectTimer = maxTimer;
       lastTrigger = performance.now();
-      playFXSound(name);
-      statusEl.textContent = "⚡ TRIGGERED: " + name.replace("_", " ");
+      if (pos) fxCenter = pos;
+      playSound(name);
+      statusEl.textContent = "⚡ ACTIVE: " + name.replace("_", " ");
     }
 
-    async function initModel() {
+    async function init() {
       try {
-        const visionPkg = await import(CDN_BASE + "/vision_bundle.mjs");
-        const vision = await visionPkg.FilesetResolver.forVisionTasks(CDN_BASE + "/wasm");
-        handLandmarker = await visionPkg.HandLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
-          runningMode: "VIDEO",
-          numHands: 1
+        const pkg = await import(CDN_BASE + "/vision_bundle.mjs");
+        const vision = await pkg.FilesetResolver.forVisionTasks(CDN_BASE + "/wasm");
+        handLandmarker = await pkg.HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: HAND_MODEL, delegate: "GPU" },
+          runningMode: "VIDEO", numHands: 2
         });
-        statusEl.textContent = "ENGINE READY // TAP START CAMERA";
-      } catch (err) {
-        statusEl.textContent = "MODEL LOAD ERROR: " + err.message;
-      }
+        faceLandmarker = await pkg.FaceLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: FACE_MODEL, delegate: "GPU" },
+          runningMode: "VIDEO", numFaces: 1
+        });
+        statusEl.textContent = "DUAL HAND + FACE ENGINE READY // TAP START";
+      } catch (e) { statusEl.textContent = "LOAD ERROR: " + e.message; }
     }
 
     async function startCamera() {
@@ -217,118 +185,117 @@
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
         video.srcObject = stream;
         video.onloadeddata = () => {
-          statusEl.textContent = "● GESTURE TRACKING ACTIVE";
-          requestAnimationFrame(renderLoop);
+          statusEl.textContent = "● HOLISTIC GRID ONLINE";
+          requestAnimationFrame(loop);
         };
-      } catch (e) {
-        statusEl.textContent = "CAMERA PERMISSION BLOCKED";
-      }
+      } catch (e) { statusEl.textContent = "CAMERA BLOCKED"; }
     }
 
-    function getFingerCount(lm) {
-      let count = 0;
-      if (lm.at(8).y < lm.at(6).y) count++;
-      if (lm.at(12).y < lm.at(10).y) count++;
-      if (lm.at(16).y < lm.at(14).y) count++;
-      if (lm.at(20).y < lm.at(18).y) count++;
-      if (Math.abs(lm.at(4).x - lm.at(2).x) > 0.06) count++;
-      return count;
-    }
+    function mapX(nx, w) { return (facingMode === "user" ? 1 - nx : nx) * w; }
 
-    function drawHandGrid(lm, w, h) {
+    function drawFaceGrid(flm, w, h) {
       ctx.save();
-      ctx.strokeStyle = "#00f0ff";
-      ctx.lineWidth = 2.5;
-      ctx.shadowColor = "#00f0ff";
-      ctx.shadowBlur = 8;
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      FACE_OVAL.forEach((idx, i) => {
+        const pt = flm.at(idx);
+        if (i === 0) ctx.moveTo(mapX(pt.x, w), pt.y * h);
+        else ctx.lineTo(mapX(pt.x, w), pt.y * h);
+      });
+      ctx.stroke();
+      const visorPts = new Array(33, 133, 362, 263, 1, 61, 291);
+      ctx.fillStyle = "#00ff9d";
+      visorPts.forEach(idx => {
+        const pt = flm.at(idx);
+        ctx.fillRect(mapX(pt.x, w) - 2, pt.y * h - 2, 4, 4);
+      });
+      ctx.restore();
+    }
 
-      HAND_CONNECTIONS.forEach(pair => {
-        const a = pair.at(0);
-        const b = pair.at(1);
-        const ax = (facingMode === "user" ? 1 - lm.at(a).x : lm.at(a).x) * w;
-        const ay = lm.at(a).y * h;
-        const bx = (facingMode === "user" ? 1 - lm.at(b).x : lm.at(b).x) * w;
-        const by = lm.at(b).y * h;
+    function drawHandGrid(lm, w, h, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+      HAND_LINKS.forEach(p => {
+        const a = lm.at(p.at(0)), b = lm.at(p.at(1));
         ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(bx, by);
+        ctx.moveTo(mapX(a.x, w), a.y * h);
+        ctx.lineTo(mapX(b.x, w), b.y * h);
         ctx.stroke();
       });
-
-      const tips = new Array(4, 8, 12, 16, 20);
-      lm.forEach((pt, idx) => {
-        const px = (facingMode === "user" ? 1 - pt.x : pt.x) * w;
-        const py = pt.y * h;
-        ctx.fillStyle = tips.includes(idx) ? "#ff2a85" : "#ffffff";
+      lm.forEach(pt => {
+        ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.arc(mapX(pt.x, w), pt.y * h, 3.5, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.restore();
     }
 
+    function drawEnergyOrb(x, y, coreColor, glowColor, radius) {
+      ctx.save();
+      const g = ctx.createRadialGradient(x, y, 2, x, y, radius);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.25, coreColor);
+      g.addColorStop(0.65, glowColor);
+      g.addColorStop(1, "transparent");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.55, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawBlackFlash(w, h) {
-      const progress = effectTimer / maxTimer;
-      if (progress > 0.78) {
+      const p = effectTimer / maxTimer;
+      if (p > 0.75) {
         ctx.save();
         ctx.globalCompositeOperation = "difference";
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, w, h);
         ctx.restore();
       }
-      ctx.fillStyle = "rgba(15, 0, 5, 0.42)";
+      ctx.fillStyle = "rgba(8, 0, 2, 0.55)";
       ctx.fillRect(0, 0, w, h);
-
-      const cx = smoothHand.x * w;
-      const cy = smoothHand.y * h;
-      for (let b = 0; b < 14; b++) {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
+      const cx = fxCenter.x * w, cy = fxCenter.y * h;
+      for (let b = 0; b < 18; b++) {
         let x = cx, y = cy;
-        for (let s = 0; s < 7; s++) {
-          x += (Math.random() - 0.5) * 180;
-          y += (Math.random() - 0.5) * 180;
-          ctx.lineTo(x, y);
+        const pts = new Array({ x, y });
+        for (let s = 0; s < 8; s++) {
+          x += (Math.random() - 0.5) * 210;
+          y += (Math.random() - 0.5) * 210;
+          pts.push({ x, y });
         }
-        ctx.strokeStyle = b % 2 === 0 ? "#ff1744" : "#000000";
-        ctx.lineWidth = b % 2 === 0 ? 3.5 : 8;
+        ctx.strokeStyle = "#ff0033";
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 4;
         ctx.stroke();
       }
     }
 
     function drawHollowPurple(w, h) {
-      const progress = 1 - (effectTimer / maxTimer);
-      const cx = smoothHand.x * w;
-      const cy = smoothHand.y * h;
-
-      if (progress < 0.35) {
-        const offset = (1 - progress / 0.35) * 130;
-        const orbs = new Array(
-          { x: cx - offset, color: "#00f0ff" },
-          { x: cx + offset, color: "#ff1744" }
-        );
-        orbs.forEach(orb => {
-          const g = ctx.createRadialGradient(orb.x, cy, 4, orb.x, cy, 55);
-          g.addColorStop(0, "#ffffff");
-          g.addColorStop(0.4, orb.color);
-          g.addColorStop(1, "transparent");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(orb.x, cy, 55, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else {
-        const radius = 85 + Math.sin(effectTimer * 0.4) * 14;
-        const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, radius * 1.9);
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(0.25, "#e879f9");
-        grad.addColorStop(0.65, "#7e22ce");
-        grad.addColorStop(1, "rgba(126, 34, 206, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius * 1.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const cx = fxCenter.x * w, cy = fxCenter.y * h;
+      const pulse = 115 + Math.sin(effectTimer * 0.5) * 20;
+      drawEnergyOrb(cx, cy, "#e879f9", "rgba(126, 34, 206, 0.85)", pulse * 1.6);
+      ctx.save();
+      ctx.strokeStyle = "rgba(240, 171, 252, 0.7)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, pulse * 0.9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawDiavoloLoop(w, h) {
@@ -347,49 +314,71 @@
       ctx.fillRect(0, 0, w, h);
     }
 
-    function renderLoop() {
+    function countFingers(lm) {
+      let c = 0;
+      if (lm.at(8).y < lm.at(6).y) c++;
+      if (lm.at(12).y < lm.at(10).y) c++;
+      if (lm.at(16).y < lm.at(14).y) c++;
+      if (lm.at(20).y < lm.at(18).y) c++;
+      if (Math.abs(lm.at(4).x - lm.at(2).x) > 0.06) c++;
+      return c;
+    }
+
+    function loop() {
       if (video.readyState >= 2) {
-        const w = video.videoWidth;
-        const h = video.videoHeight;
-        canvas.width = w;
-        canvas.height = h;
-        offscreen.width = w;
-        offscreen.height = h;
+        const w = video.videoWidth, h = video.videoHeight;
+        canvas.width = w; canvas.height = h;
+        offscreen.width = w; offscreen.height = h;
 
         ctx.save();
-        if (facingMode === "user") {
-          ctx.translate(w, 0);
-          ctx.scale(-1, 1);
+        if (activeEffect === "BLACK_FLASH" && effectTimer > 40) {
+          ctx.translate((Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24);
         }
+        if (facingMode === "user") { ctx.translate(w, 0); ctx.scale(-1, 1); }
         ctx.drawImage(video, 0, 0, w, h);
         ctx.restore();
 
         offCtx.drawImage(canvas, 0, 0, w, h);
         const snap = document.createElement("canvas");
-        snap.width = w;
-        snap.height = h;
+        snap.width = w; snap.height = h;
         snap.getContext("2d").drawImage(offscreen, 0, 0);
         trailBuffer.push(snap);
         if (trailBuffer.length > 12) trailBuffer.shift();
 
+        const now = performance.now();
+        if (faceLandmarker) {
+          const fres = faceLandmarker.detectForVideo(video, now);
+          if (fres.faceLandmarks && fres.faceLandmarks.length > 0) drawFaceGrid(fres.faceLandmarks.at(0), w, h);
+        }
+
+        const singleTips = new Array();
         if (handLandmarker) {
-          const res = handLandmarker.detectForVideo(video, performance.now());
-          if (res.landmarks && res.landmarks.length > 0) {
-            const lm = res.landmarks.at(0);
-            drawHandGrid(lm, w, h);
+          const hres = handLandmarker.detectForVideo(video, now);
+          if (hres.landmarks) {
+            hres.landmarks.forEach((lm, idx) => {
+              drawHandGrid(lm, w, h, idx === 0 ? "#00f0ff" : "#ff2a85");
+              const fingers = countFingers(lm);
+              const tip = lm.at(8);
+              const tx = mapX(tip.x, w), ty = tip.y * h;
 
-            const targetX = facingMode === "user" ? 1 - lm.at(9).x : lm.at(9).x;
-            const targetY = lm.at(9).y;
-            smoothHand.x += (targetX - smoothHand.x) * 0.35;
-            smoothHand.y += (targetY - smoothHand.y) * 0.35;
+              if (fingers === 1 && lm.at(8).y < lm.at(6).y) {
+                singleTips.push({ x: tx, y: ty, nx: facingMode === "user" ? 1 - tip.x : tip.x, ny: tip.y });
+                if (idx === 0) drawEnergyOrb(tx, ty, "#00f0ff", "rgba(0, 110, 255, 0.85)", 55);
+                else drawEnergyOrb(tx, ty, "#ff1744", "rgba(220, 0, 40, 0.85)", 55);
+              } else if (now - lastTrigger > 1300) {
+                const palm = { x: facingMode === "user" ? 1 - lm.at(9).x : lm.at(9).x, y: lm.at(9).y };
+                if (fingers === 0) triggerFX("BLACK_FLASH", palm);
+                else if (fingers >= 5) triggerFX("DIAVOLO_LOOP", palm);
+              }
+            });
+          }
+        }
 
-            const fingers = getFingerCount(lm);
-            const now = performance.now();
-            if (now - lastTrigger > 1300) {
-              if (fingers === 0) triggerEffect("BLACK_FLASH");
-              else if (fingers === 2) triggerEffect("HOLLOW_PURPLE");
-              else if (fingers >= 5) triggerEffect("DIAVOLO_LOOP");
-            }
+        if (singleTips.length === 2 && now - lastTrigger > 1300) {
+          const t1 = singleTips.at(0), t2 = singleTips.at(1);
+          const dist = Math.hypot(t1.x - t2.x, t1.y - t2.y);
+          if (dist < 85) {
+            triggerFX("HOLLOW_PURPLE", { x: (t1.nx + t2.nx) / 2, y: (t1.ny + t2.ny) / 2 });
           }
         }
 
@@ -398,19 +387,19 @@
           else if (activeEffect === "HOLLOW_PURPLE") drawHollowPurple(w, h);
           else if (activeEffect === "DIAVOLO_LOOP") drawDiavoloLoop(w, h);
           effectTimer--;
-          if (effectTimer === 0) statusEl.textContent = "● GESTURE TRACKING ACTIVE";
+          if (effectTimer === 0) statusEl.textContent = "● HOLISTIC GRID ONLINE";
         }
       }
-      requestAnimationFrame(renderLoop);
+      requestAnimationFrame(loop);
     }
 
-    startBtn.addEventListener("click", startCamera);
-    flipBtn.addEventListener("click", () => {
+    document.getElementById("startBtn").addEventListener("click", startCamera);
+    document.getElementById("flipBtn").addEventListener("click", () => {
       facingMode = facingMode === "user" ? "environment" : "user";
       startCamera();
     });
 
-    initModel();
+    init();
   </script>
 </body>
 </html>
