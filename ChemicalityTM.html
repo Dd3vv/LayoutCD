@@ -528,40 +528,61 @@
       renderPalette();
     });
 
+    function byIds(id1, id2) {
+      return document.getElementById(id1) || document.getElementById(id2);
+    }
+
     const burnerSlider = document.getElementById("burnerSlider");
-    const burnerVal = document.getElementById("burnerVal");
-    burnerSlider.oninput = function () {
-      burnerTemp = parseInt(burnerSlider.value, 10);
-      burnerVal.textContent = burnerTemp + "°C";
-      burnerVal.style.color = burnerTemp < 0 ? "#00f0ff" : (burnerTemp > 500 ? "#ff2a85" : "#ffb703");
-    };
+    const burnerVal = byIds("burnerVal", "burnerTempLabel");
+    if (burnerSlider) {
+      burnerSlider.oninput = function () {
+        burnerTemp = parseInt(burnerSlider.value, 10);
+        if (burnerVal) {
+          burnerVal.textContent = burnerTemp + "°C";
+          burnerVal.style.color = burnerTemp < 0 ? "#00f0ff" : (burnerTemp > 500 ? "#ff2a85" : "#ffb703");
+        }
+      };
+    }
 
     const brushSlider = document.getElementById("brushSlider");
-    const brushVal = document.getElementById("brushVal");
-    brushSlider.oninput = function () {
-      brushSize = parseInt(brushSlider.value, 10);
-      brushVal.textContent = brushSize + " px";
-    };
+    const brushVal = byIds("brushVal", "brushValLabel");
+    if (brushSlider) {
+      brushSlider.oninput = function () {
+        brushSize = parseInt(brushSlider.value, 10);
+        if (brushVal) brushVal.textContent = brushSize + " px";
+      };
+    }
 
-    document.getElementById("sizePills").addEventListener("click", function (e) {
-      if (!e.target.classList.contains("size-pill")) return;
-      document.querySelectorAll(".size-pill").forEach(function (p) { p.classList.remove("active"); });
-      e.target.classList.add("active");
-      glassSize = e.target.dataset.size;
-    });
-
-    document.getElementById("glassGrid").addEventListener("click", function (e) {
-      if (!e.target.classList.contains("glass-btn")) return;
-      const chosen = e.target.dataset.glass;
-      if (activeGlass === chosen) {
-        activeGlass = null;
-        e.target.classList.remove("active");
-      } else {
-        activeGlass = chosen;
-        document.querySelectorAll(".glass-btn").forEach(function (b) { b.classList.remove("active"); });
+    const sizeContainer = byIds("sizePills", "glassSizes");
+    if (sizeContainer) {
+      sizeContainer.addEventListener("click", function (e) {
+        if (!e.target.classList.contains("size-pill")) return;
+        document.querySelectorAll(".size-pill").forEach(function (p) { p.classList.remove("active"); });
         e.target.classList.add("active");
-      }
-      renderPalette();
+        const s = e.target.dataset.size.toLowerCase();
+        glassSize = (s === "s" || s === "sm") ? "sm" : ((s === "l" || s === "lg") ? "lg" : "md");
+      });
+    }
+
+    const glassContainer = byIds("glassGrid", "glassTools");
+    if (glassContainer) {
+      glassContainer.addEventListener("click", function (e) {
+        if (!e.target.classList.contains("glass-btn")) return;
+        const chosen = e.target.dataset.glass || e.target.dataset.shape;
+        if (activeGlass === chosen) {
+          activeGlass = null;
+          e.target.classList.remove("active");
+        } else {
+          activeGlass = chosen;
+          document.querySelectorAll(".glass-btn").forEach(function (b) { b.classList.remove("active"); });
+          e.target.classList.add("active");
+        }
+        renderPalette();
+      });
+    }
+
+    renderPalette();
+
     });
 
     renderPalette();
