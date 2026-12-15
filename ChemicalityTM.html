@@ -369,620 +369,601 @@
     <div class="chem-grid" id="chemGrid"></div>
   </div>
   <script>
-    const canvas = document.getElementById("labCanvas");
-    const ctx = canvas.getContext("2d");
+    (function () {
+      const canvas = document.getElementById("labCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
 
-    const W = 288;
-    const H = 162;
-    canvas.width = W;
-    canvas.height = H;
-    const SIZE = W * H;
+      const W = 288;
+      const H = 162;
+      canvas.width = W;
+      canvas.height = H;
+      const SIZE = W * H;
 
-    function hexToRgb(hex) {
-      const n = parseInt(hex.slice(1), 16);
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    }
+      function rgb(r, g, b) { return [r, g, b]; }
 
-    const EL = {
-      EMPTY: 0,
-      H2: 1, O2: 2, CL2: 3, I2: 4, I2_GAS: 5,
-      K: 6, BR2: 7, BR2_GAS: 8, PB: 9, MG: 10, SI: 11,
-      H2O: 12, ICE: 13, STEAM: 14, HCL: 15, HBR: 16, HI: 17, KOH: 18,
-      KCL: 19, KBR: 20, KI: 21, PBI2: 22, PBBR2: 23, PBCL2: 24,
-      MGO: 25, MGCL2: 26, SIO2: 27,
-      GLASS: 28, CERAMIC: 29, FIRE: 30, SPARK: 31, SMOKE: 32,
-      TOOL_BURNER: 201, TOOL_PROBE: 202
-    };
-
-    const CHEM_DB = {
-      [EL.EMPTY]:   { sym: "Vacuum", name: "Empty Space",       cat: "none",     state: "empty",  density: 0,    color: hexToRgb("#04060c"), melt: null,  boil: null, pH: 7.0,  cond: 0.04 },
-      [EL.H2]:      { sym: "H₂",     name: "Hydrogen Gas",      cat: "element",  state: "gas",    density: -3.0, color: hexToRgb("#ff99cc"), melt: -259,  boil: -253, pH: 7.0,  cond: 0.12 },
-      [EL.O2]:      { sym: "O₂",     name: "Oxygen Gas",        cat: "element",  state: "gas",    density: -0.8, color: hexToRgb("#66ccff"), melt: -219,  boil: -183, pH: 7.0,  cond: 0.08 },
-      [EL.CL2]:     { sym: "Cl₂",    name: "Chlorine Gas",      cat: "element",  state: "gas",    density: 0.6,  color: hexToRgb("#b8ff3b"), melt: -101,  boil: -34,  pH: 2.0,  cond: 0.06 },
-      [EL.I2]:      { sym: "I₂(s)",  name: "Iodine Crystal",    cat: "element",  state: "powder", density: 4.9,  color: hexToRgb("#4c1d95"), melt: 114,   boil: 184,  pH: 6.5,  cond: 0.10 },
-      [EL.I2_GAS]:  { sym: "I₂(g)",  name: "Iodine Vapor",      cat: "gas",      state: "gas",    density: 0.9,  color: hexToRgb("#c084fc"), melt: null,  boil: null, pH: 6.5,  cond: 0.06 },
-      [EL.K]:       { sym: "K",      name: "Potassium Metal",   cat: "element",  state: "solid",  density: 0.86, color: hexToRgb("#c4b5fd"), melt: 63.5,  boil: 759,  pH: 14.0, cond: 0.65 },
-      [EL.BR2]:     { sym: "Br₂(l)", name: "Bromine Liquid",    cat: "element",  state: "liquid", density: 3.1,  color: hexToRgb("#991b1b"), melt: -7.2,  boil: 58.8, pH: 3.5,  cond: 0.12 },
-      [EL.BR2_GAS]: { sym: "Br₂(g)", name: "Bromine Vapor",     cat: "gas",      state: "gas",    density: 0.8,  color: hexToRgb("#ea580c"), melt: null,  boil: null, pH: 3.5,  cond: 0.06 },
-      [EL.PB]:      { sym: "Pb",     name: "Lead Metal",        cat: "element",  state: "solid",  density: 11.3, color: hexToRgb("#64748b"), melt: 327.5, boil: 1749, pH: 7.0,  cond: 0.55 },
-      [EL.MG]:      { sym: "Mg",     name: "Magnesium",         cat: "element",  state: "powder", density: 1.74, color: hexToRgb("#e2e8f0"), melt: 650,   boil: 1091, pH: 7.5,  cond: 0.72 },
-      [EL.SI]:      { sym: "Si",     name: "Silicon",           cat: "element",  state: "solid",  density: 2.33, color: hexToRgb("#475569"), melt: 1414,  boil: 3265, pH: 7.0,  cond: 0.48 },
-      [EL.H2O]:     { sym: "H₂O",    name: "Distilled Water",   cat: "liquid",   state: "liquid", density: 1.0,  color: hexToRgb("#1d8cf8"), melt: 0,     boil: 100,  pH: 7.0,  cond: 0.25 },
-      [EL.ICE]:     { sym: "H₂O(s)", name: "Ice",               cat: "compound", state: "solid",  density: 0.92, color: hexToRgb("#9be7ff"), melt: 0.5,   boil: null, pH: 7.0,  cond: 0.22 },
-      [EL.STEAM]:   { sym: "H₂O(g)", name: "Steam",             cat: "gas",      state: "gas",    density: -1.5, color: hexToRgb("#cbd5e1"), melt: null,  boil: null, pH: 7.0,  cond: 0.08 },
-      [EL.HCL]:     { sym: "HCl",    name: "Hydrochloric Acid", cat: "liquid",   state: "liquid", density: 1.18, color: hexToRgb("#a3e635"), melt: -30,   boil: 85,   pH: 1.0,  cond: 0.24 },
-      [EL.HBR]:     { sym: "HBr",    name: "Hydrobromic Acid",  cat: "liquid",   state: "liquid", density: 1.49, color: hexToRgb("#f59e0b"), melt: -11,   boil: 122,  pH: 1.2,  cond: 0.24 },
-      [EL.HI]:      { sym: "HI",     name: "Hydroiodic Acid",   cat: "liquid",   state: "liquid", density: 1.70, color: hexToRgb("#eab308"), melt: -51,   boil: 127,  pH: 1.3,  cond: 0.24 },
-      [EL.KOH]:     { sym: "KOH",    name: "Potassium Hydrox.", cat: "liquid",   state: "liquid", density: 1.45, color: hexToRgb("#ec4899"), melt: 360,   boil: 1327, pH: 13.5, cond: 0.26 },
-      [EL.KCL]:     { sym: "KCl",    name: "Potassium Chloride",cat: "compound", state: "powder", density: 1.98, color: hexToRgb("#f1f5f9"), melt: 770,   boil: 1420, pH: 7.0,  cond: 0.16 },
-      [EL.KBR]:     { sym: "KBr",    name: "Potassium Bromide", cat: "compound", state: "powder", density: 2.75, color: hexToRgb("#fffbeb"), melt: 734,   boil: 1435, pH: 7.0,  cond: 0.16 },
-      [EL.KI]:      { sym: "KI",     name: "Potassium Iodide",  cat: "compound", state: "powder", density: 3.12, color: hexToRgb("#fef3c7"), melt: 681,   boil: 1330, pH: 7.0,  cond: 0.16 },
-      [EL.PBI2]:    { sym: "PbI₂",   name: "Lead(II) Iodide",   cat: "compound", state: "powder", density: 6.16, color: hexToRgb("#facc15"), melt: 402,   boil: 953,  pH: 6.8,  cond: 0.18 },
-      [EL.PBBR2]:   { sym: "PbBr₂",  name: "Lead(II) Bromide",  cat: "compound", state: "powder", density: 6.66, color: hexToRgb("#e2e8f0"), melt: 371,   boil: 892,  pH: 6.8,  cond: 0.18 },
-      [EL.PBCL2]:   { sym: "PbCl₂",  name: "Lead(II) Chloride", cat: "compound", state: "powder", density: 5.85, color: hexToRgb("#f8fafc"), melt: 501,   boil: 950,  pH: 6.8,  cond: 0.18 },
-      [EL.MGO]:     { sym: "MgO",    name: "Magnesium Oxide",   cat: "compound", state: "powder", density: 3.58, color: hexToRgb("#ffffff"), melt: 2852,  boil: 3600, pH: 10.2, cond: 0.14 },
-      [EL.MGCL2]:   { sym: "MgCl₂",  name: "Magnesium Chlor.",  cat: "compound", state: "powder", density: 2.32, color: hexToRgb("#e0f2fe"), melt: 714,   boil: 1412, pH: 6.5,  cond: 0.16 },
-      [EL.SIO2]:    { sym: "SiO₂",   name: "Silica / Quartz",   cat: "compound", state: "powder", density: 2.65, color: hexToRgb("#d6ccc2"), melt: 1650,  boil: 2950, pH: 7.0,  cond: 0.15 },
-      [EL.GLASS]:   { sym: "Glass",  name: "Borosilicate Glass",cat: "tool",     state: "solid",  density: 2.23, color: hexToRgb("#7dd3fc"), melt: 1650,  boil: null, pH: 7.0,  cond: 0.12 },
-      [EL.CERAMIC]: { sym: "Ceramic",name: "Crucible Wall",     cat: "tool",     state: "solid",  density: 3.9,  color: hexToRgb("#9a3412"), melt: 2800,  boil: null, pH: 7.0,  cond: 0.10 },
-      [EL.FIRE]:    { sym: "Plasma", name: "Thermal Flame",     cat: "gas",      state: "gas",    density: -2.2, color: hexToRgb("#ff5500"), melt: null,  boil: null, pH: 7.0,  cond: 0.35 },
-      [EL.SPARK]:   { sym: "e⁻ Arc", name: "Electrolysis Arc",  cat: "tool",     state: "energy", density: 0,    color: hexToRgb("#00f0ff"), melt: null,  boil: null, pH: 7.0,  cond: 0.40 },
-      [EL.SMOKE]:   { sym: "Smoke",  name: "Particulate Smoke", cat: "gas",      state: "gas",    density: -1.1, color: hexToRgb("#64748b"), melt: null,  boil: null, pH: 6.5,  cond: 0.05 },
-      [EL.TOOL_BURNER]: { sym: "Burner", name: "Bunsen Burner", cat: "tool", tool: true, color: hexToRgb("#ff8c00") },
-      [EL.TOOL_PROBE]:  { sym: "Probe",  name: "pH/Temp Probe", cat: "tool", tool: true, color: hexToRgb("#00ff9d") },
-      [EL.EMPTY]:       { sym: "Eraser", name: "Vacuum Erase",  cat: "tool", tool: true, color: hexToRgb("#ff2a85") }
-    };
-
-    const PALETTE_LIST = [
-      EL.H2, EL.O2, EL.CL2, EL.I2, EL.K, EL.BR2, EL.PB, EL.MG, EL.SI,
-      EL.H2O, EL.ICE, EL.HCL, EL.HBR, EL.HI, EL.KOH,
-      EL.KI, EL.KBR, EL.KCL, EL.PBI2, EL.MGO, EL.SIO2,
-      EL.STEAM, EL.I2_GAS, EL.BR2_GAS, EL.FIRE,
-      EL.TOOL_BURNER, EL.TOOL_PROBE, EL.SPARK, EL.GLASS, EL.CERAMIC, EL.EMPTY
-    ];
-
-    const grid = new Uint8Array(SIZE);
-    const temp = new Float32Array(SIZE);
-    const life = new Uint16Array(SIZE);
-    const colorVar = new Int8Array(SIZE);
-    const updated = new Uint8Array(SIZE);
-    temp.fill(25.0);
-
-    let selectedTool = EL.H2O;
-    let activeCategory = "all";
-    let burnerTemp = 850;
-    let brushSize = 4;
-    let activeGlass = null;
-    let glassSize = "md";
-    let paused = false;
-    let isDrawing = false;
-    let mouseX = -1, mouseY = -1;
-    let lastRxnMessage = "System calibrated at 1 atm, 25°C.";
-
-    const probeReadout = document.getElementById("probeReadout");
-    const reactionTicker = document.getElementById("reactionTicker");
-    const reactionHistory = document.getElementById("reactionHistory");
-    const chemGrid = document.getElementById("chemGrid");
-
-    function logReaction(equation, detail) {
-      const msg = equation + " — " + detail;
-      if (msg === lastRxnMessage) return;
-      lastRxnMessage = msg;
-      reactionTicker.textContent = "⚗️ " + msg;
-      const div = document.createElement("div");
-      div.className = "rxn-entry";
-      div.textContent = msg;
-      reactionHistory.prepend(div);
-      if (reactionHistory.children.length > 25) reactionHistory.removeChild(reactionHistory.lastChild);
-    }
-
-    function renderPalette() {
-      chemGrid.innerHTML = "";
-      PALETTE_LIST.forEach(function (id) {
-        const meta = CHEM_DB[id];
-        if (!meta) return;
-        if (activeCategory !== "all" && meta.cat !== activeCategory) return;
-
-        const btn = document.createElement("button");
-        btn.className = "chem-btn" + (selectedTool === id && !activeGlass ? " selected" : "");
-
-        const topRow = document.createElement("div");
-        topRow.className = "chem-top";
-        const symSpan = document.createElement("span");
-        symSpan.textContent = meta.sym;
-        const swatch = document.createElement("span");
-        swatch.className = "swatch";
-        swatch.style.backgroundColor = "rgb(" + meta.color[0] + "," + meta.color[1] + "," + meta.color[2] + ")";
-        topRow.appendChild(symSpan);
-        topRow.appendChild(swatch);
-
-        const nameDiv = document.createElement("div");
-        nameDiv.className = "chem-sub";
-        nameDiv.textContent = meta.name;
-
-        const infoDiv = document.createElement("div");
-        infoDiv.className = "chem-sub";
-        infoDiv.style.fontSize = "0.58rem";
-        infoDiv.style.color = "#5a6b82";
-        infoDiv.textContent = meta.tool ? "INSTRUMENT" : (meta.state.toUpperCase() + " • pH " + meta.pH);
-
-        btn.appendChild(topRow);
-        btn.appendChild(nameDiv);
-        btn.appendChild(infoDiv);
-
-        btn.onclick = function () {
-          activeGlass = null;
-          document.querySelectorAll(".glass-btn").forEach(function (g) { g.classList.remove("active"); });
-          selectedTool = id;
-          renderPalette();
-        };
-        chemGrid.appendChild(btn);
-      });
-    }
-
-    document.getElementById("catTabs").addEventListener("click", function (e) {
-      if (!e.target.classList.contains("cat-tab")) return;
-      document.querySelectorAll(".cat-tab").forEach(function (t) { t.classList.remove("active"); });
-      e.target.classList.add("active");
-      activeCategory = e.target.dataset.cat;
-      renderPalette();
-    });
-
-    function byIds(id1, id2) {
-      return document.getElementById(id1) || document.getElementById(id2);
-    }
-
-    const burnerSlider = document.getElementById("burnerSlider");
-    const burnerVal = byIds("burnerVal", "burnerTempLabel");
-    if (burnerSlider) {
-      burnerSlider.oninput = function () {
-        burnerTemp = parseInt(burnerSlider.value, 10);
-        if (burnerVal) {
-          burnerVal.textContent = burnerTemp + "°C";
-          burnerVal.style.color = burnerTemp < 0 ? "#00f0ff" : (burnerTemp > 500 ? "#ff2a85" : "#ffb703");
-        }
+      const EL = {
+        EMPTY: 0,
+        H2: 1, O2: 2, CL2: 3, I2: 4, I2_GAS: 5,
+        K: 6, BR2: 7, BR2_GAS: 8, PB: 9, MG: 10, SI: 11,
+        H2O: 12, ICE: 13, STEAM: 14, HCL: 15, HBR: 16, HI: 17, KOH: 18,
+        KCL: 19, KBR: 20, KI: 21, PBI2: 22, PBBR2: 23, PBCL2: 24,
+        MGO: 25, MGCL2: 26, SIO2: 27,
+        GLASS: 28, CERAMIC: 29, FIRE: 30, SPARK: 31, SMOKE: 32,
+        TOOL_BURNER: 201, TOOL_PROBE: 202
       };
-    }
 
-    const brushSlider = document.getElementById("brushSlider");
-    const brushVal = byIds("brushVal", "brushValLabel");
-    if (brushSlider) {
-      brushSlider.oninput = function () {
-        brushSize = parseInt(brushSlider.value, 10);
-        if (brushVal) brushVal.textContent = brushSize + " px";
+      const CHEM_DB = {
+        0:   { sym: "Vacuum", name: "Empty Space",       cat: "none",     state: "empty",  density: 0,    color: rgb(4, 6, 12),      melt: null,  boil: null, pH: 7.0,  cond: 0.04 },
+        1:   { sym: "H₂",     name: "Hydrogen Gas",      cat: "element",  state: "gas",    density: -3.0, color: rgb(255, 153, 204), melt: -259,  boil: -253, pH: 7.0,  cond: 0.12 },
+        2:   { sym: "O₂",     name: "Oxygen Gas",        cat: "element",  state: "gas",    density: -0.8, color: rgb(102, 204, 255), melt: -219,  boil: -183, pH: 7.0,  cond: 0.08 },
+        3:   { sym: "Cl₂",    name: "Chlorine Gas",      cat: "element",  state: "gas",    density: 0.6,  color: rgb(184, 255, 59),  melt: -101,  boil: -34,  pH: 2.0,  cond: 0.06 },
+        4:   { sym: "I₂(s)",  name: "Iodine Crystal",    cat: "element",  state: "powder", density: 4.9,  color: rgb(76, 29, 149),   melt: 114,   boil: 184,  pH: 6.5,  cond: 0.10 },
+        5:   { sym: "I₂(g)",  name: "Iodine Vapor",      cat: "gas",      state: "gas",    density: 0.9,  color: rgb(192, 132, 252), melt: null,  boil: null, pH: 6.5,  cond: 0.06 },
+        6:   { sym: "K",      name: "Potassium Metal",   cat: "element",  state: "solid",  density: 0.86, color: rgb(196, 181, 253), melt: 63.5,  boil: 759,  pH: 14.0, cond: 0.65 },
+        7:   { sym: "Br₂(l)", name: "Bromine Liquid",    cat: "element",  state: "liquid", density: 3.1,  color: rgb(153, 27, 27),   melt: -7.2,  boil: 58.8, pH: 3.5,  cond: 0.12 },
+        8:   { sym: "Br₂(g)", name: "Bromine Vapor",     cat: "gas",      state: "gas",    density: 0.8,  color: rgb(234, 88, 12),   melt: null,  boil: null, pH: 3.5,  cond: 0.06 },
+        9:   { sym: "Pb",     name: "Lead Metal",        cat: "element",  state: "solid",  density: 11.3, color: rgb(100, 116, 139), melt: 327.5, boil: 1749, pH: 7.0,  cond: 0.55 },
+        10:  { sym: "Mg",     name: "Magnesium",         cat: "element",  state: "powder", density: 1.74, color: rgb(226, 232, 240), melt: 650,   boil: 1091, pH: 7.5,  cond: 0.72 },
+        11:  { sym: "Si",     name: "Silicon",           cat: "element",  state: "solid",  density: 2.33, color: rgb(71, 85, 105),   melt: 1414,  boil: 3265, pH: 7.0,  cond: 0.48 },
+        12:  { sym: "H₂O",    name: "Distilled Water",   cat: "liquid",   state: "liquid", density: 1.0,  color: rgb(29, 140, 248),  melt: 0,     boil: 100,  pH: 7.0,  cond: 0.25 },
+        13:  { sym: "H₂O(s)", name: "Ice",               cat: "compound", state: "solid",  density: 0.92, color: rgb(155, 231, 255), melt: 0.5,   boil: null, pH: 7.0,  cond: 0.22 },
+        14:  { sym: "H₂O(g)", name: "Steam",             cat: "gas",      state: "gas",    density: -1.5, color: rgb(203, 213, 225), melt: null,  boil: null, pH: 7.0,  cond: 0.08 },
+        15:  { sym: "HCl",    name: "Hydrochloric Acid", cat: "liquid",   state: "liquid", density: 1.18, color: rgb(163, 230, 53),  melt: -30,   boil: 85,   pH: 1.0,  cond: 0.24 },
+        16:  { sym: "HBr",    name: "Hydrobromic Acid",  cat: "liquid",   state: "liquid", density: 1.49, color: rgb(245, 158, 11),  melt: -11,   boil: 122,  pH: 1.2,  cond: 0.24 },
+        17:  { sym: "HI",     name: "Hydroiodic Acid",   cat: "liquid",   state: "liquid", density: 1.70, color: rgb(234, 179, 8),   melt: -51,   boil: 127,  pH: 1.3,  cond: 0.24 },
+        18:  { sym: "KOH",    name: "Potassium Hydrox.", cat: "liquid",   state: "liquid", density: 1.45, color: rgb(236, 72, 153),  melt: 360,   boil: 1327, pH: 13.5, cond: 0.26 },
+        19:  { sym: "KCl",    name: "Potassium Chloride",cat: "compound", state: "powder", density: 1.98, color: rgb(241, 245, 249), melt: 770,   boil: 1420, pH: 7.0,  cond: 0.16 },
+        20:  { sym: "KBr",    name: "Potassium Bromide", cat: "compound", state: "powder", density: 2.75, color: rgb(255, 251, 235), melt: 734,   boil: 1435, pH: 7.0,  cond: 0.16 },
+        21:  { sym: "KI",     name: "Potassium Iodide",  cat: "compound", state: "powder", density: 3.12, color: rgb(254, 243, 199), melt: 681,   boil: 1330, pH: 7.0,  cond: 0.16 },
+        22:  { sym: "PbI₂",   name: "Lead(II) Iodide",   cat: "compound", state: "powder", density: 6.16, color: rgb(250, 204, 21),  melt: 402,   boil: 953,  pH: 6.8,  cond: 0.18 },
+        23:  { sym: "PbBr₂",  name: "Lead(II) Bromide",  cat: "compound", state: "powder", density: 6.66, color: rgb(226, 232, 240), melt: 371,   boil: 892,  pH: 6.8,  cond: 0.18 },
+        24:  { sym: "PbCl₂",  name: "Lead(II) Chloride", cat: "compound", state: "powder", density: 5.85, color: rgb(248, 250, 252), melt: 501,   boil: 950,  pH: 6.8,  cond: 0.18 },
+        25:  { sym: "MgO",    name: "Magnesium Oxide",   cat: "compound", state: "powder", density: 3.58, color: rgb(255, 255, 255), melt: 2852,  boil: 3600, pH: 10.2, cond: 0.14 },
+        26:  { sym: "MgCl₂",  name: "Magnesium Chlor.",  cat: "compound", state: "powder", density: 2.32, color: rgb(224, 242, 254), melt: 714,   boil: 1412, pH: 6.5,  cond: 0.16 },
+        27:  { sym: "SiO₂",   name: "Silica / Quartz",   cat: "compound", state: "powder", density: 2.65, color: rgb(214, 204, 194), melt: 1650,  boil: 2950, pH: 7.0,  cond: 0.15 },
+        28:  { sym: "Glass",  name: "Borosilicate Glass",cat: "tool",     state: "solid",  density: 2.23, color: rgb(125, 211, 252), melt: 1650,  boil: null, pH: 7.0,  cond: 0.12 },
+        29:  { sym: "Ceramic",name: "Crucible Wall",     cat: "tool",     state: "solid",  density: 3.9,  color: rgb(154, 52, 18),   melt: 2800,  boil: null, pH: 7.0,  cond: 0.10 },
+        30:  { sym: "Plasma", name: "Thermal Flame",     cat: "gas",      state: "gas",    density: -2.2, color: rgb(255, 85, 0),    melt: null,  boil: null, pH: 7.0,  cond: 0.35 },
+        31:  { sym: "e⁻ Arc", name: "Electrolysis Arc",  cat: "tool",     state: "energy", density: 0,    color: rgb(0, 240, 255),   melt: null,  boil: null, pH: 7.0,  cond: 0.40 },
+        32:  { sym: "Smoke",  name: "Particulate Smoke", cat: "gas",      state: "gas",    density: -1.1, color: rgb(100, 116, 139), melt: null,  boil: null, pH: 6.5,  cond: 0.05 },
+        201: { sym: "Burner", name: "Bunsen Burner",     cat: "tool",     tool: true,     color: rgb(255, 140, 0) },
+        202: { sym: "Probe",  name: "pH/Temp Probe",     cat: "tool",     tool: true,     color: rgb(0, 255, 157) }
       };
-    }
 
-    const sizeContainer = byIds("sizePills", "glassSizes");
-    if (sizeContainer) {
-      sizeContainer.addEventListener("click", function (e) {
-        if (!e.target.classList.contains("size-pill")) return;
-        document.querySelectorAll(".size-pill").forEach(function (p) { p.classList.remove("active"); });
-        e.target.classList.add("active");
-        const s = e.target.dataset.size.toLowerCase();
-        glassSize = (s === "s" || s === "sm") ? "sm" : ((s === "l" || s === "lg") ? "lg" : "md");
-      });
-    }
+      const PALETTE_LIST = [
+        1, 2, 3, 4, 6, 7, 9, 10, 11,
+        12, 13, 15, 16, 17, 18,
+        21, 20, 19, 22, 25, 27,
+        14, 5, 8, 30,
+        201, 202, 31, 28, 29, 0
+      ];
 
-    const glassContainer = byIds("glassGrid", "glassTools");
-    if (glassContainer) {
-      glassContainer.addEventListener("click", function (e) {
-        if (!e.target.classList.contains("glass-btn")) return;
-        const chosen = e.target.dataset.glass || e.target.dataset.shape;
-        if (activeGlass === chosen) {
-          activeGlass = null;
-          e.target.classList.remove("active");
-        } else {
-          activeGlass = chosen;
-          document.querySelectorAll(".glass-btn").forEach(function (b) { b.classList.remove("active"); });
-          e.target.classList.add("active");
-        }
-        renderPalette();
-      });
-    }
+      const grid = new Uint8Array(SIZE);
+      const temp = new Float32Array(SIZE);
+      const life = new Uint16Array(SIZE);
+      const colorVar = new Int8Array(SIZE);
+      const updated = new Uint8Array(SIZE);
+      temp.fill(25.0);
 
-    renderPalette();
+      let selectedTool = 12;
+      let activeCategory = "all";
+      let burnerTemp = 850;
+      let brushSize = 4;
+      let activeGlass = null;
+      let glassSize = "md";
+      let paused = false;
+      let isDrawing = false;
+      let mouseX = -1;
+      let mouseY = -1;
+      let lastRxnMessage = "System calibrated at 1 atm, 25°C.";
 
-    });
+      function byIds(id1, id2) { return document.getElementById(id1) || document.getElementById(id2); }
 
-    renderPalette();
-       function idx(x, y) { return y * W + x; }
-    function inBounds(x, y) { return x >= 0 && x < W && y >= 0 && y < H; }
+      const probeReadout = document.getElementById("probeReadout");
+      const reactionTicker = document.getElementById("reactionTicker");
+      const reactionHistory = byIds("reactionHistory", "reactionLog");
+      const chemGrid = document.getElementById("chemGrid");
 
-    function setCell(x, y, id, customTemp) {
-      if (!inBounds(x, y)) return;
-      const i = idx(x, y);
-      grid[i] = id;
-      colorVar[i] = ((Math.random() * 20) - 10) | 0;
-      if (customTemp !== undefined && customTemp !== null) temp[i] = customTemp;
-      else if (id === EL.FIRE) temp[i] = Math.max(650, burnerTemp);
-      else if (id === EL.SPARK) temp[i] = 450;
-      else if (id === EL.STEAM) temp[i] = 110;
-      else if (id === EL.I2_GAS) temp[i] = 140;
-      else if (id === EL.BR2_GAS) temp[i] = 65;
-      else if (id === EL.ICE) temp[i] = -10;
-
-      if (id === EL.FIRE) life[i] = 22 + ((Math.random() * 26) | 0);
-      else if (id === EL.SMOKE) life[i] = 75 + ((Math.random() * 60) | 0);
-      else if (id === EL.SPARK) life[i] = 10;
-      else life[i] = 0;
-    }
-
-    function swapCells(i1, i2) {
-      const g = grid[i1]; grid[i1] = grid[i2]; grid[i2] = g;
-      const t = temp[i1]; temp[i1] = temp[i2]; temp[i2] = t;
-      const l = life[i1]; life[i1] = life[i2]; life[i2] = l;
-      const v = colorVar[i1]; colorVar[i1] = colorVar[i2]; colorVar[i2] = v;
-      updated[i1] = 1;
-      updated[i2] = 1;
-    }
-
-    function stampGlassware(cx, cy, type, sizeTier) {
-      const scale = sizeTier === "sm" ? 0.7 : (sizeTier === "lg" ? 1.45 : 1.0);
-      const wallEl = type === "crucible" ? EL.CERAMIC : EL.GLASS;
-      function plotWall(px, py) { const x = Math.round(px), y = Math.round(py); if (inBounds(x, y)) setCell(x, y, wallEl, 25); }
-      function clearIn(px, py) { const x = Math.round(px), y = Math.round(py); if (inBounds(x, y) && grid[idx(x, y)] !== wallEl) setCell(x, y, EL.EMPTY, 25); }
-
-      if (type === "tube") {
-        const hw = Math.round(7 * scale), hh = Math.round(24 * scale);
-        for (let y = -hh; y <= hh; y++) for (let x = -hw - 1; x <= hw + 1; x++) clearIn(cx + x, cy + y);
-        for (let y = -hh; y <= hh - hw; y++) { plotWall(cx - hw, cy + y); plotWall(cx - hw - 1, cy + y); plotWall(cx + hw, cy + y); plotWall(cx + hw + 1, cy + y); }
-        for (let a = 0; a <= Math.PI; a += 0.08) { const rx = Math.cos(a) * hw, ry = Math.sin(a) * hw; plotWall(cx + rx, cy + (hh - hw) + ry); plotWall(cx + rx * 1.12, cy + (hh - hw) + ry * 1.12); }
-        plotWall(cx - hw - 2, cy - hh); plotWall(cx + hw + 2, cy - hh);
-      } else if (type === "beaker") {
-        const hw = Math.round(16 * scale), hh = Math.round(20 * scale);
-        for (let y = -hh; y <= hh; y++) for (let x = -hw; x <= hw; x++) clearIn(cx + x, cy + y);
-        for (let y = -hh; y <= hh; y++) { plotWall(cx - hw, cy + y); plotWall(cx - hw - 1, cy + y); plotWall(cx + hw, cy + y); plotWall(cx + hw + 1, cy + y); }
-        for (let x = -hw - 1; x <= hw + 1; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
-        plotWall(cx - hw - 2, cy - hh); plotWall(cx + hw + 2, cy - hh);
-      } else if (type === "erlenmeyer") {
-        const baseW = Math.round(20 * scale), neckW = Math.round(6 * scale), hh = Math.round(22 * scale), neckH = Math.round(8 * scale);
-        for (let y = -hh; y <= hh; y++) {
-          const t = y < -hh + neckH ? 0 : (y - (-hh + neckH)) / (2 * hh - neckH);
-          const curW = Math.round(neckW + t * (baseW - neckW));
-          for (let x = -curW + 2; x <= curW - 2; x++) clearIn(cx + x, cy + y);
-          plotWall(cx - curW, cy + y); plotWall(cx - curW - 1, cy + y); plotWall(cx + curW, cy + y); plotWall(cx + curW + 1, cy + y);
-        }
-        for (let x = -baseW - 1; x <= baseW + 1; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
-      } else if (type === "round") {
-        const rad = Math.round(16 * scale), neckW = Math.round(5 * scale), neckH = Math.round(11 * scale);
-        for (let dy = -rad - neckH; dy <= rad; dy++) for (let dx = -rad - 2; dx <= rad + 2; dx++) if (Math.hypot(dx, dy) < rad - 1 || (dy < 0 && dy >= -rad - neckH && Math.abs(dx) < neckW)) clearIn(cx + dx, cy + dy);
-        for (let a = 0; a < Math.PI * 2; a += 0.04) { const bx = Math.cos(a) * rad, by = Math.sin(a) * rad; if (by < -rad * 0.82 && Math.abs(bx) < neckW) continue; plotWall(cx + bx, cy + by); plotWall(cx + bx * 1.07, cy + by * 1.07); }
-        for (let y = -rad - neckH; y <= -Math.round(rad * 0.8); y++) { plotWall(cx - neckW, cy + y); plotWall(cx - neckW - 1, cy + y); plotWall(cx + neckW, cy + y); plotWall(cx + neckW + 1, cy + y); }
-      } else if (type === "ampule") {
-        const hw = Math.round(8 * scale), hh = Math.round(18 * scale);
-        for (let y = -hh; y <= hh; y++) {
-          const taper = y < -hh + 7 ? Math.max(1, Math.round(hw * ((y + hh) / 7))) : hw;
-          for (let x = -taper + 1; x <= taper - 1; x++) clearIn(cx + x, cy + y);
-          plotWall(cx - taper, cy + y); plotWall(cx + taper, cy + y);
-        }
-        for (let x = -hw; x <= hw; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
-        plotWall(cx, cy - hh - 1);
-      } else if (type === "crucible") {
-        const topW = Math.round(16 * scale), botW = Math.round(10 * scale), hh = Math.round(14 * scale);
-        for (let y = -hh; y <= hh; y++) {
-          const t = (y + hh) / (2 * hh);
-          const curW = Math.round(topW - t * (topW - botW));
-          for (let x = -curW + 2; x <= curW - 2; x++) clearIn(cx + x, cy + y);
-          plotWall(cx - curW, cy + y); plotWall(cx - curW - 1, cy + y); plotWall(cx + curW, cy + y); plotWall(cx + curW + 1, cy + y);
-        }
-        for (let x = -botW - 1; x <= botW + 1; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
-      }
-    }
-
-    function triggerExplosion(cx, cy, rad, flameTemp, byproduct) {
-      for (let dy = -rad; dy <= rad; dy++) {
-        for (let dx = -rad; dx <= rad; dx++) {
-          if (dx * dx + dy * dy > rad * rad) continue;
-          const nx = cx + dx, ny = cy + dy;
-          if (!inBounds(nx, ny)) continue;
-          const target = grid[idx(nx, ny)];
-          if (target === EL.CERAMIC) continue;
-          if (target === EL.GLASS && rad < 8) { temp[idx(nx, ny)] += 300; continue; }
-          setCell(nx, ny, Math.random() < 0.65 ? EL.FIRE : byproduct, flameTemp);
+      function logReaction(equation, detail) {
+        const msg = equation + " — " + detail;
+        if (msg === lastRxnMessage) return;
+        lastRxnMessage = msg;
+        if (reactionTicker) reactionTicker.textContent = "⚗️ " + msg;
+        if (reactionHistory) {
+          const div = document.createElement("div");
+          div.className = "rxn-entry";
+          div.textContent = msg;
+          reactionHistory.prepend(div);
+          if (reactionHistory.children.length > 25) reactionHistory.removeChild(reactionHistory.lastChild);
         }
       }
-    }
 
-    function applyUserBrush(cx, cy) {
-      if (activeGlass) {
-        stampGlassware(cx, cy, activeGlass, glassSize);
-        isDrawing = false;
-        return;
-      }
-      if (selectedTool === EL.TOOL_PROBE) return;
-      const r = brushSize;
-      for (let dy = -r; dy <= r; dy++) {
-        for (let dx = -r; dx <= r; dx++) {
-          if (dx * dx + dy * dy > r * r) continue;
-          const x = cx + dx, y = cy + dy;
-          if (!inBounds(x, y)) continue;
-          const i = idx(x, y);
-          if (selectedTool === EL.TOOL_BURNER) {
-            temp[i] += (burnerTemp - temp[i]) * 0.25;
-            if (burnerTemp > 450 && grid[i] === EL.EMPTY && Math.random() < 0.28) setCell(x, y, EL.FIRE, burnerTemp);
-          } else if (selectedTool === EL.EMPTY) {
-            setCell(x, y, EL.EMPTY, 25);
-          } else {
-            const meta = CHEM_DB[selectedTool];
-            if (grid[i] === EL.EMPTY || selectedTool === EL.FIRE || selectedTool === EL.SPARK) {
-              if (meta.state === "solid" || Math.random() < 0.75) setCell(x, y, selectedTool, 25);
-            }
-          }
-        }
-      }
-    }
-
-    const DIRS_X = [-1, 1, 0, 0];
-    const DIRS_Y = [0, 0, -1, 1];
-
-    function stepSimulation() {
-      updated.fill(0);
-      for (let y = H - 1; y >= 0; y--) {
-        const ltr = Math.random() < 0.5;
-        for (let step = 0; step < W; step++) {
-          const x = ltr ? step : (W - 1 - step);
-          const i = idx(x, y);
-          if (updated[i]) continue;
-          const id = grid[i];
-          if (id === EL.EMPTY) continue;
+      function renderPalette() {
+        if (!chemGrid) return;
+        chemGrid.innerHTML = "";
+        for (let idxP = 0; idxP < PALETTE_LIST.length; idxP++) {
+          const id = PALETTE_LIST[idxP];
           const meta = CHEM_DB[id];
           if (!meta) continue;
+          if (activeCategory !== "all" && meta.cat !== activeCategory) continue;
 
-          for (let d = 0; d < 4; d++) {
-            const nx = x + DIRS_X[d], ny = y + DIRS_Y[d];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chem-btn" + (selectedTool === id && !activeGlass ? " selected" : "");
+
+          const topRow = document.createElement("div");
+          topRow.className = "chem-top";
+          const symSpan = document.createElement("span");
+          symSpan.textContent = meta.sym;
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          swatch.style.backgroundColor = "rgb(" + meta.color[0] + "," + meta.color[1] + "," + meta.color[2] + ")";
+          topRow.appendChild(symSpan);
+          topRow.appendChild(swatch);
+
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "chem-sub";
+          nameDiv.textContent = meta.name;
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "chem-sub";
+          infoDiv.style.fontSize = "0.58rem";
+          infoDiv.style.color = "#5a6b82";
+          infoDiv.textContent = meta.tool ? "INSTRUMENT" : (meta.state.toUpperCase() + " • pH " + meta.pH);
+
+          btn.appendChild(topRow);
+          btn.appendChild(nameDiv);
+          btn.appendChild(infoDiv);
+
+          btn.onclick = function () {
+            activeGlass = null;
+            document.querySelectorAll(".glass-btn").forEach(function (g) { g.classList.remove("active"); });
+            selectedTool = id;
+            renderPalette();
+          };
+          chemGrid.appendChild(btn);
+        }
+      }
+
+      const catTabs = document.getElementById("catTabs");
+      if (catTabs) {
+        catTabs.addEventListener("click", function (e) {
+          const tab = e.target.closest(".cat-tab");
+          if (!tab) return;
+          document.querySelectorAll(".cat-tab").forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          activeCategory = (tab.dataset.cat || "all").toLowerCase();
+          if (activeCategory === "elements") activeCategory = "element";
+          if (activeCategory === "liquids") activeCategory = "liquid";
+          if (activeCategory === "salts") activeCategory = "compound";
+          if (activeCategory === "gases") activeCategory = "gas";
+          if (activeCategory === "tools") activeCategory = "tool";
+          renderPalette();
+        });
+      }
+
+      const burnerSlider = document.getElementById("burnerSlider");
+      const burnerVal = byIds("burnerVal", "burnerTempLabel");
+      if (burnerSlider) {
+        burnerSlider.oninput = function () {
+          burnerTemp = parseInt(burnerSlider.value, 10);
+          if (burnerVal) {
+            burnerVal.textContent = burnerTemp + "°C";
+            burnerVal.style.color = burnerTemp < 0 ? "#00f0ff" : (burnerTemp > 500 ? "#ff2a85" : "#ffb703");
+          }
+        };
+      }
+
+      const brushSlider = document.getElementById("brushSlider");
+      const brushVal = byIds("brushVal", "brushValLabel");
+      if (brushSlider) {
+        brushSlider.oninput = function () {
+          brushSize = parseInt(brushSlider.value, 10);
+          if (brushVal) brushVal.textContent = brushSize + " px";
+        };
+      }
+
+      const sizeBox = byIds("sizePills", "glassSizes");
+      if (sizeBox) {
+        sizeBox.addEventListener("click", function (e) {
+          const pill = e.target.closest(".size-pill");
+          if (!pill) return;
+          document.querySelectorAll(".size-pill").forEach(function (p) { p.classList.remove("active"); });
+          pill.classList.add("active");
+          const s = (pill.dataset.size || "md").toLowerCase();
+          glassSize = (s === "s" || s === "sm") ? "sm" : ((s === "l" || s === "lg") ? "lg" : "md");
+        });
+      }
+
+      const glassBox = byIds("glassGrid", "glassTools");
+      if (glassBox) {
+        glassBox.addEventListener("click", function (e) {
+          const gbtn = e.target.closest(".glass-btn");
+          if (!gbtn) return;
+          const chosen = gbtn.dataset.glass || gbtn.dataset.shape;
+          if (activeGlass === chosen) {
+            activeGlass = null;
+            gbtn.classList.remove("active");
+          } else {
+            activeGlass = chosen;
+            document.querySelectorAll(".glass-btn").forEach(function (b) { b.classList.remove("active"); });
+            gbtn.classList.add("active");
+          }
+          renderPalette();
+        });
+      }
+
+      renderPalette();
+      function idx(x, y) { return y * W + x; }
+      function inBounds(x, y) { return x >= 0 && x < W && y >= 0 && y < H; }
+
+      function setCell(x, y, id, customTemp) {
+        if (!inBounds(x, y)) return;
+        const i = idx(x, y);
+        grid[i] = id;
+        colorVar[i] = ((Math.random() * 20) - 10) | 0;
+        if (customTemp !== undefined && customTemp !== null) temp[i] = customTemp;
+        else if (id === 30) temp[i] = Math.max(650, burnerTemp);
+        else if (id === 31) temp[i] = 450;
+        else if (id === 14) temp[i] = 110;
+        else if (id === 5) temp[i] = 140;
+        else if (id === 8) temp[i] = 65;
+        else if (id === 13) temp[i] = -10;
+
+        if (id === 30) life[i] = 22 + ((Math.random() * 26) | 0);
+        else if (id === 32) life[i] = 75 + ((Math.random() * 60) | 0);
+        else if (id === 31) life[i] = 10;
+        else life[i] = 0;
+      }
+
+      function swapCells(i1, i2) {
+        const g = grid[i1]; grid[i1] = grid[i2]; grid[i2] = g;
+        const t = temp[i1]; temp[i1] = temp[i2]; temp[i2] = t;
+        const l = life[i1]; life[i1] = life[i2]; life[i2] = l;
+        const v = colorVar[i1]; colorVar[i1] = colorVar[i2]; colorVar[i2] = v;
+        updated[i1] = 1;
+        updated[i2] = 1;
+      }
+
+      function stampGlassware(cx, cy, type, sizeTier) {
+        const scale = sizeTier === "sm" ? 0.7 : (sizeTier === "lg" ? 1.45 : 1.0);
+        const wallEl = type === "crucible" ? 29 : 28;
+        function plotWall(px, py) { const x = Math.round(px), y = Math.round(py); if (inBounds(x, y)) setCell(x, y, wallEl, 25); }
+        function clearIn(px, py) { const x = Math.round(px), y = Math.round(py); if (inBounds(x, y) && grid[idx(x, y)] !== wallEl) setCell(x, y, 0, 25); }
+
+        if (type === "tube") {
+          const hw = Math.round(7 * scale), hh = Math.round(24 * scale);
+          for (let y = -hh; y <= hh; y++) for (let x = -hw - 1; x <= hw + 1; x++) clearIn(cx + x, cy + y);
+          for (let y = -hh; y <= hh - hw; y++) { plotWall(cx - hw, cy + y); plotWall(cx - hw - 1, cy + y); plotWall(cx + hw, cy + y); plotWall(cx + hw + 1, cy + y); }
+          for (let a = 0; a <= Math.PI; a += 0.08) { const rx = Math.cos(a) * hw, ry = Math.sin(a) * hw; plotWall(cx + rx, cy + (hh - hw) + ry); plotWall(cx + rx * 1.12, cy + (hh - hw) + ry * 1.12); }
+          plotWall(cx - hw - 2, cy - hh); plotWall(cx + hw + 2, cy - hh);
+        } else if (type === "beaker") {
+          const hw = Math.round(16 * scale), hh = Math.round(20 * scale);
+          for (let y = -hh; y <= hh; y++) for (let x = -hw; x <= hw; x++) clearIn(cx + x, cy + y);
+          for (let y = -hh; y <= hh; y++) { plotWall(cx - hw, cy + y); plotWall(cx - hw - 1, cy + y); plotWall(cx + hw, cy + y); plotWall(cx + hw + 1, cy + y); }
+          for (let x = -hw - 1; x <= hw + 1; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
+          plotWall(cx - hw - 2, cy - hh); plotWall(cx + hw + 2, cy - hh);
+        } else if (type === "erlenmeyer") {
+          const baseW = Math.round(20 * scale), neckW = Math.round(6 * scale), hh = Math.round(22 * scale), neckH = Math.round(8 * scale);
+          for (let y = -hh; y <= hh; y++) {
+            const t = y < -hh + neckH ? 0 : (y - (-hh + neckH)) / (2 * hh - neckH);
+            const curW = Math.round(neckW + t * (baseW - neckW));
+            for (let x = -curW + 2; x <= curW - 2; x++) clearIn(cx + x, cy + y);
+            plotWall(cx - curW, cy + y); plotWall(cx - curW - 1, cy + y); plotWall(cx + curW, cy + y); plotWall(cx + curW + 1, cy + y);
+          }
+          for (let x = -baseW - 1; x <= baseW + 1; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
+        } else if (type === "round") {
+          const rad = Math.round(16 * scale), neckW = Math.round(5 * scale), neckH = Math.round(11 * scale);
+          for (let dy = -rad - neckH; dy <= rad; dy++) for (let dx = -rad - 2; dx <= rad + 2; dx++) if (Math.hypot(dx, dy) < rad - 1 || (dy < 0 && dy >= -rad - neckH && Math.abs(dx) < neckW)) clearIn(cx + dx, cy + dy);
+          for (let a = 0; a < Math.PI * 2; a += 0.04) { const bx = Math.cos(a) * rad, by = Math.sin(a) * rad; if (by < -rad * 0.82 && Math.abs(bx) < neckW) continue; plotWall(cx + bx, cy + by); plotWall(cx + bx * 1.07, cy + by * 1.07); }
+          for (let y = -rad - neckH; y <= -Math.round(rad * 0.8); y++) { plotWall(cx - neckW, cy + y); plotWall(cx - neckW - 1, cy + y); plotWall(cx + neckW, cy + y); plotWall(cx + neckW + 1, cy + y); }
+        } else if (type === "ampule") {
+          const hw = Math.round(8 * scale), hh = Math.round(18 * scale);
+          for (let y = -hh; y <= hh; y++) {
+            const taper = y < -hh + 7 ? Math.max(1, Math.round(hw * ((y + hh) / 7))) : hw;
+            for (let x = -taper + 1; x <= taper - 1; x++) clearIn(cx + x, cy + y);
+            plotWall(cx - taper, cy + y); plotWall(cx + taper, cy + y);
+          }
+          for (let x = -hw; x <= hw; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
+          plotWall(cx, cy - hh - 1);
+        } else if (type === "crucible") {
+          const topW = Math.round(16 * scale), botW = Math.round(10 * scale), hh = Math.round(14 * scale);
+          for (let y = -hh; y <= hh; y++) {
+            const t = (y + hh) / (2 * hh);
+            const curW = Math.round(topW - t * (topW - botW));
+            for (let x = -curW + 2; x <= curW - 2; x++) clearIn(cx + x, cy + y);
+            plotWall(cx - curW, cy + y); plotWall(cx - curW - 1, cy + y); plotWall(cx + curW, cy + y); plotWall(cx + curW + 1, cy + y);
+          }
+          for (let x = -botW - 1; x <= botW + 1; x++) { plotWall(cx + x, cy + hh); plotWall(cx + x, cy + hh + 1); }
+        }
+      }
+
+      function triggerExplosion(cx, cy, rad, flameTemp, byproduct) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            if (dx * dx + dy * dy > rad * rad) continue;
+            const nx = cx + dx, ny = cy + dy;
             if (!inBounds(nx, ny)) continue;
-            const ni = idx(nx, ny);
-            const nid = grid[ni];
+            const target = grid[idx(nx, ny)];
+            if (target === 29) continue;
+            if (target === 28 && rad < 8) { temp[idx(nx, ny)] += 300; continue; }
+            setCell(nx, ny, Math.random() < 0.65 ? 30 : byproduct, flameTemp);
+          }
+        }
+      }
 
-            if (nid !== EL.EMPTY) {
-              const rate = Math.min(meta.cond, CHEM_DB[nid].cond);
-              const delta = (temp[ni] - temp[i]) * rate;
-              temp[i] += delta;
-              temp[ni] -= delta;
+      function applyUserBrush(cx, cy) {
+        if (activeGlass) { stampGlassware(cx, cy, activeGlass, glassSize); isDrawing = false; return; }
+        if (selectedTool === 202) return;
+        const r = brushSize;
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (dx * dx + dy * dy > r * r) continue;
+            const x = cx + dx, y = cy + dy;
+            if (!inBounds(x, y)) continue;
+            const i = idx(x, y);
+            if (selectedTool === 201) {
+              temp[i] += (burnerTemp - temp[i]) * 0.25;
+              if (burnerTemp > 450 && grid[i] === 0 && Math.random() < 0.28) setCell(x, y, 30, burnerTemp);
+            } else if (selectedTool === 0) {
+              setCell(x, y, 0, 25);
             } else {
-              temp[i] += (25.0 - temp[i]) * 0.002;
-            }
-            if (nid === EL.EMPTY) continue;
-
-            if (id === EL.K && (nid === EL.H2O || nid === EL.ICE)) {
-              logReaction("2K(s) + 2H₂O(l) → 2KOH(aq) + H₂(g)↑", "Exothermic alkali explosion!");
-              setCell(ni, ny, EL.KOH, 180); triggerExplosion(x, y, 5, 1100, EL.H2); break;
-            }
-            if (id === EL.K && (nid === EL.CL2 || nid === EL.BR2 || nid === EL.BR2_GAS || nid === EL.I2 || nid === EL.I2_GAS)) {
-              if (nid === EL.CL2) { logReaction("2K + Cl₂ → 2KCl", "Direct halogen synthesis"); setCell(x, y, EL.KCL, 420); setCell(nx, ny, EL.FIRE, 650); }
-              else if (nid === EL.BR2 || nid === EL.BR2_GAS) { logReaction("2K + Br₂ → 2KBr", "Exothermic bromination"); setCell(x, y, EL.KBR, 450); setCell(nx, ny, EL.FIRE, 700); }
-              else { logReaction("2K + I₂ → 2KI", "Potassium Iodide formed"); setCell(x, y, EL.KI, 320); setCell(nx, ny, EL.EMPTY, 120); }
-              break;
-            }
-            if (id === EL.CL2 && (nid === EL.KBR || nid === EL.HBR)) {
-              logReaction("Cl₂ + 2KBr → 2KCl + Br₂(l)", "Chlorine displaces Bromine!");
-              setCell(ni, ny, EL.KCL, temp[ni] + 35); setCell(x, y, EL.BR2, temp[i] + 35); break;
-            }
-            if ((id === EL.CL2 || id === EL.BR2) && (nid === EL.KI || nid === EL.HI)) {
-              logReaction("Cl₂/Br₂ + 2KI → 2KX + I₂(s)", "Halogen displaces solid Iodine!");
-              setCell(ni, ny, id === EL.CL2 ? EL.KCL : EL.KBR, temp[ni] + 30); setCell(x, y, EL.I2, temp[i] + 30); break;
-            }
-            if (id === EL.PB && (nid === EL.KI || nid === EL.HI || nid === EL.I2 || nid === EL.I2_GAS)) {
-              logReaction("Pb + 2KI/I₂ → PbI₂↓ (Golden Rain)", "Bright yellow Lead(II) Iodide!");
-              setCell(x, y, EL.PBI2, temp[i] + 25); if (nid === EL.I2 || nid === EL.I2_GAS) setCell(nx, ny, EL.EMPTY, temp[ni]); break;
-            }
-            if (id === EL.PB && (nid === EL.BR2 || nid === EL.HBR || nid === EL.KBR)) {
-              logReaction("Pb + Br₂/HBr → PbBr₂↓", "White Lead(II) Bromide formed"); setCell(x, y, EL.PBBR2, temp[i] + 25); break;
-            }
-            if (id === EL.PB && (nid === EL.CL2 || nid === EL.HCL)) {
-              logReaction("Pb + Cl₂/HCl → PbCl₂↓", "Lead(II) Chloride formed"); setCell(x, y, EL.PBCL2, temp[i] + 25); break;
-            }
-            if (id === EL.MG && (nid === EL.HCL || nid === EL.HBR || nid === EL.HI)) {
-              logReaction("Mg(s) + 2HCl(aq) → MgCl₂ + H₂(g)↑", "Hydrogen gas evolution!");
-              setCell(x, y, EL.MGCL2, temp[i] + 45); setCell(nx, ny, EL.H2, temp[ni] + 45); break;
-            }
-            if (id === EL.MG && (temp[i] >= 640 || (nid === EL.O2 && temp[i] >= 480) || nid === EL.FIRE)) {
-              logReaction("2Mg + O₂ → 2MgO + White Light", "Exothermic Magnesium combustion!");
-              setCell(x, y, EL.MGO, 1600); if (nid === EL.O2) setCell(nx, ny, EL.FIRE, 1800); break;
-            }
-            if ((id === EL.HCL || id === EL.HBR || id === EL.HI) && nid === EL.KOH) {
-              const salt = id === EL.HCL ? EL.KCL : (id === EL.HBR ? EL.KBR : EL.KI);
-              logReaction("HX(aq) + KOH(aq) → KX + H₂O(l)", "Acid-Base neutralization");
-              setCell(x, y, EL.H2O, temp[i] + 40); setCell(nx, ny, salt, temp[ni] + 40); break;
-            }
-            if (id === EL.H2 && (nid === EL.FIRE || nid === EL.SPARK || temp[i] >= 560)) {
-              logReaction("2H₂(g) + O₂(g) → 2H₂O(g) + Energy", "Hydrogen combustion!");
-              triggerExplosion(x, y, 4, 1200, EL.STEAM); break;
-            }
-            if (id === EL.SPARK && nid === EL.H2O) {
-              logReaction("2H₂O(l) —[e⁻]→ 2H₂(g)↑ + O₂(g)↑", "Electrolysis splitting water");
-              setCell(nx, ny, Math.random() < 0.66 ? EL.H2 : EL.O2, temp[ni] + 15);
-            }
-            if (id === EL.SI && nid === EL.O2 && temp[i] >= 900) {
-              logReaction("Si(s) + O₂(g) → SiO₂(s)", "Thermal oxidation to Quartz");
-              setCell(x, y, EL.SIO2, temp[i] + 150); setCell(nx, ny, EL.EMPTY, temp[ni]); break;
-            }
-          }
-
-          if (id === EL.I2 && temp[i] >= 114) { logReaction("I₂(s) —[Δ ≥ 114°C]→ I₂(g)", "Iodine sublimates to purple vapor!"); setCell(x, y, EL.I2_GAS, temp[i]); continue; }
-          if (id === EL.I2_GAS && temp[i] <= 105 && Math.random() < 0.04) { setCell(x, y, EL.I2, temp[i]); continue; }
-          if (id === EL.BR2 && temp[i] >= 58.8) { setCell(x, y, EL.BR2_GAS, temp[i]); continue; }
-          if (id === EL.BR2_GAS && temp[i] <= 52 && Math.random() < 0.04) { setCell(x, y, EL.BR2, temp[i]); continue; }
-          if (id === EL.H2O && temp[i] <= 0) { setCell(x, y, EL.ICE, temp[i]); continue; }
-          if (id === EL.H2O && temp[i] >= 100) { setCell(x, y, EL.STEAM, temp[i]); continue; }
-          if (id === EL.ICE && temp[i] > 0.5) { setCell(x, y, EL.H2O, temp[i]); continue; }
-          if (id === EL.STEAM && temp[i] < 92 && Math.random() < 0.025) { setCell(x, y, EL.H2O, 75); continue; }
-          if (id === EL.SIO2 && temp[i] >= 1650) { logReaction("SiO₂(s) —[Δ ≥ 1650°C]→ Glass", "Vitrification into Glass!"); setCell(x, y, EL.GLASS, temp[i]); continue; }
-
-          if (id === EL.FIRE || id === EL.SMOKE || id === EL.SPARK) {
-            if (life[i] <= 1) { setCell(x, y, id === EL.FIRE && Math.random() < 0.2 ? EL.SMOKE : EL.EMPTY, 30); continue; }
-            life[i]--;
-          }
-
-          const isMolten = (meta.melt !== null && temp[i] >= meta.melt && meta.state === "solid" && id !== EL.GLASS && id !== EL.CERAMIC);
-          const effState = isMolten ? "liquid" : meta.state;
-
-          if (effState === "powder" && y + 1 < H) {
-            const di = idx(x, y + 1);
-            const dMeta = CHEM_DB[grid[di]];
-            if (grid[di] === EL.EMPTY || (dMeta.state === "liquid" && dMeta.density < meta.density)) { swapCells(i, di); continue; }
-            const s = Math.random() < 0.5 ? -1 : 1;
-            const sides = [s, -s];
-            for (let k = 0; k < 2; k++) {
-              const dx = sides[k];
-              if (inBounds(x + dx, y + 1)) {
-                const si = idx(x + dx, y + 1);
-                const sMeta = CHEM_DB[grid[si]];
-                if (grid[si] === EL.EMPTY || (sMeta.state === "liquid" && sMeta.density < meta.density)) { swapCells(i, si); break; }
+              const meta = CHEM_DB[selectedTool];
+              if (meta && (grid[i] === 0 || selectedTool === 30 || selectedTool === 31)) {
+                if (meta.state === "solid" || Math.random() < 0.75) setCell(x, y, selectedTool, 25);
               }
             }
-          } else if (effState === "liquid") {
-            if (y + 1 < H) {
+          }
+        }
+      }
+
+      const DIRS_X = [-1, 1, 0, 0];
+      const DIRS_Y = [0, 0, -1, 1];
+
+      function stepSimulation() {
+        updated.fill(0);
+        for (let y = H - 1; y >= 0; y--) {
+          const ltr = Math.random() < 0.5;
+          for (let step = 0; step < W; step++) {
+            const x = ltr ? step : (W - 1 - step);
+            const i = idx(x, y);
+            if (updated[i]) continue;
+            const id = grid[i];
+            if (id === 0) continue;
+            const meta = CHEM_DB[id];
+            if (!meta) continue;
+
+            for (let d = 0; d < 4; d++) {
+              const nx = x + DIRS_X[d], ny = y + DIRS_Y[d];
+              if (!inBounds(nx, ny)) continue;
+              const ni = idx(nx, ny);
+              const nid = grid[ni];
+
+              if (nid !== 0) {
+                const rate = Math.min(meta.cond, CHEM_DB[nid].cond);
+                const delta = (temp[ni] - temp[i]) * rate;
+                temp[i] += delta;
+                temp[ni] -= delta;
+              } else {
+                temp[i] += (25.0 - temp[i]) * 0.002;
+              }
+              if (nid === 0) continue;
+
+              if (id === 6 && (nid === 12 || nid === 13)) {
+                logReaction("2K(s) + 2H₂O(l) → 2KOH(aq) + H₂(g)↑", "Exothermic alkali explosion!");
+                setCell(ni, ny, 18, 180); triggerExplosion(x, y, 5, 1100, 1); break;
+              }
+              if (id === 6 && (nid === 3 || nid === 7 || nid === 8 || nid === 4 || nid === 5)) {
+                if (nid === 3) { logReaction("2K + Cl₂ → 2KCl", "Direct halogen synthesis"); setCell(x, y, 19, 420); setCell(nx, ny, 30, 650); }
+                else if (nid === 7 || nid === 8) { logReaction("2K + Br₂ → 2KBr", "Exothermic bromination"); setCell(x, y, 20, 450); setCell(nx, ny, 30, 700); }
+                else { logReaction("2K + I₂ → 2KI", "Potassium Iodide formed"); setCell(x, y, 21, 320); setCell(nx, ny, 0, 120); }
+                break;
+              }
+              if (id === 3 && (nid === 20 || nid === 16)) {
+                logReaction("Cl₂ + 2KBr → 2KCl + Br₂(l)", "Chlorine displaces Bromine!");
+                setCell(ni, ny, 19, temp[ni] + 35); setCell(x, y, 7, temp[i] + 35); break;
+              }
+              if ((id === 3 || id === 7) && (nid === 21 || nid === 17)) {
+                logReaction("Cl₂/Br₂ + 2KI → 2KX + I₂(s)", "Halogen displaces solid Iodine!");
+                setCell(ni, ny, id === 3 ? 19 : 20, temp[ni] + 30); setCell(x, y, 4, temp[i] + 30); break;
+              }
+              if (id === 9 && (nid === 21 || nid === 17 || nid === 4 || nid === 5)) {
+                logReaction("Pb + 2KI/I₂ → PbI₂↓ (Golden Rain)", "Bright yellow Lead(II) Iodide!");
+                setCell(x, y, 22, temp[i] + 25); if (nid === 4 || nid === 5) setCell(nx, ny, 0, temp[ni]); break;
+              }
+              if (id === 9 && (nid === 7 || nid === 16 || nid === 20)) {
+                logReaction("Pb + Br₂/HBr → PbBr₂↓", "White Lead(II) Bromide formed"); setCell(x, y, 23, temp[i] + 25); break;
+              }
+              if (id === 9 && (nid === 3 || nid === 15)) {
+                logReaction("Pb + Cl₂/HCl → PbCl₂↓", "Lead(II) Chloride formed"); setCell(x, y, 24, temp[i] + 25); break;
+              }
+              if (id === 10 && (nid === 15 || nid === 16 || nid === 17)) {
+                logReaction("Mg(s) + 2HCl(aq) → MgCl₂ + H₂(g)↑", "Hydrogen gas evolution!");
+                setCell(x, y, 26, temp[i] + 45); setCell(nx, ny, 1, temp[ni] + 45); break;
+              }
+              if (id === 10 && (temp[i] >= 640 || (nid === 2 && temp[i] >= 480) || nid === 30)) {
+                logReaction("2Mg + O₂ → 2MgO + White Light", "Exothermic Magnesium combustion!");
+                setCell(x, y, 25, 1600); if (nid === 2) setCell(nx, ny, 30, 1800); break;
+              }
+              if ((id === 15 || id === 16 || id === 17) && nid === 18) {
+                const salt = id === 15 ? 19 : (id === 16 ? 20 : 21);
+                logReaction("HX(aq) + KOH(aq) → KX + H₂O(l)", "Acid-Base neutralization");
+                setCell(x, y, 12, temp[i] + 40); setCell(nx, ny, salt, temp[ni] + 40); break;
+              }
+              if (id === 1 && (nid === 30 || nid === 31 || temp[i] >= 560)) {
+                logReaction("2H₂(g) + O₂(g) → 2H₂O(g) + Energy", "Hydrogen combustion!");
+                triggerExplosion(x, y, 4, 1200, 14); break;
+              }
+              if (id === 31 && nid === 12) {
+                logReaction("2H₂O(l) —[e⁻]→ 2H₂(g)↑ + O₂(g)↑", "Electrolysis splitting water");
+                setCell(nx, ny, Math.random() < 0.66 ? 1 : 2, temp[ni] + 15);
+              }
+              if (id === 11 && nid === 2 && temp[i] >= 900) {
+                logReaction("Si(s) + O₂(g) → SiO₂(s)", "Thermal oxidation to Quartz");
+                setCell(x, y, 27, temp[i] + 150); setCell(nx, ny, 0, temp[ni]); break;
+              }
+            }
+
+            if (id === 4 && temp[i] >= 114) { logReaction("I₂(s) —[Δ ≥ 114°C]→ I₂(g)", "Iodine sublimates to purple vapor!"); setCell(x, y, 5, temp[i]); continue; }
+            if (id === 5 && temp[i] <= 105 && Math.random() < 0.04) { setCell(x, y, 4, temp[i]); continue; }
+            if (id === 7 && temp[i] >= 58.8) { setCell(x, y, 8, temp[i]); continue; }
+            if (id === 8 && temp[i] <= 52 && Math.random() < 0.04) { setCell(x, y, 7, temp[i]); continue; }
+            if (id === 12 && temp[i] <= 0) { setCell(x, y, 13, temp[i]); continue; }
+            if (id === 12 && temp[i] >= 100) { setCell(x, y, 14, temp[i]); continue; }
+            if (id === 13 && temp[i] > 0.5) { setCell(x, y, 12, temp[i]); continue; }
+            if (id === 14 && temp[i] < 92 && Math.random() < 0.025) { setCell(x, y, 12, 75); continue; }
+            if (id === 27 && temp[i] >= 1650) { logReaction("SiO₂(s) —[Δ ≥ 1650°C]→ Glass", "Vitrification into Glass!"); setCell(x, y, 28, temp[i]); continue; }
+
+            if (id === 30 || id === 32 || id === 31) {
+              if (life[i] <= 1) { setCell(x, y, id === 30 && Math.random() < 0.2 ? 32 : 0, 30); continue; }
+              life[i]--;
+            }
+
+            const isMolten = (meta.melt !== null && temp[i] >= meta.melt && meta.state === "solid" && id !== 28 && id !== 29);
+            const effState = isMolten ? "liquid" : meta.state;
+
+            if (effState === "powder" && y + 1 < H) {
               const di = idx(x, y + 1);
               const dMeta = CHEM_DB[grid[di]];
-              if (grid[di] === EL.EMPTY || (dMeta.state === "liquid" && dMeta.density < meta.density)) { swapCells(i, di); continue; }
-            }
-            const s = Math.random() < 0.5 ? -1 : 1;
-            const sides = [s, -s];
-            let moved = false;
-            for (let k = 0; k < 2; k++) {
-              const dx = sides[k];
-              if (y + 1 < H && inBounds(x + dx, y + 1) && grid[idx(x + dx, y + 1)] === EL.EMPTY) { swapCells(i, idx(x + dx, y + 1)); moved = true; break; }
-            }
-            if (!moved) {
+              if (grid[di] === 0 || (dMeta.state === "liquid" && dMeta.density < meta.density)) { swapCells(i, di); continue; }
+              const s = Math.random() < 0.5 ? -1 : 1;
               for (let k = 0; k < 2; k++) {
-                const dx = sides[k];
-                if (inBounds(x + dx, y) && grid[idx(x + dx, y)] === EL.EMPTY) { swapCells(i, idx(x + dx, y)); break; }
+                const dx = k === 0 ? s : -s;
+                if (inBounds(x + dx, y + 1)) {
+                  const si = idx(x + dx, y + 1);
+                  const sMeta = CHEM_DB[grid[si]];
+                  if (grid[si] === 0 || (sMeta.state === "liquid" && sMeta.density < meta.density)) { swapCells(i, si); break; }
+                }
               }
+            } else if (effState === "liquid") {
+              if (y + 1 < H) {
+                const di = idx(x, y + 1);
+                const dMeta = CHEM_DB[grid[di]];
+                if (grid[di] === 0 || (dMeta.state === "liquid" && dMeta.density < meta.density)) { swapCells(i, di); continue; }
+              }
+              const s = Math.random() < 0.5 ? -1 : 1;
+              let moved = false;
+              for (let k = 0; k < 2; k++) {
+                const dx = k === 0 ? s : -s;
+                if (y + 1 < H && inBounds(x + dx, y + 1) && grid[idx(x + dx, y + 1)] === 0) { swapCells(i, idx(x + dx, y + 1)); moved = true; break; }
+              }
+              if (!moved) {
+                for (let k = 0; k < 2; k++) {
+                  const dx = k === 0 ? s : -s;
+                  if (inBounds(x + dx, y) && grid[idx(x + dx, y)] === 0) { swapCells(i, idx(x + dx, y)); break; }
+                }
+              }
+            } else if (effState === "gas" || effState === "energy") {
+              const dy = meta.density < 0 ? -1 : (Math.random() < 0.35 ? 1 : -1);
+              const dx = ((Math.random() * 3) | 0) - 1;
+              if (inBounds(x + dx, y + dy) && grid[idx(x + dx, y + dy)] === 0) swapCells(i, idx(x + dx, y + dy));
+              else if (inBounds(x + dx, y) && grid[idx(x + dx, y)] === 0) swapCells(i, idx(x + dx, y));
             }
-          } else if (effState === "gas" || effState === "energy") {
-            const dy = meta.density < 0 ? -1 : (Math.random() < 0.35 ? 1 : -1);
-            const dx = ((Math.random() * 3) | 0) - 1;
-            if (inBounds(x + dx, y + dy) && grid[idx(x + dx, y + dy)] === EL.EMPTY) swapCells(i, idx(x + dx, y + dy));
-            else if (inBounds(x + dx, y) && grid[idx(x + dx, y)] === EL.EMPTY) swapCells(i, idx(x + dx, y));
           }
         }
       }
-    }
 
-    const imgData = ctx.createImageData(W, H);
-    const pix = imgData.data;
+      const imgData = ctx.createImageData(W, H);
+      const pix = imgData.data;
 
-    function renderLab() {
-      for (let i = 0; i < SIZE; i++) {
-        const p = i * 4;
-        const id = grid[i];
-        const t = temp[i];
-        if (id === EL.EMPTY) {
-          const glow = t > 60 ? Math.min(45, ((t - 60) * 0.06) | 0) : 0;
-          pix[p] = 4 + glow;
-          pix[p + 1] = 6 + (glow >> 2);
-          pix[p + 2] = 12;
-          pix[p + 3] = 255;
-        } else {
-          const meta = CHEM_DB[id];
-          const base = (meta && Array.isArray(meta.color) && meta.color.length === 3)
-            ? meta.color
-            : hexToRgb("#00ff9d");
-          const v = colorVar[i];
-          const heatGlow = (id !== EL.FIRE && t > 450) ? Math.min(130, ((t - 450) * 0.14) | 0) : 0;
-          pix[p]     = Math.min(255, Math.max(0, base[0] + v + heatGlow));
-          pix[p + 1] = Math.min(255, Math.max(0, base[1] + v + (heatGlow >> 1)));
-          pix[p + 2] = Math.min(255, Math.max(0, base[2] + v));
-          pix[p + 3] = 255;
+      function renderLab() {
+        for (let i = 0; i < SIZE; i++) {
+          const p = i * 4;
+          const id = grid[i];
+          const t = temp[i];
+          if (id === 0) {
+            const glow = t > 60 ? Math.min(45, ((t - 60) * 0.06) | 0) : 0;
+            pix[p] = 4 + glow; pix[p + 1] = 6 + (glow >> 2); pix[p + 2] = 12; pix[p + 3] = 255;
+          } else {
+            const base = CHEM_DB[id].color;
+            const v = colorVar[i];
+            const heatGlow = (id !== 30 && t > 450) ? Math.min(130, ((t - 450) * 0.14) | 0) : 0;
+            pix[p]     = Math.min(255, Math.max(0, base.at(0) + v + heatGlow));
+            pix[p + 1] = Math.min(255, Math.max(0, base.at(1) + v + (heatGlow >> 1)));
+            pix[p + 2] = Math.min(255, Math.max(0, base.at(2) + v));
+            pix[p + 3] = 255;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        if (inBounds(mouseX, mouseY)) {
+          ctx.strokeStyle = "#00f0ff";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(mouseX + 0.5, mouseY + 0.5, activeGlass ? 8 : brushSize, 0, Math.PI * 2);
+          ctx.stroke();
         }
       }
-      ctx.putImageData(imgData, 0, 0);
 
-      if (inBounds(mouseX, mouseY)) {
-        ctx.strokeStyle = "#00f0ff";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(mouseX + 0.5, mouseY + 0.5, activeGlass ? 8 : brushSize, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    canvas.style.touchAction = "none";
-    canvas.style.pointerEvents = "auto";
-    canvas.style.position = "relative";
-    canvas.style.zIndex = "10";
-
-    function updatePointer(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      mouseX = Math.floor(((clientX - rect.left) / rect.width) * W);
-      mouseY = Math.floor(((clientY - rect.top) / rect.height) * H);
-    }
-
-    function handleStart(clientX, clientY) {
-      isDrawing = true;
-      updatePointer(clientX, clientY);
-      applyUserBrush(mouseX, mouseY);
-    }
-
-    function handleMove(clientX, clientY) {
-      updatePointer(clientX, clientY);
-      if (isDrawing) applyUserBrush(mouseX, mouseY);
-    }
-
-    canvas.addEventListener("mousedown", function (e) { e.preventDefault(); handleStart(e.clientX, e.clientY); });
-    window.addEventListener("mousemove", function (e) { handleMove(e.clientX, e.clientY); });
-    window.addEventListener("mouseup", function () { isDrawing = false; });
-
-    canvas.addEventListener("touchstart", function (e) {
-      e.preventDefault();
-      if (e.touches.length > 0) handleStart(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
-
-    canvas.addEventListener("touchmove", function (e) {
-      e.preventDefault();
-      if (e.touches.length > 0) handleMove(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
-
-    window.addEventListener("touchend", function () { isDrawing = false; });
-
-    const ambientBtn = document.getElementById("ambientBtn");
-    if (ambientBtn) ambientBtn.onclick = function () { temp.fill(25.0); logReaction("Lab Reset to STP", "Ambient temperature restored to 25.0°C"); };
-
-    const pauseBtn = document.getElementById("pauseBtn");
-    if (pauseBtn) pauseBtn.onclick = function () { paused = !paused; this.textContent = paused ? "▶ Resume" : "⏸ Pause"; this.classList.toggle("active", paused); };
-
-    const stepBtn = document.getElementById("stepBtn");
-    if (stepBtn) stepBtn.onclick = function () { if (paused) stepSimulation(); };
-
-    const clearBtn = document.getElementById("clearBtn");
-    if (clearBtn) clearBtn.onclick = function () { grid.fill(EL.EMPTY); temp.fill(25.0); logReaction("Vacuum Purge", "All glassware & reagents cleared"); };
-
-    let lastFpsTime = performance.now(), frames = 0, fps = 60;
-    function mainLoop() {
-      if (isDrawing && mouseX >= 0 && !activeGlass) applyUserBrush(mouseX, mouseY);
-      if (!paused) stepSimulation();
-      renderLab();
-
-      frames++;
-      const now = performance.now();
-      if (now - lastFpsTime >= 500) {
-        fps = Math.round((frames * 1000) / (now - lastFpsTime));
-        frames = 0;
-        lastFpsTime = now;
+      function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        mouseX = Math.floor(((clientX - rect.left) / rect.width) * W);
+        mouseY = Math.floor(((clientY - rect.top) / rect.height) * H);
       }
 
-      if (inBounds(mouseX, mouseY)) {
-        const i = idx(mouseX, mouseY);
-        const meta = CHEM_DB[grid[i]] || CHEM_DB[EL.EMPTY];
-        probeReadout.textContent = meta.sym + " (" + meta.name + ") | " + temp[i].toFixed(1) + "°C | pH " + meta.pH.toFixed(1) + " | FPS: " + fps;
-      } else {
-        probeReadout.textContent = "VACUUM | 25.0°C | pH 7.0 | FPS: " + fps;
+      canvas.addEventListener("mousedown", function (e) { e.preventDefault(); isDrawing = true; updatePointer(e.clientX, e.clientY); applyUserBrush(mouseX, mouseY); });
+      window.addEventListener("mousemove", function (e) { updatePointer(e.clientX, e.clientY); if (isDrawing) applyUserBrush(mouseX, mouseY); });
+      window.addEventListener("mouseup", function () { isDrawing = false; });
+
+      canvas.addEventListener("touchstart", function (e) {
+        e.preventDefault();
+        const t0 = e.touches.item(0);
+        if (t0) { isDrawing = true; updatePointer(t0.clientX, t0.clientY); applyUserBrush(mouseX, mouseY); }
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", function (e) {
+        e.preventDefault();
+        const t0 = e.touches.item(0);
+        if (t0) { updatePointer(t0.clientX, t0.clientY); if (isDrawing) applyUserBrush(mouseX, mouseY); }
+      }, { passive: false });
+
+      window.addEventListener("touchend", function () { isDrawing = false; });
+
+      const ambientBtn = document.getElementById("ambientBtn");
+      if (ambientBtn) ambientBtn.onclick = function () { temp.fill(25.0); logReaction("Lab Reset to STP", "Ambient temperature restored to 25.0°C"); };
+
+      const pauseBtn = document.getElementById("pauseBtn");
+      if (pauseBtn) pauseBtn.onclick = function () { paused = !paused; this.textContent = paused ? "▶ Resume" : "⏸ Pause"; this.classList.toggle("active", paused); };
+
+      const stepBtn = document.getElementById("stepBtn");
+      if (stepBtn) stepBtn.onclick = function () { if (paused) stepSimulation(); };
+
+      const clearBtn = document.getElementById("clearBtn");
+      if (clearBtn) clearBtn.onclick = function () { grid.fill(0); temp.fill(25.0); logReaction("Vacuum Purge", "All glassware & reagents cleared"); };
+
+      let lastFpsTime = performance.now(), frames = 0, fps = 60;
+      function mainLoop() {
+        if (isDrawing && mouseX >= 0 && !activeGlass) applyUserBrush(mouseX, mouseY);
+        if (!paused) stepSimulation();
+        renderLab();
+
+        frames++;
+        const now = performance.now();
+        if (now - lastFpsTime >= 500) { fps = Math.round((frames * 1000) / (now - lastFpsTime)); frames = 0; lastFpsTime = now; }
+
+        if (probeReadout) {
+          if (inBounds(mouseX, mouseY)) {
+            const i = idx(mouseX, mouseY);
+            const meta = CHEM_DB[grid[i]] || CHEM_DB.valueOf()[0];
+            probeReadout.textContent = meta.sym + " (" + meta.name + ") | " + temp[i].toFixed(1) + "°C | pH " + meta.pH.toFixed(1) + " | FPS: " + fps;
+          } else {
+            probeReadout.textContent = "VACUUM | 25.0°C | pH 7.0 | FPS: " + fps;
+          }
+        }
+        requestAnimationFrame(mainLoop);
       }
-      requestAnimationFrame(mainLoop);
-    }
 
-    stampGlassware(Math.floor(W * 0.5), Math.floor(H * 0.65), "beaker", "lg");
-    for (let y = Math.floor(H * 0.65); y < Math.floor(H * 0.65) + 25; y++) {
-      for (let x = Math.floor(W * 0.5) - 18; x <= Math.floor(W * 0.5) + 18; x++) {
-        if (inBounds(x, y) && grid[idx(x, y)] === EL.EMPTY) setCell(x, y, EL.H2O, 25);
+      stampGlassware(Math.floor(W * 0.5), Math.floor(H * 0.65), "beaker", "lg");
+      for (let y = Math.floor(H * 0.65); y < Math.floor(H * 0.65) + 25; y++) {
+        for (let x = Math.floor(W * 0.5) - 18; x <= Math.floor(W * 0.5) + 18; x++) {
+          if (inBounds(x, y) && grid[idx(x, y)] === 0) setCell(x, y, 12, 25);
+        }
       }
-    }
 
-    mainLoop();
-
+      mainLoop();
+    })();
   </script>
 </body>
 </html>
