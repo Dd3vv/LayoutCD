@@ -1,2 +1,2 @@
 # LayoutCD
-Just a Layout nothing much.
+Just a Layout for my website nothing much.
