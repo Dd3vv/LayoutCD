@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OBJECT-CAM // CYBER VAULT</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://jsdelivr.net"></script>
   <script src="https://jsdelivr.net"></script>
@@ -84,7 +86,7 @@
       justify-content: space-between;
       font-size: 0.72rem;
       color: var(--green);
-      background: rgba(4, 6, 11, 0.75);
+      background: rgba(4, 6, 11, 0.8);
       padding: 6px 10px;
       border: 1px solid rgba(0, 255, 157, 0.3);
       z-index: 5;
@@ -141,7 +143,7 @@
 
   <div class="viewport-wrap">
     <div class="hud-top">
-      <span id="statusText">BOOTING DUAL AI VISION (COCO-SSD + MOBILENET)...</span>
+      <span id="statusText">REQUESTING CAMERA ACCESS...</span>
       <span id="fpsText">FPS: --</span>
     </div>
     <video id="webcam" autoplay playsinline muted></video>
@@ -149,8 +151,8 @@
   </div>
 
   <div class="info-panel">
-    <div class="info-title" id="objTitle">Initializing Camera...</div>
-    <div class="info-desc" id="objDesc">Hold an object up to your camera. Non-human objects are isolated automatically and enriched with live Wikipedia summaries.</div>
+    <div class="info-title" id="objTitle">Starting Camera...</div>
+    <div class="info-desc" id="objDesc">Allow camera access when prompted. Hold an object up to identify it automatically.</div>
   </div>
 
   <div class="controls">
@@ -179,9 +181,10 @@
     async function fetchWiki(label) {
       const clean = label.split(",")[0].trim();
       if (wikiCache[clean]) return wikiCache[clean];
-      wikiCache[clean] = "Fetching knowledge summary...";
+      wikiCache[clean] = "Fetching summary...";
       try {
-        const res = await fetch(`https://wikipedia.org{encodeURIComponent(clean.replace(/ /g, "_"))}`);
+        const slug = encodeURIComponent(clean.replace(/ /g, "_"));
+        const res = await fetch("https://wikipedia.org" + slug);
         if (res.ok) {
           const data = await res.json();
           if (data.extract) {
@@ -195,17 +198,25 @@
     }
 
     async function startCamera() {
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
-      });
-      video.srcObject = stream;
-      await video.play();
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      mirrored = (facingMode === "user");
-      applyMirror();
+      try {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        mirrored = (facingMode === "user");
+        applyMirror();
+        return true;
+      } catch (err) {
+        statusText.textContent = "CAMERA BLOCKED OR IN USE";
+        objTitle.textContent = "Camera Unavailable";
+        objDesc.textContent = "Please allow camera permissions in your browser and ensure no other app (like Python) is using the webcam.";
+        return false;
+      }
     }
 
     function applyMirror() {
@@ -223,21 +234,22 @@
       ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(4, 6, 11, 0.8)";
-      ctx.fillRect(x, Math.max(0, y - 26), ctx.measureText(label).width + 16, 24);
-      ctx.fillStyle = color;
       ctx.font = "bold 14px 'JetBrains Mono', monospace";
+      const textW = ctx.measureText(label).width;
+      ctx.fillStyle = "rgba(4, 6, 11, 0.85)";
+      ctx.fillRect(x, Math.max(0, y - 26), textW + 16, 24);
+      ctx.fillStyle = color;
       ctx.fillText(label, x + 8, Math.max(17, y - 9));
     }
 
     async function detectLoop() {
-      if (video.readyState === 4 && cocoModel && mobileNetModel) {
+      if (video.readyState >= 2 && cocoModel) {
         const now = performance.now();
         fpsText.textContent = `FPS: ${Math.round(1000 / Math.max(1, now - lastTime))}`;
         lastTime = now;
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const preds = await cocoModel.detect(video, 5, 0.52);
+        const preds = await cocoModel.detect(video, 5, 0.50);
 
         const objects = preds.filter(p => p.class !== "person");
         const active = objects.length > 0 ? objects : preds;
@@ -253,9 +265,9 @@
           const top = objects[0];
           objTitle.textContent = `${top.class.toUpperCase()} (${Math.round(top.score * 100)}%)`;
           objDesc.textContent = await fetchWiki(top.class);
-        } else {
+        } else if (mobileNetModel) {
           const mobPreds = await mobileNetModel.classify(video, 2);
-          if (mobPreds.length > 0 && mobPreds[0].probability >= 0.48) {
+          if (mobPreds.length > 0 && mobPreds[0].probability >= 0.45) {
             const name = mobPreds[0].className.split(",")[0];
             objTitle.textContent = `${name.toUpperCase()} (${Math.round(mobPreds[0].probability * 100)}%)`;
             objDesc.textContent = await fetchWiki(name);
@@ -272,16 +284,21 @@
       facingMode = facingMode === "environment" ? "user" : "environment";
       await startCamera();
     };
+
     document.getElementById("mirrorBtn").onclick = () => {
       mirrored = !mirrored;
       applyMirror();
     };
+
     document.getElementById("snapBtn").onclick = () => {
       const snapCanvas = document.createElement("canvas");
       snapCanvas.width = canvas.width;
       snapCanvas.height = canvas.height;
       const sCtx = snapCanvas.getContext("2d");
-      if (mirrored) { sCtx.translate(snapCanvas.width, 0); sCtx.scale(-1, 1); }
+      if (mirrored) {
+        sCtx.translate(snapCanvas.width, 0);
+        sCtx.scale(-1, 1);
+      }
       sCtx.drawImage(video, 0, 0);
       sCtx.setTransform(1, 0, 0, 1, 0, 0);
       sCtx.drawImage(canvas, 0, 0);
@@ -292,14 +309,19 @@
     };
 
     (async () => {
-      await startCamera();
-      statusText.textContent = "LOADING NEURAL NETWORKS...";
-      [cocoModel, mobileNetModel] = await Promise.all([
-        cocoSsd.load(),
-        mobilenet.load({ version: 2, alpha: 1.0 })
-      ]);
-      statusText.textContent = "SYSTEM ONLINE // AUTONOMOUS VISION ACTIVE";
-      detectLoop();
+      const camOk = await startCamera();
+      if (!camOk) return;
+
+      statusText.textContent = "LOADING OBJECT DETECTOR...";
+      try {
+        cocoModel = await cocoSsd.load();
+        statusText.textContent = "SYSTEM ONLINE // LOADING CLASSIFIER...";
+        detectLoop();
+        mobileNetModel = await mobilenet.load({ version: 2, alpha: 0.75 });
+        statusText.textContent = "SYSTEM ONLINE // DUAL AI VISION ACTIVE";
+      } catch (err) {
+        statusText.textContent = "AI MODEL LOAD FAILED (CHECK NETWORK)";
+      }
     })();
   </script>
 </body>
