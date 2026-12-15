@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chemicality™ // Cyber Vault Lab</title>
+  <link rel="icon" href="data:,">
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #04060b;
+      --panel: rgba(10, 16, 28, 0.95);
+      --panel-alt: rgba(15, 23, 42, 0.9);
+      --cyan: #00f0ff;
+      --magenta: #ff2a85;
+      --green: #00ff9d;
+      --amber: #ffb703;
+      --text: #e2e8f0;
+      --muted: #7c8da6;
+      --border: rgba(0, 240, 255, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.1), transparent 50%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.85rem;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1240px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: rgba(0, 255, 157, 0.12);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      letter-spacing: 1px;
+      font-weight: 800;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.25rem, 3vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ffffff, var(--cyan), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.06);
+      padding: 0.48rem 0.95rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--cyan);
+      color: #04060b;
+    }
+
+    /* Telemetry & Reaction Equation HUD */
+    .telemetry-bar {
+      width: 100%;
+      max-width: 1240px;
+      display: grid;
+      grid-template-columns: 1.2fr 1.5fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      padding: 0.6rem 0.9rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.76rem;
+    }
+
+    @media (max-width: 860px) {
+      .telemetry-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .probe-readout {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .reaction-ticker {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 183, 3, 0.35);
+      color: var(--amber);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.74rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sim-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.42rem 0.7rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: 0.15s;
+    }
+
+    .btn-sm:hover, .btn-sm.active {
+      background: var(--cyan);
+      color: #04060b;
+    }
+
+    .btn-sm.danger {
+      border-color: var(--magenta);
+      color: var(--magenta);
+      background: rgba(255, 42, 133, 0.08);
+    }
+
+    .btn-sm.danger:hover {
+      background: var(--magenta);
+      color: #fff;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      width: 100%;
+      max-width: 1240px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 0.85rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020408;
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.12);
+      position: relative;
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+    }
+
+    /* Right Control & Glassware Panel */
+    .side-rack {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .rack-box {
+      background: var(--panel-alt);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.7rem;
+    }
+
+    .rack-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      letter-spacing: 1.2px;
+      margin-bottom: 0.55rem;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .burner-meter {
+      height: 8px;
+      width: 100%;
+      background: linear-gradient(90deg, #00d2ff 0%, #00ff9d 30%, #ffb703 65%, #ff2a85 100%);
+      border-radius: 3px;
+      margin-top: 4px;
+    }
+
+    .glass-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+
+    .glass-btn {
+      padding: 0.45rem 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .glass-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.16);
+    }
+
+    .glass-btn.active {
+      border: 2px solid var(--green);
+      background: rgba(0, 255, 157, 0.15);
+      color: var(--green);
+    }
+
+    .size-pills {
+      display: flex;
+      gap: 0.35rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .size-pill {
+      flex: 1;
+      padding: 0.3rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .size-pill.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 183, 3, 0.12);
+    }
+
+    /* Bottom Chemical Periodic & Compound Palette */
+    .palette-container {
+      width: 100%;
+      max-width: 1240px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.7rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 0.55rem;
+    }
+
+    .cat-tab {
+      padding: 0.35rem 0.75rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--muted);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .cat-tab.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    .chem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .chem-btn {
+      padding: 0.48rem 0.6rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: 0.12s;
+    }
+
+    .chem-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+    }
+
+    .chem-btn.selected {
+      border: 2px solid var(--green);
+      background: rgba(0, 255, 157, 0.14);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.3);
+    }
+
+    .chem-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .chem-sub {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .reaction-history {
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 0.68rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rxn-entry {
+      padding: 3px 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border-left: 2px solid var(--amber);
+    }
+  </style>
+</head>
+<body>
+  <header>
+  <div class="telemetry-bar">
+    <div class="probe-readout" id="probeReadout">VACUUM | 25.0°C | pH 7.0 | FPS: 60</div>
+    <div class="reaction-ticker" id="reactionTicker">LAB READY // Select elements, place glassware, or ignite Bunsen Burner.</div>
+    <div class="sim-actions">
+      <button class="btn-sm" id="ambientBtn" title="Reset ambient room temp">🌡 Room: 25°C</button>
+      <button class="btn-sm" id="pauseBtn">⏸ Pause</button>
+      <button class="btn-sm" id="stepBtn">⏭ Step</button>
+      <button class="btn-sm danger" id="clearBtn">✕ Clear Lab</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-frame">
+      <canvas id="labCanvas"></canvas>
+    </div>
+
+    <aside class="side-rack">
+      <div class="rack-box">
+        <div class="rack-title">
+          <span>🔥 Bunsen Burner Dial</span>
+          <span id="burnerVal" style="color: var(--amber);">850°C</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="burnerSlider" min="-200" max="3000" step="25" value="850" />
+          <div class="burner-meter"></div>
+          <span style="color: var(--muted); font-size: 0.66rem;">Sets Burner flame &amp; Cryo probe temperature</span>
+        </div>
+      </div>
+
+      <div class="rack-box">
+        <div class="rack-title">
+          <span>🖌 Pipette / Brush Size</span>
+          <span id="brushVal" style="color: var(--green);">4 px</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="brushSlider" min="1" max="14" value="4" />
+        </div>
+      </div>
+
+      <div class="rack-box">
+        <div class="rack-title">
+          <span>🧪 Lab Glassware Stamps</span>
+          <span style="color: var(--muted); font-size: 0.62rem;">CLICK CANVAS</span>
+        </div>
+        <div class="size-pills" id="sizePills">
+          <div class="size-pill" data-size="sm">SMALL</div>
+          <div class="size-pill active" data-size="md">MEDIUM</div>
+          <div class="size-pill" data-size="lg">LARGE</div>
+        </div>
+        <div class="glass-grid" id="glassGrid">
+          <button class="glass-btn" data-glass="tube">Test Tube</button>
+          <button class="glass-btn" data-glass="beaker">Beaker</button>
+          <button class="glass-btn" data-glass="erlenmeyer">Erlenmeyer</button>
+          <button class="glass-btn" data-glass="round">Round Flask</button>
+          <button class="glass-btn" data-glass="ampule">Sealed Ampule</button>
+          <button class="glass-btn" data-glass="crucible">Crucible</button>
+        </div>
+      </div>
+
+      <div class="rack-box">
+        <div class="rack-title">
+          <span>⚗️ Reaction Log</span>
+        </div>
+        <div class="reaction-history" id="reactionHistory">
+          <div class="rxn-entry">System calibrated at 1 atm, 25°C.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="palette-container">
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab active" data-cat="all">All (28)</button>
+      <button class="cat-tab" data-cat="element">Pure Elements (H, O, Cl, I, K, Br, Pb, Mg, Si)</button>
+      <button class="cat-tab" data-cat="liquid">Liquids &amp; Acids</button>
+      <button class="cat-tab" data-cat="compound">Salts &amp; Oxides</button>
+      <button class="cat-tab" data-cat="gas">Gases &amp; Vapors</button>
+      <button class="cat-tab" data-cat="tool">Lab Tools &amp; Burners</button>
+    </div>
+    <div class="chem-grid" id="chemGrid"></div>
+  </div>
+  <script>
+
+    const canvas = document.getElementById("labCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // High-density pixelated grid (16:9 aspect ratio)
+    const W = 288;
+    const H = 162;
+    canvas.width = W;
+    canvas.height = H;
+    const SIZE = W * H;
+
+    // Element & Compound ID Constants
+    const EL = {
+      EMPTY: 0,
+      // Pure Requested Elements (H, O, Cl, I, K, Br, Pb, Mg, Si)
+      H2: 1,       // Hydrogen gas
+      O2: 2,       // Oxygen gas
+      CL2: 3,      // Chlorine gas
+      I2: 4,       // Iodine solid (sublimes to purple vapor!)
+      I2_GAS: 5,   // Iodine purple vapor
+      K: 6,        // Potassium metal (explosive in H2O!)
+      BR2: 7,      // Bromine liquid (fuming red-brown)
+      BR2_GAS: 8,  // Bromine vapor
+      PB: 9,       // Lead solid (melts at 327.5°C)
+      MG: 10,      // Magnesium ribbon/powder (burns bright white at 650°C)
+      SI: 11,      // Silicon metalloid (melts at 1414°C)
+      // Liquids, Solvents & Acids
+      H2O: 12,     // Distilled Water
+      ICE: 13,     // Solid Ice
+      STEAM: 14,   // Water Vapor
+      HCL: 15,     // Hydrochloric Acid (aq)
+      HBR: 16,     // Hydrobromic Acid (aq)
+      HI: 17,      // Hydroiodic Acid (aq)
+      KOH: 18,     // Potassium Hydroxide (aq, strong base)
+      // Salts, Oxides & Precipitates
+      KCL: 19,     // Potassium Chloride
+      KBR: 20,     // Potassium Bromide
+      KI: 21,      // Potassium Iodide
+      PBI2: 22,    // Lead(II) Iodide (Golden Rain precipitate!)
+      PBBR2: 23,   // Lead(II) Bromide (white precipitate)
+      PBCL2: 24,   // Lead(II) Chloride
+      MGO: 25,     // Magnesium Oxide (bright white ash)
+      MGCL2: 26,   // Magnesium Chloride
+      SIO2: 27,    // Silicon Dioxide / Quartz / Glass
+      // Lab Hardware & Energy
+      GLASS: 28,   // Borosilicate Lab Glass (high melting point 1650°C)
+      CERAMIC: 29, // Crucible Ceramic (2800°C)
+      FIRE: 30,    // Thermal Flame Plasma
+      SPARK: 31,   // High-Voltage Electrolysis / Ignition Arc
+      SMOKE: 32,   // Ash / Particulate Smoke
+      // Interactive Tools
+      TOOL_BURNER: 201,
+      TOOL_PROBE: 202
+    };
+
+    // Complete Real-World Chemical Properties Database
+    const CHEM_DB = {
+      [EL.EMPTY]:   { sym: "Vacuum", name: "Empty Space",      cat: "none",     state: "empty",  density: 0,    color:,       melt: null,   boil: null,   pH: 7.0,  cond: 0.04 },
+      // --- PURE ELEMENTS ---
+      [EL.H2]:      { sym: "H₂",     name: "Hydrogen Gas",     cat: "element",  state: "gas",    density: -3.0, color:, melt: -259,   boil: -253,   pH: 7.0,  cond: 0.12, flam: 0.92 },
+      [EL.O2]:      { sym: "O₂",     name: "Oxygen Gas",       cat: "element",  state: "gas",    density: -0.8, color:, melt: -219,   boil: -183,   pH: 7.0,  cond: 0.08, oxidizer: true },
+      [EL.CL2]:     { sym: "Cl₂",    name: "Chlorine Gas",     cat: "element",  state: "gas",    density: 0.6,  color:,  melt: -101,   boil: -34,    pH: 2.0,  cond: 0.06, halogen: 3 },
+      [EL.I2]:      { sym: "I₂(s)",  name: "Iodine Crystal",   cat: "element",  state: "powder", density: 4.9,  color:,    melt: 114,    boil: 184,    pH: 6.5,  cond: 0.10, sublimes: EL.I2_GAS, halogen: 1 },
+      [EL.I2_GAS]:  { sym: "I₂(g)",  name: "Iodine Vapor",     cat: "gas",      state: "gas",    density: 0.9,  color:,  melt: null,   boil: null,   pH: 6.5,  cond: 0.06, condensesTo: EL.I2, condenseTemp: 110, halogen: 1 },
+      [EL.K]:       { sym: "K",      name: "Potassium Metal",  cat: "element",  state: "solid",  density: 0.86, color:, melt: 63.5,   boil: 759,    pH: 14.0, cond: 0.65, alkali: true },
+      [EL.BR2]:     { sym: "Br₂(l)", name: "Bromine Liquid",   cat: "element",  state: "liquid", density: 3.1,  color:,   melt: -7.2,   boil: 58.8,   pH: 3.5,  cond: 0.12, boilsTo: EL.BR2_GAS, halogen: 2 },
+      [EL.BR2_GAS]: { sym: "Br₂(g)", name: "Bromine Vapor",    cat: "gas",      state: "gas",    density: 0.8,  color:,   melt: null,   boil: null,   pH: 3.5,  cond: 0.06, condensesTo: EL.BR2, condenseTemp: 55, halogen: 2 },
+      [EL.PB]:      { sym: "Pb",     name: "Lead Metal",       cat: "element",  state: "solid",  density: 11.3, color:,  melt: 327.5,  boil: 1749,   pH: 7.0,  cond: 0.55 },
+      [EL.MG]:      { sym: "Mg",     name: "Magnesium",        cat: "element",  state: "powder", density: 1.74, color:, melt: 650,    boil: 1091,   pH: 7.5,  cond: 0.72, ignitesAt: 640 },
+      [EL.SI]:      { sym: "Si",     name: "Silicon",          cat: "element",  state: "solid",  density: 2.33, color:,   melt: 1414,   boil: 3265,   pH: 7.0,  cond: 0.48 },
+
+      // --- LIQUIDS, ACIDS & WATER PHASES ---
+      [EL.H2O]:     { sym: "H₂O",    name: "Distilled Water",  cat: "liquid",   state: "liquid", density: 1.0,  color:,  melt: 0,      boil: 100,    pH: 7.0,  cond: 0.25, freezesTo: EL.ICE, boilsTo: EL.STEAM },
+      [EL.ICE]:     { sym: "H₂O(s)", name: "Ice",              cat: "compound", state: "solid",  density: 0.92, color:, melt: 0.5,    boil: null,   pH: 7.0,  cond: 0.22, meltsTo: EL.H2O },
+      [EL.STEAM]:   { sym: "H₂O(g)", name: "Steam",            cat: "gas",      state: "gas",    density: -1.5, color:, melt: null,   boil: null,   pH: 7.0,  cond: 0.08, condensesTo: EL.H2O, condenseTemp: 96 },
+      [EL.HCL]:     { sym: "HCl",    name: "Hydrochloric Acid",cat: "liquid",   state: "liquid", density: 1.18, color:, melt: -30,    boil: 85,     pH: 1.0,  cond: 0.24, acid: true },
+      [EL.HBR]:     { sym: "HBr",    name: "Hydrobromic Acid", cat: "liquid",   state: "liquid", density: 1.49, color:,  melt: -11,    boil: 122,    pH: 1.2,  cond: 0.24, acid: true },
+      [EL.HI]:      { sym: "HI",     name: "Hydroiodic Acid",  cat: "liquid",   state: "liquid", density: 1.70, color:, melt: -51,    boil: 127,    pH: 1.3,  cond: 0.24, acid: true },
+      [EL.KOH]:     { sym: "KOH",    name: "Potassium Hydrox.",cat: "liquid",   state: "liquid", density: 1.45, color:, melt: 360,    boil: 1327,   pH: 13.5, cond: 0.26, base: true },
+
+      // --- SALTS, OXIDES & PRECIPITATES ---
+      [EL.KCL]:     { sym: "KCl",    name: "Potassium Chloride",cat:"compound", state: "powder", density: 1.98, color:, melt: 770,    boil: 1420,   pH: 7.0,  cond: 0.16, soluble: true },
+      [EL.KBR]:     { sym: "KBr",    name: "Potassium Bromide",cat: "compound", state: "powder", density: 2.75, color:, melt: 734,    boil: 1435,   pH: 7.0,  cond: 0.16, soluble: true },
+      [EL.KI]:      { sym: "KI",     name: "Potassium Iodide", cat: "compound", state: "powder", density: 3.12, color:, melt: 681,    boil: 1330,   pH: 7.0,  cond: 0.16, soluble: true },
+      [EL.PBI2]:    { sym: "PbI₂",   name: "Lead(II) Iodide",  cat: "compound", state: "powder", density: 6.16, color:,   melt: 402,    boil: 953,    pH: 6.8,  cond: 0.18 },
+      [EL.PBBR2]:   { sym: "PbBr₂",  name: "Lead(II) Bromide", cat: "compound", state: "powder", density: 6.66, color:, melt: 371,    boil: 892,    pH: 6.8,  cond: 0.18 },
+      [EL.PBCL2]:   { sym: "PbCl₂",  name: "Lead(II) Chloride",cat: "compound", state: "powder", density: 5.85, color:, melt: 501,    boil: 950,    pH: 6.8,  cond: 0.18 },
+      [EL.MGO]:     { sym: "MgO",    name: "Magnesium Oxide",  cat: "compound", state: "powder", density: 3.58, color:, melt: 2852,   boil: 3600,   pH: 10.2, cond: 0.14 },
+      [EL.MGCL2]:   { sym: "MgCl₂",  name: "Magnesium Chlor.", cat: "compound", state: "powder", density: 2.32, color:, melt: 714,    boil: 1412,   pH: 6.5,  cond: 0.16 },
+      [EL.SIO2]:    { sym: "SiO₂",   name: "Silica / Quartz",  cat: "compound", state: "powder", density: 2.65, color:, melt: 1650,   boil: 2950,   pH: 7.0,  cond: 0.15, meltsTo: EL.GLASS },
+
+      // --- LAB HARDWARE, ENERGY & TOOLS ---
+      [EL.GLASS]:   { sym: "Glass",  name: "Borosilicate Glass",cat:"tool",     state: "solid",  density: 2.23, color:, melt: 1650,   boil: null,   pH: 7.0,  cond: 0.12 },
+      [EL.CERAMIC]: { sym: "Ceramic",name: "Crucible Wall",    cat: "tool",     state: "solid",  density: 3.9,  color:, melt: 2800,   boil: null,   pH: 7.0,  cond: 0.10 },
+      [EL.FIRE]:    { sym: "Plasma", name: "Thermal Flame",    cat: "gas",      state: "gas",    density: -2.2, color:,  melt: null,   boil: null,   pH: 7.0,  cond: 0.35 },
+      [EL.SPARK]:   { sym: "e⁻ Arc", name: "Electrolysis Arc", cat: "tool",     state: "energy", density: 0,    color:,   melt: null,   boil: null,   pH: 7.0,  cond: 0.40 },
+      [EL.SMOKE]:   { sym: "Smoke",  name: "Particulate Smoke",cat: "gas",      state: "gas",    density: -1.1, color:,  melt: null,   boil: null,   pH: 6.5,  cond: 0.05 },
+
+      // Interactive Lab Instruments (Not placed as grid particles)
+      [EL.TOOL_BURNER]: { sym: "Burner", name: "Bunsen Burner", cat: "tool", tool: true, color: [255, 140, 0] },
+      [EL.TOOL_PROBE]:  { sym: "Probe",  name: "pH/Temp Probe", cat: "tool", tool: true, color: [0, 255, 157] },
+      [EL.EMPTY]:       { sym: "Eraser", name: "Vacuum Erase",  cat: "tool", tool: true, color: [255, 42, 133] }
+    };
+
+    // Palette button ordering
+       // Restore authentic RGB colors for all 33 chemical states
+    const PALETTE_COLORS = {
+      [EL.EMPTY]:, [EL.H2]:, [EL.O2]:, [EL.CL2]:,
+      [EL.I2]:, [EL.I2_GAS]:, [EL.K]:, [EL.BR2]:,
+      [EL.BR2_GAS]:, [EL.PB]:, [EL.MG]:, [EL.SI]:,
+      [EL.H2O]:, [EL.ICE]:, [EL.STEAM]:, [EL.HCL]:,
+      [EL.HBR]:, [EL.HI]:, [EL.KOH]:, [EL.KCL]:,
+      [EL.KBR]:, [EL.KI]:, [EL.PBI2]:, [EL.PBBR2]:,
+      [EL.PBCL2]:, [EL.MGO]:, [EL.MGCL2]:, [EL.SIO2]:,
+      [EL.GLASS]:, [EL.CERAMIC]:, [EL.FIRE]:, [EL.SPARK]:,
+      [EL.SMOKE]: [95,102,115]
+    };
+    Object.keys(PALETTE_COLORS).forEach(k => { if (CHEM_DB[k]) CHEM_DB[k].color = PALETTE_COLORS[k]; });
+
+    ];
+
+    const grid = new Uint8Array(SIZE);          // Element ID at each pixel
+    const temp = new Float32Array(SIZE);        // Real-world temperature in °C
+    const life = new Uint16Array(SIZE);         // Remaining lifetime / charge
+    const colorVar = new Int8Array(SIZE);       // Pixel texture grain variation
+    const dissolved = new Uint8Array(SIZE);     // Aqueous dissolved ion tag (e.g., KI in H2O)
+    const updated = new Uint8Array(SIZE);       // Frame update lock
+
+    temp.fill(25.0);
+
+    let selectedTool = EL.H2O;
+    let activeCategory = "all";
+    let burnerTemp = 850;
+    let brushSize = 4;
+    let activeGlass = null;     // null | 'tube' | 'beaker' | 'erlenmeyer' | 'round' | 'ampule' | 'crucible'
+    let glassSize = "md";       // 'sm' | 'md' | 'lg'
+    let paused = false;
+    let isDrawing = false;
+    let mouseX = -1, mouseY = -1;
+    let lastRxnMessage = "System calibrated at 1 atm, 25°C.";
+
+    const probeReadout = document.getElementById("probeReadout");
+    const reactionTicker = document.getElementById("reactionTicker");
+    const reactionHistory = document.getElementById("reactionHistory");
+    const chemGrid = document.getElementById("chemGrid");
+
+    function logReaction(equation, detail) {
+      const msg = `${equation} — ${detail}`;
+      if (msg === lastRxnMessage) return;
+      lastRxnMessage = msg;
+      reactionTicker.textContent = `⚗️ ${msg}`;
+
+      const div = document.createElement("div");
+      div.className = "rxn-entry";
+      div.textContent = msg;
+      reactionHistory.prepend(div);
+      if (reactionHistory.children.length > 25) {
+        reactionHistory.removeChild(reactionHistory.lastChild);
+      }
+    }
+
+    // Build Chemical Palette Buttons
+    function renderPalette() {
+      chemGrid.innerHTML = "";
+      PALETTE_LIST.forEach(id => {
+        const meta = CHEM_DB[id];
+        if (!meta) return;
+        if (activeCategory !== "all" && meta.cat !== activeCategory) return;
+
+        const btn = document.createElement("button");
+        btn.className = "chem-btn" + (selectedTool === id && !activeGlass ? " selected" : "");
+        const [r, g, b] = meta.color;
+        const tempLabel = meta.tool ? "INSTRUMENT" : `${meta.state.toUpperCase()} • pH ${meta.pH}`;
+
+        btn.innerHTML = `
+          <div class="chem-top">
+            <span>${meta.sym}</span>
+            <span class="swatch" style="background:rgb(${r},${g},${b})"></span>
+          </div>
+          <div class="chem-sub">${meta.name}</div>
+          <div class="chem-sub" style="font-size:0.58rem; color:#5a6b82;">${tempLabel}</div>
+        `;
+
+        btn.onclick = () => {
+          activeGlass = null;
+          document.querySelectorAll(".glass-btn").forEach(g => g.classList.remove("active"));
+          selectedTool = id;
+          renderPalette();
+        };
+        chemGrid.appendChild(btn);
+      });
+    }
+
+    // Category Tabs
+    document.getElementById("catTabs").addEventListener("click", e => {
+      if (!e.target.classList.contains("cat-tab")) return;
+      document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
+      e.target.classList.add("active");
+      activeCategory = e.target.dataset.cat;
+      renderPalette();
+    });
+
+    // Burner Temperature Slider
+    const burnerSlider = document.getElementById("burnerSlider");
+    const burnerVal = document.getElementById("burnerVal");
+    burnerSlider.oninput = () => {
+      burnerTemp = parseInt(burnerSlider.value, 10);
+      burnerVal.textContent = `${burnerTemp}°C`;
+      burnerVal.style.color = burnerTemp < 0 ? "#00f0ff" : (burnerTemp > 500 ? "#ff2a85" : "#ffb703");
+    };
+
+    // Brush Size Slider
+    const brushSlider = document.getElementById("brushSlider");
+    const brushVal = document.getElementById("brushVal");
+    brushSlider.oninput = () => {
+      brushSize = parseInt(brushSlider.value, 10);
+      brushVal.textContent = `${brushSize} px`;
+    };
+
+    // Glassware Size Pills
+    document.getElementById("sizePills").addEventListener("click", e => {
+      if (!e.target.classList.contains("size-pill")) return;
+      document.querySelectorAll(".size-pill").forEach(p => p.classList.remove("active"));
+      e.target.classList.add("active");
+      glassSize = e.target.dataset.size;
+    });
+
+    // Glassware Stamp Buttons
+    document.getElementById("glassGrid").addEventListener("click", e => {
+      if (!e.target.classList.contains("glass-btn")) return;
+      const chosen = e.target.dataset.glass;
+      if (activeGlass === chosen) {
+        activeGlass = null;
+        e.target.classList.remove("active");
+      } else {
+        activeGlass = chosen;
+        document.querySelectorAll(".glass-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+      }
+      renderPalette();
+    });
+
+    renderPalette();
+
+
+    function idx(x, y) { return y * W + x; }
+    function inBounds(x, y) { return x >= 0 && x < W && y >= 0 && y < H; }
+
+    function setCell(x, y, id, customTemp = null, ionTag = 0) {
+      if (!inBounds(x, y)) return;
+      const i = idx(x, y);
+      grid[i] = id;
+      dissolved[i] = ionTag;
+      colorVar[i] = ((Math.random() * 20) - 10) | 0;
+
+      if (customTemp !== null) {
+        temp[i] = customTemp;
+      } else if (id === EL.FIRE) {
+        temp[i] = Math.max(650, burnerTemp);
+      } else if (id === EL.SPARK) {
+        temp[i] = 450;
+      } else if (id === EL.STEAM) {
+        temp[i] = 110;
+      } else if (id === EL.I2_GAS) {
+        temp[i] = 140;
+      } else if (id === EL.BR2_GAS) {
+        temp[i] = 65;
+      } else if (id === EL.ICE) {
+        temp[i] = -10;
+      }
+
+      if (id === EL.FIRE) life[i] = 22 + ((Math.random() * 26) | 0);
+      else if (id === EL.SMOKE) life[i] = 75 + ((Math.random() * 60) | 0);
+      else if (id === EL.SPARK) life[i] = 10;
+      else life[i] = 0;
+    }
+
+    function swapCells(i1, i2) {
+      const g = grid[i1]; grid[i1] = grid[i2]; grid[i2] = g;
+      const t = temp[i1]; temp[i1] = temp[i2]; temp[i2] = t;
+      const l = life[i1]; life[i1] = life[i2]; life[i2] = l;
+      const v = colorVar[i1]; colorVar[i1] = colorVar[i2]; colorVar[i2] = v;
+      const d = dissolved[i1]; dissolved[i1] = dissolved[i2]; dissolved[i2] = d;
+      updated[i1] = 1;
+      updated[i2] = 1;
+    }
+
+    // Stamps pixel-accurate Borosilicate Glass or Ceramic vessels onto the lab grid
+    function stampGlassware(cx, cy, type, sizeTier) {
+      const scale = sizeTier === "sm" ? 0.7 : (sizeTier === "lg" ? 1.45 : 1.0);
+      const wallEl = type === "crucible" ? EL.CERAMIC : EL.GLASS;
+
+      function plotWall(px, py) {
+        const x = Math.round(px), y = Math.round(py);
+        if (inBounds(x, y)) setCell(x, y, wallEl, 25);
+      }
+
+      function clearInterior(px, py) {
+        const x = Math.round(px), y = Math.round(py);
+        if (inBounds(x, y) && grid[idx(x, y)] !== wallEl) {
+          setCell(x, y, EL.EMPTY, 25);
+        }
+      }
+
+      if (type === "tube") {
+        // Vertical Test Tube with rounded bottom & flared lip
+        const hw = Math.round(7 * scale);
+        const hh = Math.round(24 * scale);
+        for (let y = -hh; y <= hh; y++) {
+          for (let x = -hw - 1; x <= hw + 1; x++) {
+            clearInterior(cx + x, cy + y);
+          }
+        }
+        for (let y = -hh; y <= hh - hw; y++) {
+          plotWall(cx - hw, cy + y);
+          plotWall(cx - hw - 1, cy + y);
+          plotWall(cx + hw, cy + y);
+          plotWall(cx + hw + 1, cy + y);
+        }
+        // Rounded bottom arc
+        for (let a = 0; a <= Math.PI; a += 0.08) {
+          const rx = Math.cos(a) * hw;
+          const ry = Math.sin(a) * hw;
+          plotWall(cx + rx, cy + (hh - hw) + ry);
+          plotWall(cx + rx * 1.12, cy + (hh - hw) + ry * 1.12);
+        }
+        // Top rim lip
+        plotWall(cx - hw - 2, cy - hh);
+        plotWall(cx + hw + 2, cy - hh);
+      }
+      else if (type === "beaker") {
+        // Flat-bottomed Graduated Beaker
+        const hw = Math.round(16 * scale);
+        const hh = Math.round(20 * scale);
+        for (let y = -hh; y <= hh; y++) {
+          for (let x = -hw; x <= hw; x++) clearInterior(cx + x, cy + y);
+        }
+        for (let y = -hh; y <= hh; y++) {
+          plotWall(cx - hw, cy + y);
+          plotWall(cx - hw - 1, cy + y);
+          plotWall(cx + hw, cy + y);
+          plotWall(cx + hw + 1, cy + y);
+        }
+        for (let x = -hw - 1; x <= hw + 1; x++) {
+          plotWall(cx + x, cy + hh);
+          plotWall(cx + x, cy + hh + 1);
+        }
+        plotWall(cx - hw - 2, cy - hh);
+        plotWall(cx + hw + 2, cy - hh);
+      }
+      else if (type === "erlenmeyer") {
+        // Conical Erlenmeyer Flask (narrow neck, wide flat base)
+        const baseW = Math.round(20 * scale);
+        const neckW = Math.round(6 * scale);
+        const hh = Math.round(22 * scale);
+        const neckH = Math.round(8 * scale);
+
+        for (let y = -hh; y <= hh; y++) {
+          const t = y < -hh + neckH ? 0 : (y - (-hh + neckH)) / (2 * hh - neckH);
+          const curW = Math.round(neckW + t * (baseW - neckW));
+          for (let x = -curW + 2; x <= curW - 2; x++) clearInterior(cx + x, cy + y);
+          plotWall(cx - curW, cy + y);
+          plotWall(cx - curW - 1, cy + y);
+          plotWall(cx + curW, cy + y);
+          plotWall(cx + curW + 1, cy + y);
+        }
+        for (let x = -baseW - 1; x <= baseW + 1; x++) {
+          plotWall(cx + x, cy + hh);
+          plotWall(cx + x, cy + hh + 1);
+        }
+      }
+      else if (type === "round") {
+        // Round-Bottom Boiling Flask with narrow neck
+        const rad = Math.round(16 * scale);
+        const neckW = Math.round(5 * scale);
+        const neckH = Math.round(11 * scale);
+
+        for (let dy = -rad - neckH; dy <= rad; dy++) {
+          for (let dx = -rad - 2; dx <= rad + 2; dx++) {
+            const dist = Math.hypot(dx, dy);
+            if (dist < rad - 1 || (dy < 0 && dy >= -rad - neckH && Math.abs(dx) < neckW)) {
+              clearInterior(cx + dx, cy + dy);
+            }
+          }
+        }
+        for (let a = 0; a < Math.PI * 2; a += 0.04) {
+          const bx = Math.cos(a) * rad;
+          const by = Math.sin(a) * rad;
+          if (by < -rad * 0.82 && Math.abs(bx) < neckW) continue;
+          plotWall(cx + bx, cy + by);
+          plotWall(cx + bx * 1.07, cy + by * 1.07);
+        }
+        for (let y = -rad - neckH; y <= -Math.round(rad * 0.8); y++) {
+          plotWall(cx - neckW, cy + y);
+          plotWall(cx - neckW - 1, cy + y);
+          plotWall(cx + neckW, cy + y);
+          plotWall(cx + neckW + 1, cy + y);
+        }
+      }
+      else if (type === "ampule") {
+        // Fully Sealed Glass Ampule (for trapping Cl2, Br2, I2 or Potassium)
+        const hw = Math.round(8 * scale);
+        const hh = Math.round(18 * scale);
+        for (let y = -hh; y <= hh; y++) {
+          const taper = y < -hh + 7 ? Math.max(1, Math.round(hw * ((y + hh) / 7))) : hw;
+          for (let x = -taper + 1; x <= taper - 1; x++) clearInterior(cx + x, cy + y);
+          plotWall(cx - taper, cy + y);
+          plotWall(cx + taper, cy + y);
+        }
+        for (let x = -hw; x <= hw; x++) {
+          plotWall(cx + x, cy + hh);
+          plotWall(cx + x, cy + hh + 1);
+        }
+        plotWall(cx, cy - hh - 1);
+      }
+      else if (type === "crucible") {
+        // High-Temp Ceramic Crucible (2800°C resistance for Mg combustion & Pb/Si smelting)
+        const topW = Math.round(16 * scale);
+        const botW = Math.round(10 * scale);
+        const hh = Math.round(14 * scale);
+        for (let y = -hh; y <= hh; y++) {
+          const t = (y + hh) / (2 * hh);
+          const curW = Math.round(topW - t * (topW - botW));
+          for (let x = -curW + 2; x <= curW - 2; x++) clearInterior(cx + x, cy + y);
+          plotWall(cx - curW, cy + y);
+          plotWall(cx - curW - 1, cy + y);
+          plotWall(cx + curW, cy + y);
+          plotWall(cx + curW + 1, cy + y);
+        }
+        for (let x = -botW - 1; x <= botW + 1; x++) {
+          plotWall(cx + x, cy + hh);
+          plotWall(cx + x, cy + hh + 1);
+        }
+      }
+    }
+
+    function triggerExplosion(cx, cy, rad, flameTemp, byproduct) {
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (dx * dx + dy * dy > rad * rad) continue;
+          const nx = cx + dx, ny = cy + dy;
+          if (!inBounds(nx, ny)) continue;
+          const target = grid[idx(nx, ny)];
+          if (target === EL.CERAMIC) continue;
+          if (target === EL.GLASS && rad < 8) {
+            temp[idx(nx, ny)] += 300;
+            continue;
+          }
+          setCell(nx, ny, Math.random() < 0.65 ? EL.FIRE : byproduct, flameTemp);
+        }
+      }
+    }
+
+    function applyUserBrush(cx, cy) {
+      if (activeGlass) {
+        stampGlassware(cx, cy, activeGlass, glassSize);
+        isDrawing = false;
+        return;
+      }
+      if (selectedTool === EL.TOOL_PROBE) return;
+
+      const r = brushSize;
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (dx * dx + dy * dy > r * r) continue;
+          const x = cx + dx, y = cy + dy;
+          if (!inBounds(x, y)) continue;
+          const i = idx(x, y);
+
+          if (selectedTool === EL.TOOL_BURNER) {
+            // Heats cells smoothly toward the Bunsen Burner Dial temperature
+            temp[i] += (burnerTemp - temp[i]) * 0.25;
+            if (burnerTemp > 450 && grid[i] === EL.EMPTY && Math.random() < 0.28) {
+              setCell(x, y, EL.FIRE, burnerTemp);
+            }
+          } else if (selectedTool === EL.EMPTY) {
+            setCell(x, y, EL.EMPTY, 25);
+          } else {
+            const meta = CHEM_DB[selectedTool];
+            if (grid[i] === EL.EMPTY || selectedTool === EL.FIRE || selectedTool === EL.SPARK) {
+              if (meta.state === "solid" || Math.random() < 0.68) {
+                setCell(x, y, selectedTool, meta.melt !== null && meta.melt < 25 ? 25 : (meta.boil !== null && meta.boil < 25 ? 25 : 25));
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function stepSimulation() {
+      updated.fill(0);
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+      for (let y = H - 1; y >= 0; y--) {
+        const ltr = Math.random() < 0.5;
+        for (let step = 0; step < W; step++) {
+          const x = ltr ? step : (W - 1 - step);
+          const i = idx(x, y);
+          if (updated[i]) continue;
+
+          const id = grid[i];
+          if (id === EL.EMPTY) continue;
+          const meta = CHEM_DB[id];
+          if (!meta) continue;
+
+          // 1. Thermal Conduction & Neighbor Chemical Reactions
+          for (let d = 0; d < 4; d++) {
+            const nx = x + dirs[d][0], ny = y + dirs[d][1];
+            if (!inBounds(nx, ny)) continue;
+            const ni = idx(nx, ny);
+            const nid = grid[ni];
+
+            // Heat transfer between adjacent cells
+            if (nid !== EL.EMPTY) {
+              const rate = Math.min(meta.cond, CHEM_DB[nid].cond);
+              const delta = (temp[ni] - temp[i]) * rate;
+              temp[i] += delta;
+              temp[ni] -= delta;
+            } else {
+              // Slow ambient air cooling/warming toward 25°C
+              temp[i] += (25.0 - temp[i]) * 0.002;
+            }
+
+            if (nid === EL.EMPTY) continue;
+
+            // --- REAL-WORLD CHEMICAL REACTIONS ---
+
+            // A. Potassium (K) + Water (H2O) -> Violent Exothermic Explosion + KOH + H2!
+            if (id === EL.K && (nid === EL.H2O || nid === EL.ICE)) {
+              logReaction("2K(s) + 2H₂O(l) → 2KOH(aq) + H₂(g)↑", "Exothermic alkali explosion!");
+              setCell(ni, ny, EL.KOH, 180);
+              triggerExplosion(x, y, 5, 1100, EL.H2);
+              break;
+            }
+
+            // B. Potassium (K) + Halogens (Cl2, Br2, I2) -> Potassium Halide Salts
+            if (id === EL.K && (nid === EL.CL2 || nid === EL.BR2 || nid === EL.BR2_GAS || nid === EL.I2 || nid === EL.I2_GAS)) {
+              if (nid === EL.CL2) {
+                logReaction("2K + Cl₂ → 2KCl", "Direct halogen synthesis");
+                setCell(x, y, EL.KCL, 420); setCell(nx, ny, EL.FIRE, 650);
+              } else if (nid === EL.BR2 || nid === EL.BR2_GAS) {
+                logReaction("2K + Br₂ → 2KBr", "Exothermic bromination");
+                setCell(x, y, EL.KBR, 450); setCell(nx, ny, EL.FIRE, 700);
+              } else {
+                logReaction("2K + I₂ → 2KI", "Potassium Iodide formed");
+                setCell(x, y, EL.KI, 320); setCell(nx, ny, EL.EMPTY, 120);
+              }
+              break;
+            }
+
+            // C. Halogen Single Displacement: Cl2 displaces Br- and I-; Br2 displaces I-
+            if (id === EL.CL2 && (nid === EL.KBR || nid === EL.HBR)) {
+              logReaction("Cl₂ + 2KBr → 2KCl + Br₂(l)", "Chlorine displaces Bromine!");
+              setCell(ni, ny, EL.KCL, temp[ni] + 35);
+              setCell(x, y, EL.BR2, temp[i] + 35);
+              break;
+            }
+            if ((id === EL.CL2 || id === EL.BR2) && (nid === EL.KI || nid === EL.HI)) {
+              logReaction("Cl₂/Br₂ + 2KI → 2KX + I₂(s)", "Halogen displaces solid Iodine!");
+              setCell(ni, ny, id === EL.CL2 ? EL.KCL : EL.KBR, temp[ni] + 30);
+              setCell(x, y, EL.I2, temp[i] + 30);
+              break;
+            }
+
+            // D. Lead (Pb) + Halogens / Halides -> Golden Rain PbI2 & Lead Halides!
+            if (id === EL.PB && (nid === EL.KI || nid === EL.HI || nid === EL.I2 || nid === EL.I2_GAS)) {
+              logReaction("Pb + 2KI/I₂ → PbI₂↓ (Golden Rain)", "Bright yellow Lead(II) Iodide precipitate!");
+              setCell(x, y, EL.PBI2, temp[i] + 25);
+              if (nid === EL.I2 || nid === EL.I2_GAS) setCell(nx, ny, EL.EMPTY, temp[ni]);
+              break;
+            }
+            if (id === EL.PB && (nid === EL.BR2 || nid === EL.HBR || nid === EL.KBR)) {
+              logReaction("Pb + Br₂/HBr → PbBr₂↓", "White Lead(II) Bromide formed");
+              setCell(x, y, EL.PBBR2, temp[i] + 25);
+              break;
+            }
+            if (id === EL.PB && (nid === EL.CL2 || nid === EL.HCL)) {
+              logReaction("Pb + Cl₂/HCl → PbCl₂↓", "Lead(II) Chloride formed");
+              setCell(x, y, EL.PBCL2, temp[i] + 25);
+              break;
+            }
+
+            // E. Magnesium (Mg) + Acids (HCl, HBr, HI) -> Salt + Hydrogen Gas!
+            if (id === EL.MG && (nid === EL.HCL || nid === EL.HBR || nid === EL.HI)) {
+              logReaction("Mg(s) + 2HCl(aq) → MgCl₂ + H₂(g)↑", "Effervescent Hydrogen gas evolution!");
+              setCell(x, y, EL.MGCL2, temp[i] + 45);
+              setCell(nx, ny, EL.H2, temp[ni] + 45);
+              break;
+            }
+
+            // F. Magnesium (Mg) Combustion with Oxygen (O2) or High Heat (>640°C)
+            if (id === EL.MG && (temp[i] >= 640 || (nid === EL.O2 && temp[i] >= 480) || nid === EL.FIRE)) {
+              logReaction("2Mg + O₂ → 2MgO + Intense White Light", "Exothermic Magnesium combustion!");
+              setCell(x, y, EL.MGO, 1600);
+              if (nid === EL.O2) setCell(nx, ny, EL.FIRE, 1800);
+              break;
+            }
+
+            // G. Acid-Base Neutralization: HCl/HBr/HI + KOH -> Salt + H2O
+            if ((id === EL.HCL || id === EL.HBR || id === EL.HI) && nid === EL.KOH) {
+              const salt = id === EL.HCL ? EL.KCL : (id === EL.HBR ? EL.KBR : EL.KI);
+              logReaction("HX(aq) + KOH(aq) → KX + H₂O(l)", "Exothermic Acid-Base neutralization");
+              setCell(x, y, EL.H2O, temp[i] + 40);
+              setCell(nx, ny, salt, temp[ni] + 40);
+              break;
+            }
+
+            // H. Hydrogen (H2) + Oxygen (O2) + Spark/Fire -> Explosive Synthesis of Water!
+            if (id === EL.H2 && (nid === EL.FIRE || nid === EL.SPARK || temp[i] >= 560)) {
+              logReaction("2H₂(g) + O₂(g) → 2H₂O(g) + Energy", "Hydrogen combustion!");
+              triggerExplosion(x, y, 4, 1200, EL.STEAM);
+              break;
+            }
+
+            // I. Electrolysis of Water: Spark + H2O -> H2 + O2
+            if (id === EL.SPARK && nid === EL.H2O) {
+              logReaction("2H₂O(l) —[e⁻]→ 2H₂(g)↑ + O₂(g)↑", "Electrolysis splitting water molecules");
+              setCell(nx, ny, Math.random() < 0.66 ? EL.H2 : EL.O2, temp[ni] + 15);
+            }
+
+            // J. Silicon (Si) + Oxygen (O2) at >900°C -> Silicon Dioxide (SiO2)
+            if (id === EL.SI && nid === EL.O2 && temp[i] >= 900) {
+              logReaction("Si(s) + O₂(g) → SiO₂(s)", "Thermal oxidation of Silicon to Quartz");
+              setCell(x, y, EL.SIO2, temp[i] + 150);
+              setCell(nx, ny, EL.EMPTY, temp[ni]);
+              break;
+            }
+          }
+
+          // 2. Real-World Phase Transitions (Sublimation, Melting, Boiling, Condensation)
+          if (id === EL.I2 && temp[i] >= 114) {
+            logReaction("I₂(s) —[Δ ≥ 114°C]→ I₂(g)", "Iodine sublimes directly into purple vapor!");
+            setCell(x, y, EL.I2_GAS, temp[i]);
+            continue;
+          }
+          if (id === EL.I2_GAS && temp[i] <= 105 && Math.random() < 0.04) {
+            setCell(x, y, EL.I2, temp[i]);
+            continue;
+          }
+          if (id === EL.BR2 && temp[i] >= 58.8) {
+            setCell(x, y, EL.BR2_GAS, temp[i]);
+            continue;
+          }
+          if (id === EL.BR2_GAS && temp[i] <= 52 && Math.random() < 0.04) {
+            setCell(x, y, EL.BR2, temp[i]);
+            continue;
+          }
+          if (id === EL.H2O && temp[i] <= 0) {
+            setCell(x, y, EL.ICE, temp[i]);
+            continue;
+          }
+          if (id === EL.H2O && temp[i] >= 100) {
+            setCell(x, y, EL.STEAM, temp[i]);
+            continue;
+          }
+          if (id === EL.ICE && temp[i] > 0.5) {
+            setCell(x, y, EL.H2O, temp[i]);
+            continue;
+          }
+          if (id === EL.STEAM && temp[i] < 92 && Math.random() < 0.025) {
+            setCell(x, y, EL.H2O, 75);
+            continue;
+          }
+          if (id === EL.SIO2 && temp[i] >= 1650) {
+            logReaction("SiO₂(s) —[Δ ≥ 1650°C]→ Borosilicate Glass", "Vitrification of Silica into Glass!");
+            setCell(x, y, EL.GLASS, temp[i]);
+            continue;
+          }
+
+          // Lifetime decay for transient energy/smoke
+          if (id === EL.FIRE || id === EL.SMOKE || id === EL.SPARK) {
+            if (life[i] <= 1) {
+              setCell(x, y, id === EL.FIRE && Math.random() < 0.2 ? EL.SMOKE : EL.EMPTY, 30);
+              continue;
+            }
+            life[i]--;
+          }
+
+          // 3. Cellular Automata Gravity, Fluid Flow & Density Sorting
+          const isMolten = (meta.melt !== null && temp[i] >= meta.melt && meta.state === "solid" && id !== EL.GLASS && id !== EL.CERAMIC);
+          const effectiveState = isMolten ? "liquid" : meta.state;
+
+          if (effectiveState === "powder") {
+            if (y + 1 < H) {
+              const di = idx(x, y + 1);
+              const dMeta = CHEM_DB[grid[di]];
+              if (grid[di] === EL.EMPTY || (dMeta.state === "liquid" && dMeta.density < meta.density)) {
+                swapCells(i, di);
+                continue;
+              }
+              const s = Math.random() < 0.5 ? -1 : 1;
+              for (const dx of [s, -s]) {
+                if (inBounds(x + dx, y + 1)) {
+                  const si = idx(x + dx, y + 1);
+                  const sMeta = CHEM_DB[grid[si]];
+                  if (grid[si] === EL.EMPTY || (sMeta.state === "liquid" && sMeta.density < meta.density)) {
+                    swapCells(i, si);
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          else if (effectiveState === "liquid") {
+            if (y + 1 < H) {
+              const di = idx(x, y + 1);
+              const dMeta = CHEM_DB[grid[di]];
+              if (grid[di] === EL.EMPTY || (dMeta.state === "liquid" && dMeta.density < meta.density)) {
+                swapCells(i, di);
+                continue;
+              }
+            }
+            const s = Math.random() < 0.5 ? -1 : 1;
+            let moved = false;
+            for (const dx of [s, -s]) {
+              if (y + 1 < H && inBounds(x + dx, y + 1) && grid[idx(x + dx, y + 1)] === EL.EMPTY) {
+                swapCells(i, idx(x + dx, y + 1));
+                moved = true;
+                break;
+              }
+            }
+            if (!moved) {
+              for (const dx of [s, -s]) {
+                if (inBounds(x + dx, y) && grid[idx(x + dx, y)] === EL.EMPTY) {
+                  swapCells(i, idx(x + dx, y));
+                  break;
+                }
+              }
+            }
+          }
+          else if (effectiveState === "gas" || effectiveState === "energy") {
+            const dy = meta.density < 0 ? -1 : (Math.random() < 0.35 ? 1 : -1);
+            const dx = ((Math.random() * 3) | 0) - 1;
+            if (inBounds(x + dx, y + dy) && grid[idx(x + dx, y + dy)] === EL.EMPTY) {
+              swapCells(i, idx(x + dx, y + dy));
+            } else if (inBounds(x + dx, y) && grid[idx(x + dx, y)] === EL.EMPTY) {
+              swapCells(i, idx(x + dx, y));
+            }
+          }
+        }
+      }
+    }
+
+
+    const imgData = ctx.createImageData(W, H);
+    const pix = imgData.data;
+
+    function renderLab() {
+      for (let i = 0; i < SIZE; i++) {
+        const p = i * 4;
+        const id = grid[i];
+        const t = temp[i];
+
+        if (id === EL.EMPTY) {
+          const glow = t > 60 ? Math.min(45, ((t - 60) * 0.06) | 0) : 0;
+          pix[p] = 4 + glow;
+          pix[p + 1] = 6 + (glow >> 2);
+          pix[p + 2] = 12;
+          pix[p + 3] = 255;
+        } else {
+          const base = CHEM_DB[id].color;
+          const v = colorVar[i];
+          const heatGlow = (id !== EL.FIRE && t > 450) ? Math.min(130, ((t - 450) * 0.14) | 0) : 0;
+
+          pix[p]     = Math.min(255, Math.max(0, base[0] + v + heatGlow));
+          pix[p + 1] = Math.min(255, Math.max(0, base[1] + v + (heatGlow >> 1)));
+          pix[p + 2] = Math.min(255, Math.max(0, base[2] + v));
+          pix[p + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    // Pointer & Touch Events
+    function updatePointer(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = Math.floor(((clientX - rect.left) / rect.width) * W);
+      mouseY = Math.floor(((clientY - rect.top) / rect.height) * H);
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      isDrawing = true;
+      updatePointer(e.clientX, e.clientY);
+      applyUserBrush(mouseX, mouseY);
+    });
+
+    window.addEventListener("pointermove", e => {
+      updatePointer(e.clientX, e.clientY);
+      if (isDrawing) applyUserBrush(mouseX, mouseY);
+    });
+
+    window.addEventListener("pointerup", () => { isDrawing = false; });
+
+    // Top Bar Buttons
+    document.getElementById("ambientBtn").onclick = () => {
+      temp.fill(25.0);
+      logReaction("Lab Reset to STP", "Ambient temperature restored to 25.0°C");
+    };
+
+    document.getElementById("pauseBtn").onclick = function () {
+      paused = !paused;
+      this.textContent = paused ? "▶ Resume" : "⏸ Pause";
+      this.classList.toggle("active", paused);
+    };
+
+    document.getElementById("stepBtn").onclick = () => {
+      if (paused) stepSimulation();
+    };
+
+    document.getElementById("clearBtn").onclick = () => {
+      grid.fill(EL.EMPTY);
+      temp.fill(25.0);
+      dissolved.fill(0);
+      logReaction("Vacuum Purge", "All glassware & reagents cleared");
+    };
+
+    // Main 60 FPS Loop
+    let lastFpsTime = performance.now(), frames = 0, fps = 60;
+
+    function mainLoop() {
+      if (isDrawing && mouseX >= 0 && !activeGlass) {
+        applyUserBrush(mouseX, mouseY);
+      }
+      if (!paused) {
+        stepSimulation();
+      }
+      renderLab();
+
+      frames++;
+      const now = performance.now();
+      if (now - lastFpsTime >= 500) {
+        fps = Math.round((frames * 1000) / (now - lastFpsTime));
+        frames = 0;
+        lastFpsTime = now;
+      }
+
+      if (inBounds(mouseX, mouseY)) {
+        const i = idx(mouseX, mouseY);
+        const meta = CHEM_DB[grid[i]];
+        probeReadout.textContent = `${meta.sym} (${meta.name}) | ${temp[i].toFixed(1)}°C | pH ${meta.pH.toFixed(1)} | FPS: ${fps}`;
+      } else {
+        probeReadout.textContent = `VACUUM | 25.0°C | pH 7.0 | FPS: ${fps}`;
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Spawn a starter Beaker of Water on load
+    stampGlassware(Math.floor(W * 0.5), Math.floor(H * 0.65), "beaker", "lg");
+    for (let y = Math.floor(H * 0.65); y < Math.floor(H * 0.65) + 25; y++) {
+      for (let x = Math.floor(W * 0.5) - 18; x <= Math.floor(W * 0.5) + 18; x++) {
+        if (inBounds(x, y) && grid[idx(x, y)] === EL.EMPTY) setCell(x, y, EL.H2O, 25);
+      }
+    }
+
+    mainLoop();
+  </script>
+</body>
+</html>
