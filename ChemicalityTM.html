@@ -565,7 +565,7 @@
     });
 
     renderPalette();
-    function idx(x, y) { return y * W + x; }
+       function idx(x, y) { return y * W + x; }
     function inBounds(x, y) { return x >= 0 && x < W && y >= 0 && y < H; }
 
     function setCell(x, y, id, customTemp) {
@@ -664,7 +664,11 @@
     }
 
     function applyUserBrush(cx, cy) {
-      if (activeGlass) { stampGlassware(cx, cy, activeGlass, glassSize); isDrawing = false; return; }
+      if (activeGlass) {
+        stampGlassware(cx, cy, activeGlass, glassSize);
+        isDrawing = false;
+        return;
+      }
       if (selectedTool === EL.TOOL_PROBE) return;
       const r = brushSize;
       for (let dy = -r; dy <= r; dy++) {
@@ -681,7 +685,7 @@
           } else {
             const meta = CHEM_DB[selectedTool];
             if (grid[i] === EL.EMPTY || selectedTool === EL.FIRE || selectedTool === EL.SPARK) {
-              if (meta.state === "solid" || Math.random() < 0.68) setCell(x, y, selectedTool, 25);
+              if (meta.state === "solid" || Math.random() < 0.75) setCell(x, y, selectedTool, 25);
             }
           }
         }
@@ -858,7 +862,17 @@
         }
       }
       ctx.putImageData(imgData, 0, 0);
+
+      if (inBounds(mouseX, mouseY)) {
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.7)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(mouseX + 0.5, mouseY + 0.5, activeGlass ? 6 : brushSize, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
+
+    canvas.style.touchAction = "none";
 
     function updatePointer(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
@@ -867,7 +881,7 @@
     }
 
     canvas.addEventListener("pointerdown", function (e) { isDrawing = true; updatePointer(e.clientX, e.clientY); applyUserBrush(mouseX, mouseY); });
-    window.addEventListener("pointermove", function (e) { updatePointer(e.clientX, e.clientY); if (isDrawing) applyUserBrush(mouseX, mouseY); });
+    canvas.addEventListener("pointermove", function (e) { updatePointer(e.clientX, e.clientY); if (isDrawing) applyUserBrush(mouseX, mouseY); });
     window.addEventListener("pointerup", function () { isDrawing = false; });
 
     document.getElementById("ambientBtn").onclick = function () { temp.fill(25.0); logReaction("Lab Reset to STP", "Ambient temperature restored to 25.0°C"); };
