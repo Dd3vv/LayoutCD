@@ -276,19 +276,32 @@
   </div>
 
   <!-- MIRROR / BACKSIDE VAULT SCREEN -->
-  <div class="container vault-backside" id="vaultBackside" aria-hidden="true">
-    <div class="backside-header">
+  <div
+    class="container vault-backside"
+    id="vaultBackside"
+    aria-hidden="true"
+    style="display:none; position:fixed; inset:0; z-index:999; background:#04060b; flex-direction:column; justify-content:space-between; padding:2.5rem 1.5rem 2rem;"
+  >
+    <div style="display:flex; justify-content:flex-start; align-items:center;">
       <div class="status"><span class="pulse"></span> SHADOW_SECTOR // NODE_00</div>
     </div>
 
-    <div class="backside-void">
-      <p class="void-message">Why are you here? There is nothing here. <span class="void-yet">Yet.</span><span class="void-cursor">_</span></p>
+    <div style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:2rem;">
+      <p style="font-family:'JetBrains Mono',monospace; font-size:clamp(1.1rem,2.5vw,1.55rem); color:#e2e8f0; letter-spacing:0.04em; line-height:1.7; max-width:640px;">
+        Why are you here? There is nothing here.
+        <span style="color:#00f0ff; font-weight:700; text-shadow:0 0 12px rgba(0,240,255,0.65);">Yet.</span><span style="color:#ff2a85; font-weight:700;">_</span>
+      </p>
     </div>
 
-    <div class="flip-trigger-wrap">
-      <button type="button" class="flip-trigger-btn" id="unflipPageBtn">Flip Back?</button>
+    <div style="display:flex; justify-content:center; width:100%; padding:1.5rem 0 2rem;">
+      <button
+        type="button"
+        id="unflipPageBtn"
+        style="background:rgba(10,16,28,0.85); border:1px solid rgba(0,240,255,0.35); color:#7c8da6; font-family:'JetBrains Mono',monospace; font-size:0.85rem; letter-spacing:0.15em; padding:0.5rem 1.25rem; cursor:pointer;"
+      >Flip Back?</button>
     </div>
   </div>
+
 
   <script src="script.js"></script>
 </body>
