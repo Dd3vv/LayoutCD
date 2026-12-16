@@ -1034,7 +1034,7 @@ function renderCyberDrone() {
       dX += dVx;
       dY += dVy;
 
-      // Edge & Corner Collision Check
+      // Edge & Corner Collision Check (Velocity-Gated)
       const marginX = 28;
       const marginTop = 14;
       const marginBottom = 18;
@@ -1044,11 +1044,38 @@ function renderCyberDrone() {
       const hitBottom = dY >= dCanvas.height - marginBottom;
 
       if (hitLeft || hitRight || hitTop || hitBottom) {
+        const impactSpeed = Math.hypot(dVx, dVy);
         const crashX = Math.min(dCanvas.width - marginX, Math.max(marginX, dX));
         const crashY = Math.min(dCanvas.height - marginBottom, Math.max(marginTop, dY));
-        triggerDroneBlast(crashX, crashY);
-        requestAnimationFrame(renderCyberDrone);
-        return;
+
+        if (impactSpeed >= 7.5) {
+          // High-speed slam -> Full cinematic explosion
+          triggerDroneBlast(crashX, crashY);
+          requestAnimationFrame(renderCyberDrone);
+          return;
+        } else {
+          // Gentle bump -> Clamp position, bounce softly & emit tiny spark
+          dX = crashX;
+          dY = crashY;
+          if (hitLeft || hitRight) dVx *= -0.45;
+          if (hitTop || hitBottom) dVy *= -0.45;
+
+          if (impactSpeed > 2.2) {
+            droneDebris.push({
+              x: crashX,
+              y: crashY,
+              vx: (Math.random() - 0.5) * 3,
+              vy: (Math.random() - 0.5) * 3,
+              w: 2.5,
+              h: 2.5,
+              rot: 0,
+              vRot: 0.2,
+              color: "#00f0ff",
+              isWreckage: false,
+              life: 14
+            });
+          }
+        }
       }
 
       const tilt = Math.max(-0.35, Math.min(0.35, dVx * 0.032));
