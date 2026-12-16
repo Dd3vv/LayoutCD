@@ -545,3 +545,57 @@ footer {
   pointer-events: none;
   z-index: 60;
 }
+/* ==========================================
+   CARD BANNER CSS ANIMATIONS
+   ========================================== */
+@keyframes spinClockwise {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spinCounter {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0px); opacity: 0.9; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
+
+@keyframes keyPulse {
+  0%, 100% { transform: translateY(0px); filter: brightness(1); }
+  50% { transform: translateY(3px); filter: brightness(1.65); }
+}
+
+@keyframes coreGlow {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+.anim-spin {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: spinClockwise 14s linear infinite;
+}
+
+.anim-spin-rev {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: spinCounter 10s linear infinite;
+}
+
+.anim-bubble-1 { animation: bubbleRise 2.4s ease-in infinite; }
+.anim-bubble-2 { animation: bubbleRise 3.1s ease-in 0.8s infinite; }
+.anim-bubble-3 { animation: bubbleRise 2.0s ease-in 1.4s infinite; }
+
+.anim-key-1 { animation: keyPulse 1.8s ease-in-out 0s infinite; }
+.anim-key-2 { animation: keyPulse 1.8s ease-in-out 0.35s infinite; }
+.anim-key-3 { animation: keyPulse 1.8s ease-in-out 0.7s infinite; }
+
+.anim-glow {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: coreGlow 2s ease-in-out infinite;
+}
