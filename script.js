@@ -670,6 +670,74 @@ let dVx = 0;
 let dVy = 0;
 let rotorTick = 0;
 
+let droneCrashed = false;
+let droneRespawnTimer = 0;
+let droneShockwave = null;
+let droneDebris = [];
+
+function playDroneCrash() {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+
+    // Low square sub-boom
+    const boom = audioCtx.createOscillator();
+    const boomGain = audioCtx.createGain();
+    boom.type = "square";
+    boom.frequency.setValueAtTime(160, now);
+    boom.frequency.exponentialRampToValueAtTime(30, now + 0.38);
+
+    boomGain.gain.setValueAtTime(0.2, now);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+    boom.connect(boomGain);
+    boomGain.connect(audioCtx.destination);
+    boom.start(now);
+    boom.stop(now + 0.4);
+
+    // Sawtooth metallic crunch
+    const crunch = audioCtx.createOscillator();
+    const crunchGain = audioCtx.createGain();
+    crunch.type = "sawtooth";
+    crunch.frequency.setValueAtTime(420, now);
+    crunch.frequency.exponentialRampToValueAtTime(55, now + 0.24);
+
+    crunchGain.gain.setValueAtTime(0.14, now);
+    crunchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+    crunch.connect(crunchGain);
+    crunchGain.connect(audioCtx.destination);
+    crunch.start(now);
+    crunch.stop(now + 0.25);
+  } catch (e) {}
+}
+
+function triggerDroneBlast(x, y) {
+  droneCrashed = true;
+  droneRespawnTimer = 95; // ~1.6s at 60fps
+  dVx = 0;
+  dVy = 0;
+  droneShockwave = { x, y, radius: 6, alpha: 0.95 };
+  playDroneCrash();
+
+  const colors = ["#ff2a55", "#ff7700", "#ffdd00", "#ffffff", hullColor, ledColor];
+  for (let i = 0; i < 42; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.5 + Math.random() * 6.5;
+    droneDebris.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      size: 2 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.35,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 32 + Math.floor(Math.random() * 24)
+    });
+  }
+}
+
 window.addEventListener("mousemove", (e) => {
   targetX = e.clientX;
   targetY = e.clientY;
@@ -696,8 +764,10 @@ if (dronePowerBtn) {
     dronePowerBtn.classList.toggle("on", droneOn);
     if (droneBar) droneBar.classList.toggle("active", droneOn);
     if (droneOn) {
-      dX = targetX - 35;
-      dY = targetY - 35;
+      droneCrashed = false;
+      droneRespawnTimer = 0;
+      dX = Math.min(dCanvas.width - 60, Math.max(60, targetX - 35));
+      dY = Math.min(dCanvas.height - 60, Math.max(60, targetY - 35));
       dVx = 0;
       dVy = 0;
     }
@@ -736,122 +806,193 @@ function shadeHex(hex, percent) {
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
-  if (droneOn) {
-    rotorTick++;
-
-    const hoverOffset = Math.sin(rotorTick * 0.08) * 3;
-    const dx = targetX - dX;
-    const dy = (targetY - 26 + hoverOffset) - dY;
-
-    dVx = dVx * 0.84 + dx * 0.018;
-    dVy = dVy * 0.84 + dy * 0.018;
-    dX += dVx;
-    dY += dVy;
-
-    const tilt = Math.max(-0.35, Math.min(0.35, dVx * 0.032));
-
+  // Render explosion shockwave
+  if (droneShockwave) {
     dCtx.save();
-    dCtx.translate(dX, dY);
-    dCtx.rotate(tilt);
-
-    const hullDark = shadeHex(hullColor, -32);
-    const hullLight = shadeHex(hullColor, 26);
-
-    dCtx.strokeStyle = "#334155";
-    dCtx.lineWidth = 2.2;
+    dCtx.strokeStyle = `rgba(255, 42, 85, ${droneShockwave.alpha})`;
+    dCtx.lineWidth = 3;
     dCtx.beginPath();
-    dCtx.moveTo(-10, 6);
-    dCtx.lineTo(-14, 15);
-    dCtx.lineTo(-20, 15);
-    dCtx.moveTo(10, 6);
-    dCtx.lineTo(14, 15);
-    dCtx.lineTo(20, 15);
+    dCtx.arc(droneShockwave.x, droneShockwave.y, droneShockwave.radius, 0, Math.PI * 2);
     dCtx.stroke();
-
-    dCtx.fillStyle = hullDark;
-    dCtx.fillRect(-26, -3, 52, 4);
-
-    dCtx.strokeStyle = hullColor;
-    dCtx.lineWidth = 2;
-    dCtx.beginPath();
-    dCtx.moveTo(-12, 2);
-    dCtx.lineTo(-23, -2);
-    dCtx.moveTo(12, 2);
-    dCtx.lineTo(23, -2);
-    dCtx.stroke();
-
-    dCtx.fillStyle = "#1e293b";
-    dCtx.fillRect(-27, -7, 6, 7);
-    dCtx.fillRect(21, -7, 6, 7);
-    dCtx.fillStyle = hullLight;
-    dCtx.fillRect(-26, -6, 4, 2);
-    dCtx.fillRect(22, -6, 4, 2);
-
-    const bladeSpan = 14 + Math.sin(rotorTick * 1.4) * 5;
-    dCtx.strokeStyle = "rgba(226, 232, 240, 0.75)";
-    dCtx.lineWidth = 2;
-    dCtx.beginPath();
-    dCtx.moveTo(-24 - bladeSpan, -8);
-    dCtx.lineTo(-24 + bladeSpan, -8);
-    dCtx.moveTo(24 - bladeSpan, -8);
-    dCtx.lineTo(24 + bladeSpan, -8);
-    dCtx.stroke();
-
-    dCtx.fillStyle = "rgba(0, 240, 255, 0.12)";
-    dCtx.fillRect(-38, -9, 28, 3);
-    dCtx.fillRect(10, -9, 28, 3);
-
-    dCtx.fillStyle = hullColor;
-    dCtx.beginPath();
-    dCtx.moveTo(-14, -5);
-    dCtx.lineTo(14, -5);
-    dCtx.lineTo(17, 2);
-    dCtx.lineTo(11, 7);
-    dCtx.lineTo(-11, 7);
-    dCtx.lineTo(-17, 2);
-    dCtx.closePath();
-    dCtx.fill();
-
-    dCtx.fillStyle = hullLight;
-    dCtx.fillRect(-9, -7, 18, 3);
-
-    dCtx.strokeStyle = hullDark;
-    dCtx.lineWidth = 1;
-    dCtx.strokeRect(-11, -3, 22, 7);
-
-    dCtx.fillStyle = "#0f172a";
-    dCtx.beginPath();
-    dCtx.arc(0, 8, 5, 0, Math.PI * 2);
-    dCtx.fill();
-    dCtx.fillStyle = "#00f0ff";
-    dCtx.beginPath();
-    dCtx.arc(0, 8, 2.2, 0, Math.PI * 2);
-    dCtx.fill();
-
-    const isBlinkOn = droneLedOn && Math.floor(rotorTick / 14) % 2 === 0;
-    if (isBlinkOn) {
-      dCtx.fillStyle = ledColor;
-      dCtx.shadowColor = ledColor;
-      dCtx.shadowBlur = 14;
-
-      dCtx.beginPath();
-      dCtx.arc(0, 0, 3, 0, Math.PI * 2);
-      dCtx.fill();
-
-      dCtx.fillRect(-26, -1, 2, 2);
-      dCtx.fillRect(24, -1, 2, 2);
-      dCtx.shadowBlur = 0;
-    } else {
-      dCtx.fillStyle = "#1e293b";
-      dCtx.beginPath();
-      dCtx.arc(0, 0, 2.5, 0, Math.PI * 2);
-      dCtx.fill();
-    }
-
     dCtx.restore();
+
+    droneShockwave.radius += 4.5;
+    droneShockwave.alpha -= 0.045;
+    if (droneShockwave.alpha <= 0) droneShockwave = null;
+  }
+
+  // Render flying debris & fire particles
+  if (droneDebris.length > 0) {
+    droneDebris.forEach((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.24; // gravity
+      p.rot += p.vRot;
+      p.life--;
+
+      dCtx.save();
+      dCtx.translate(p.x, p.y);
+      dCtx.rotate(p.rot);
+      dCtx.fillStyle = p.color;
+      dCtx.globalAlpha = Math.max(0, p.life / 45);
+      dCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+      dCtx.restore();
+    });
+    droneDebris = droneDebris.filter((p) => p.life > 0);
+  }
+
+  if (droneOn) {
+    if (droneCrashed) {
+      droneRespawnTimer--;
+      if (droneRespawnTimer <= 0) {
+        droneCrashed = false;
+        dX = dCanvas.width / 2;
+        dY = dCanvas.height / 2;
+        dVx = 0;
+        dVy = 0;
+      }
+    } else {
+      rotorTick++;
+
+      const hoverOffset = Math.sin(rotorTick * 0.08) * 3;
+      const dx = targetX - dX;
+      const dy = (targetY - 26 + hoverOffset) - dY;
+
+      dVx = dVx * 0.84 + dx * 0.018;
+      dVy = dVy * 0.84 + dy * 0.018;
+      dX += dVx;
+      dY += dVy;
+
+      // Edge & Corner Collision Check
+      const marginX = 28;
+      const marginTop = 14;
+      const marginBottom = 18;
+      const hitLeft = dX <= marginX;
+      const hitRight = dX >= dCanvas.width - marginX;
+      const hitTop = dY <= marginTop;
+      const hitBottom = dY >= dCanvas.height - marginBottom;
+
+      if (hitLeft || hitRight || hitTop || hitBottom) {
+        const crashX = Math.min(dCanvas.width - marginX, Math.max(marginX, dX));
+        const crashY = Math.min(dCanvas.height - marginBottom, Math.max(marginTop, dY));
+        triggerDroneBlast(crashX, crashY);
+        requestAnimationFrame(renderCyberDrone);
+        return;
+      }
+
+      const tilt = Math.max(-0.35, Math.min(0.35, dVx * 0.032));
+
+      dCtx.save();
+      dCtx.translate(dX, dY);
+      dCtx.rotate(tilt);
+
+      const hullDark = shadeHex(hullColor, -32);
+      const hullLight = shadeHex(hullColor, 26);
+
+      // Landing Skids
+      dCtx.strokeStyle = "#334155";
+      dCtx.lineWidth = 2.2;
+      dCtx.beginPath();
+      dCtx.moveTo(-10, 6);
+      dCtx.lineTo(-14, 15);
+      dCtx.lineTo(-20, 15);
+      dCtx.moveTo(10, 6);
+      dCtx.lineTo(14, 15);
+      dCtx.lineTo(20, 15);
+      dCtx.stroke();
+
+      // Quadcopter Carbon Arms
+      dCtx.fillStyle = hullDark;
+      dCtx.fillRect(-26, -3, 52, 4);
+
+      dCtx.strokeStyle = hullColor;
+      dCtx.lineWidth = 2;
+      dCtx.beginPath();
+      dCtx.moveTo(-12, 2);
+      dCtx.lineTo(-23, -2);
+      dCtx.moveTo(12, 2);
+      dCtx.lineTo(23, -2);
+      dCtx.stroke();
+
+      // Motor Pods
+      dCtx.fillStyle = "#1e293b";
+      dCtx.fillRect(-27, -7, 6, 7);
+      dCtx.fillRect(21, -7, 6, 7);
+      dCtx.fillStyle = hullLight;
+      dCtx.fillRect(-26, -6, 4, 2);
+      dCtx.fillRect(22, -6, 4, 2);
+
+      // Spinning Rotor Blades
+      const bladeSpan = 14 + Math.sin(rotorTick * 1.4) * 5;
+      dCtx.strokeStyle = "rgba(226, 232, 240, 0.75)";
+      dCtx.lineWidth = 2;
+      dCtx.beginPath();
+      dCtx.moveTo(-24 - bladeSpan, -8);
+      dCtx.lineTo(-24 + bladeSpan, -8);
+      dCtx.moveTo(24 - bladeSpan, -8);
+      dCtx.lineTo(24 + bladeSpan, -8);
+      dCtx.stroke();
+
+      dCtx.fillStyle = "rgba(0, 240, 255, 0.12)";
+      dCtx.fillRect(-38, -9, 28, 3);
+      dCtx.fillRect(10, -9, 28, 3);
+
+      // Main Chassis
+      dCtx.fillStyle = hullColor;
+      dCtx.beginPath();
+      dCtx.moveTo(-14, -5);
+      dCtx.lineTo(14, -5);
+      dCtx.lineTo(17, 2);
+      dCtx.lineTo(11, 7);
+      dCtx.lineTo(-11, 7);
+      dCtx.lineTo(-17, 2);
+      dCtx.closePath();
+      dCtx.fill();
+
+      dCtx.fillStyle = hullLight;
+      dCtx.fillRect(-9, -7, 18, 3);
+
+      dCtx.strokeStyle = hullDark;
+      dCtx.lineWidth = 1;
+      dCtx.strokeRect(-11, -3, 22, 7);
+
+      // Camera Gimbal
+      dCtx.fillStyle = "#0f172a";
+      dCtx.beginPath();
+      dCtx.arc(0, 8, 5, 0, Math.PI * 2);
+      dCtx.fill();
+      dCtx.fillStyle = "#00f0ff";
+      dCtx.beginPath();
+      dCtx.arc(0, 8, 2.2, 0, Math.PI * 2);
+      dCtx.fill();
+
+      // Blinking Tactical LED Light
+      const isBlinkOn = droneLedOn && Math.floor(rotorTick / 14) % 2 === 0;
+      if (isBlinkOn) {
+        dCtx.fillStyle = ledColor;
+        dCtx.shadowColor = ledColor;
+        dCtx.shadowBlur = 14;
+
+        dCtx.beginPath();
+        dCtx.arc(0, 0, 3, 0, Math.PI * 2);
+        dCtx.fill();
+
+        dCtx.fillRect(-26, -1, 2, 2);
+        dCtx.fillRect(24, -1, 2, 2);
+        dCtx.shadowBlur = 0;
+      } else {
+        dCtx.fillStyle = "#1e293b";
+        dCtx.beginPath();
+        dCtx.arc(0, 0, 2.5, 0, Math.PI * 2);
+        dCtx.fill();
+      }
+
+      dCtx.restore();
+    }
   }
 
   requestAnimationFrame(renderCyberDrone);
 }
 
 renderCyberDrone();
+
