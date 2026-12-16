@@ -522,3 +522,37 @@ ufoWidget.addEventListener("click", () => {
 });
 
 drawBobUFO();
+
+// ==========================================
+// 5. LIVE TOTAL VAULT VISITORS COUNTER
+// ==========================================
+const visitorEl = document.getElementById("totalVisitors");
+
+async function trackVaultVisitor() {
+  if (!visitorEl) return;
+
+  const hasVisited = localStorage.getItem("dd3vv_vault_visited");
+  const endpoint = hasVisited
+    ? "https://counterapi.dev"
+    : "https://counterapi.dev";
+
+  try {
+    const res = await fetch(endpoint);
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data.count === "number") {
+        visitorEl.textContent = data.count.toLocaleString();
+        localStorage.setItem("dd3vv_vault_visited", "true");
+        localStorage.setItem("dd3vv_cached_visitors", data.count);
+        return;
+      }
+    }
+  } catch (err) {
+    // Fallback if offline
+  }
+
+  const fallback = parseInt(localStorage.getItem("dd3vv_cached_visitors")) || 1;
+  visitorEl.textContent = fallback.toLocaleString();
+}
+
+trackVaultVisitor();
