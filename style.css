@@ -20,7 +20,7 @@ body {
   color: var(--text);
   font-family: 'JetBrains Mono', monospace;
   min-height: 100vh;
-  padding: 2.5rem 1.5rem;
+  padding: 2.75rem 1.5rem;
   position: relative;
   overflow-x: hidden;
 }
@@ -50,7 +50,12 @@ body::after {
   z-index: 99;
 }
 
-.container { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
 
 header {
   display: flex;
@@ -59,8 +64,8 @@ header {
   align-items: flex-end;
   gap: 1.5rem;
   border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-  padding-bottom: 1.5rem;
-  margin-bottom: 2rem;
+  padding-bottom: 1.75rem;
+  margin-bottom: 2.25rem;
 }
 
 .title-block { border-left: 4px solid var(--cyan); padding-left: 1.2rem; }
@@ -186,8 +191,8 @@ h1 {
   background: rgba(6, 15, 22, 0.88);
   border: 1px solid rgba(0, 255, 157, 0.45);
   border-left: 4px solid var(--green);
-  padding: 1.1rem 1.4rem;
-  margin-bottom: 2.2rem;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 2.75rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -200,19 +205,26 @@ h1 {
   font-family: 'Orbitron', sans-serif;
   font-size: 0.85rem;
   letter-spacing: 1.2px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #d8fff0;
   text-transform: uppercase;
 }
 
 .uplink-note span { color: var(--green); font-weight: 800; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.75rem; }
+/* 2-Per-Row Spacious Neal.fun-style Scroll Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem 2.25rem;
+  margin-top: 1rem;
+}
 
 .card {
   background: var(--panel);
   border: 1px solid rgba(0, 240, 255, 0.25);
-  padding: 1.75rem;
+  padding: 2.25rem 2rem;
+  min-height: 310px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -224,38 +236,54 @@ h1 {
 .card::before {
   content: "WEB + PYTHON // ONLINE";
   position: absolute;
-  top: 10px;
+  top: 12px;
   right: 22px;
   font-size: 0.65rem;
   color: rgba(0, 255, 157, 0.7);
   letter-spacing: 1px;
 }
 
-.card:hover { transform: translateY(-5px); border-color: var(--cyan); box-shadow: 0 10px 30px rgba(0, 240, 255, 0.18); }
+.card:hover {
+  transform: translateY(-6px);
+  border-color: var(--cyan);
+  box-shadow: 0 14px 36px rgba(0, 240, 255, 0.2);
+}
 
 .tag {
   font-size: 0.72rem;
   color: var(--magenta);
   border: 1px solid rgba(255, 42, 133, 0.45);
   background: rgba(255, 42, 133, 0.08);
-  padding: 3px 9px;
+  padding: 4px 10px;
   display: inline-block;
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
   letter-spacing: 1px;
 }
 
-.card h2 { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; margin-bottom: 0.7rem; color: #fff; letter-spacing: 1px; }
-.card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.5rem; }
+.card h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.45rem;
+  margin-bottom: 0.85rem;
+  color: #fff;
+  letter-spacing: 1px;
+}
 
-.actions { display: flex; flex-direction: column; gap: 0.65rem; }
-.sub-actions { display: flex; gap: 0.65rem; }
+.card p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.actions { display: flex; flex-direction: column; gap: 0.75rem; }
+.sub-actions { display: flex; gap: 0.75rem; }
 
 .btn {
   flex: 1;
   text-align: center;
   text-decoration: none;
-  padding: 0.75rem 0.9rem;
-  font-size: 0.78rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -271,4 +299,18 @@ h1 {
 .btn-dl { border: 1px solid rgba(255, 42, 133, 0.6); color: var(--magenta); background: rgba(255, 42, 133, 0.05); }
 .btn-dl:hover { background: var(--magenta); color: #fff; }
 
-footer { margin-top: 3.5rem; text-align: center; font-size: 0.75rem; color: var(--muted); letter-spacing: 1.5px; }
+footer {
+  margin-top: 4.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+}
+
+/* Stack to 1 card per row on mobile screens */
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+}
