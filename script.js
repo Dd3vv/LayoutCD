@@ -672,68 +672,153 @@ let rotorTick = 0;
 
 let droneCrashed = false;
 let droneRespawnTimer = 0;
-let droneShockwave = null;
+let droneHitstop = 0;
+let screenShakeFrames = 0;
+let blastFlashAlpha = 0;
+let droneShockwaves = [];
 let droneDebris = [];
+let droneSmoke = [];
 
 function playDroneCrash() {
   try {
     initAudio();
     const now = audioCtx.currentTime;
 
-    // Low square sub-boom
-    const boom = audioCtx.createOscillator();
-    const boomGain = audioCtx.createGain();
-    boom.type = "square";
-    boom.frequency.setValueAtTime(160, now);
-    boom.frequency.exponentialRampToValueAtTime(30, now + 0.38);
+    // 1. Filtered White-Noise Explosion Roar
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.75);
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = Math.random() * 2 - 1;
+    }
 
-    boomGain.gain.setValueAtTime(0.2, now);
-    boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
 
-    boom.connect(boomGain);
-    boomGain.connect(audioCtx.destination);
-    boom.start(now);
-    boom.stop(now + 0.4);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(85, now + 0.7);
 
-    // Sawtooth metallic crunch
-    const crunch = audioCtx.createOscillator();
-    const crunchGain = audioCtx.createGain();
-    crunch.type = "sawtooth";
-    crunch.frequency.setValueAtTime(420, now);
-    crunch.frequency.exponentialRampToValueAtTime(55, now + 0.24);
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.32, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
 
-    crunchGain.gain.setValueAtTime(0.14, now);
-    crunchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noise.start(now);
+    noise.stop(now + 0.75);
 
-    crunch.connect(crunchGain);
-    crunchGain.connect(audioCtx.destination);
-    crunch.start(now);
-    crunch.stop(now + 0.25);
+    // 2. Deep Sub-Bass Drop
+    const sub = audioCtx.createOscillator();
+    const subGain = audioCtx.createGain();
+    sub.type = "sawtooth";
+    sub.frequency.setValueAtTime(140, now);
+    sub.frequency.exponentialRampToValueAtTime(24, now + 0.65);
+
+    subGain.gain.setValueAtTime(0.28, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+
+    sub.connect(subGain);
+    subGain.connect(audioCtx.destination);
+    sub.start(now);
+    sub.stop(now + 0.68);
+
+    // 3. High-Tech Power-Down Chirp
+    const chirp = audioCtx.createOscillator();
+    const chirpGain = audioCtx.createGain();
+    chirp.type = "square";
+    chirp.frequency.setValueAtTime(980, now + 0.05);
+    chirp.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+
+    chirpGain.gain.setValueAtTime(0.09, now + 0.05);
+    chirpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+    chirp.connect(chirpGain);
+    chirpGain.connect(audioCtx.destination);
+    chirp.start(now + 0.05);
+    chirp.stop(now + 0.36);
   } catch (e) {}
 }
 
 function triggerDroneBlast(x, y) {
   droneCrashed = true;
-  droneRespawnTimer = 95; // ~1.6s at 60fps
+  droneRespawnTimer = 120; // 2.0s dramatic pause before reboot
+  droneHitstop = 4;        // 4-frame cinematic impact freeze
+  screenShakeFrames = 22;  // Screen shake duration
+  blastFlashAlpha = 0.55;  // Bright thermal flash
   dVx = 0;
   dVy = 0;
-  droneShockwave = { x, y, radius: 6, alpha: 0.95 };
+
   playDroneCrash();
 
-  const colors = ["#ff2a55", "#ff7700", "#ffdd00", "#ffffff", hullColor, ledColor];
-  for (let i = 0; i < 42; i++) {
+  // Double expanding shockwave rings
+  droneShockwaves.push({ x, y, radius: 8, maxR: 150, speed: 6.5, alpha: 1.0, color: "#ffffff", width: 4 });
+  droneShockwaves.push({ x, y, radius: 4, maxR: 210, speed: 4.8, alpha: 0.9, color: "#ff2a55", width: 2.5 });
+
+  // Structural drone wreckage pieces (arms, skids, rotors, chassis plates)
+  const parts = [
+    { w: 18, h: 4, color: hullColor },
+    { w: 16, h: 4, color: hullColor },
+    { w: 22, h: 2, color: "#e2e8f0" },
+    { w: 22, h: 2, color: "#e2e8f0" },
+    { w: 10, h: 8, color: hullColor },
+    { w: 12, h: 3, color: "#334155" },
+    { w: 6, h: 6, color: ledColor }
+  ];
+
+  parts.forEach((pt) => {
     const angle = Math.random() * Math.PI * 2;
-    const speed = 1.5 + Math.random() * 6.5;
+    const speed = 3.0 + Math.random() * 6.5;
     droneDebris.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 1.5,
-      size: 2 + Math.random() * 4,
+      vy: Math.sin(angle) * speed - 3.2,
+      w: pt.w,
+      h: pt.h,
       rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.35,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      life: 32 + Math.floor(Math.random() * 24)
+      vRot: (Math.random() - 0.5) * 0.45,
+      color: pt.color,
+      isWreckage: true,
+      life: 65 + Math.floor(Math.random() * 25)
+    });
+  });
+
+  // High-velocity fiery sparks & embers
+  const fireColors = ["#ffffff", "#ffea00", "#ff7700", "#ff2a55", "#00f0ff"];
+  for (let i = 0; i < 65; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.5 + Math.random() * 9.5;
+    droneDebris.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 2.0,
+      w: 2 + Math.random() * 3.5,
+      h: 2 + Math.random() * 3.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.3,
+      color: fireColors[Math.floor(Math.random() * fireColors.length)],
+      isWreckage: false,
+      life: 30 + Math.floor(Math.random() * 30)
+    });
+  }
+
+  // Billowing dark & orange smoke clouds
+  for (let i = 0; i < 18; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 0.6 + Math.random() * 2.8;
+    droneSmoke.push({
+      x: x + (Math.random() - 0.5) * 16,
+      y: y + (Math.random() - 0.5) * 16,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.8,
+      r: 8 + Math.random() * 14,
+      grow: 0.35 + Math.random() * 0.3,
+      alpha: 0.75,
+      hot: i < 7
     });
   }
 }
@@ -802,40 +887,112 @@ function shadeHex(hex, percent) {
   const B = Math.min(255, Math.max(0, (num & 0x0000ff) + amt));
   return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
 }
-
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
-  // Render explosion shockwave
-  if (droneShockwave) {
-    dCtx.save();
-    dCtx.strokeStyle = `rgba(255, 42, 85, ${droneShockwave.alpha})`;
-    dCtx.lineWidth = 3;
-    dCtx.beginPath();
-    dCtx.arc(droneShockwave.x, droneShockwave.y, droneShockwave.radius, 0, Math.PI * 2);
-    dCtx.stroke();
-    dCtx.restore();
-
-    droneShockwave.radius += 4.5;
-    droneShockwave.alpha -= 0.045;
-    if (droneShockwave.alpha <= 0) droneShockwave = null;
+  // Screen shake effect on the main container
+  const mainContainer = document.querySelector(".container");
+  if (screenShakeFrames > 0) {
+    const mag = (screenShakeFrames / 22) * 10;
+    const sx = (Math.random() - 0.5) * mag * 2;
+    const sy = (Math.random() - 0.5) * mag * 2;
+    if (mainContainer) {
+      mainContainer.style.transform = `translate(${sx}px, ${sy}px)`;
+    }
+    screenShakeFrames--;
+    if (screenShakeFrames === 0 && mainContainer) {
+      mainContainer.style.transform = "";
+    }
   }
 
-  // Render flying debris & fire particles
+  // Full-screen thermal detonation flash
+  if (blastFlashAlpha > 0) {
+    dCtx.fillStyle = `rgba(255, 80, 110, ${blastFlashAlpha})`;
+    dCtx.fillRect(0, 0, dCanvas.width, dCanvas.height);
+    blastFlashAlpha = Math.max(0, blastFlashAlpha - 0.06);
+  }
+
+  // Hitstop freeze frame for heavy impact feel
+  if (droneHitstop > 0) {
+    droneHitstop--;
+    requestAnimationFrame(renderCyberDrone);
+    return;
+  }
+
+  // Render smoke clouds
+  if (droneSmoke.length > 0) {
+    droneSmoke.forEach((sm) => {
+      sm.x += sm.vx;
+      sm.y += sm.vy;
+      sm.r += sm.grow;
+      sm.alpha -= 0.014;
+
+      if (sm.alpha > 0) {
+        dCtx.save();
+        dCtx.beginPath();
+        dCtx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+        dCtx.fillStyle = sm.hot
+          ? `rgba(255, 115, 20, ${sm.alpha * 0.65})`
+          : `rgba(30, 41, 59, ${sm.alpha})`;
+        dCtx.fill();
+        dCtx.restore();
+      }
+    });
+    droneSmoke = droneSmoke.filter((sm) => sm.alpha > 0);
+  }
+
+  // Render expanding shockwaves
+  if (droneShockwaves.length > 0) {
+    droneShockwaves.forEach((sw) => {
+      dCtx.save();
+      dCtx.strokeStyle = sw.color;
+      dCtx.globalAlpha = Math.max(0, sw.alpha);
+      dCtx.lineWidth = sw.width;
+      dCtx.beginPath();
+      dCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+      dCtx.stroke();
+      dCtx.restore();
+
+      sw.radius += sw.speed;
+      sw.alpha -= 0.032;
+    });
+    droneShockwaves = droneShockwaves.filter((sw) => sw.alpha > 0);
+  }
+
+  // Render spinning wreckage & glowing embers
   if (droneDebris.length > 0) {
     droneDebris.forEach((p) => {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.24; // gravity
+      p.vy += p.isWreckage ? 0.28 : 0.18;
+      p.vx *= 0.985;
       p.rot += p.vRot;
       p.life--;
+
+      // Trailing smoke from falling wreckage
+      if (p.isWreckage && p.life % 3 === 0 && p.life > 15) {
+        droneSmoke.push({
+          x: p.x,
+          y: p.y,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -0.5,
+          r: 3.5,
+          grow: 0.15,
+          alpha: 0.45,
+          hot: false
+        });
+      }
 
       dCtx.save();
       dCtx.translate(p.x, p.y);
       dCtx.rotate(p.rot);
       dCtx.fillStyle = p.color;
-      dCtx.globalAlpha = Math.max(0, p.life / 45);
-      dCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+      if (!p.isWreckage) {
+        dCtx.shadowColor = p.color;
+        dCtx.shadowBlur = 8;
+      }
+      dCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 25));
+      dCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       dCtx.restore();
     });
     droneDebris = droneDebris.filter((p) => p.life > 0);
@@ -850,6 +1007,17 @@ function renderCyberDrone() {
         dY = dCanvas.height / 2;
         dVx = 0;
         dVy = 0;
+        // Cyan cyber-reboot ring on respawn
+        droneShockwaves.push({
+          x: dX,
+          y: dY,
+          radius: 40,
+          maxR: 0,
+          speed: -2.2,
+          alpha: 0.9,
+          color: "#00f0ff",
+          width: 2.5
+        });
       }
     } else {
       rotorTick++;
@@ -995,4 +1163,3 @@ function renderCyberDrone() {
 }
 
 renderCyberDrone();
-
