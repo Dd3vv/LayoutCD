@@ -1198,7 +1198,7 @@ renderCyberDrone();
 // ==========================================
 const flipPageBtn = document.getElementById("flipPageBtn");
 const unflipPageBtn = document.getElementById("unflipPageBtn");
-const mainVaultContainer = document.querySelector(".container:not(.vault-backside)");
+const mainVaultContainer = document.querySelector(".container:not(#vaultBackside)");
 const vaultBackside = document.getElementById("vaultBackside");
 
 function playCyberFlipSound(toBackside = true) {
@@ -1231,28 +1231,41 @@ if (flipPageBtn && mainVaultContainer && vaultBackside) {
   flipPageBtn.addEventListener("click", () => {
     playCyberFlipSound(true);
 
-    // 50% chance -> warp to the minimalist Coin Flip page
+    // 50% chance -> warp to standalone Coin Flip page
     if (Math.random() < 0.5) {
-      mainVaultContainer.classList.add("flipped-out");
+      mainVaultContainer.style.transition = "transform 0.45s ease, opacity 0.35s ease";
+      mainVaultContainer.style.transform = "rotateY(180deg)";
+      mainVaultContainer.style.opacity = "0";
       setTimeout(() => {
         window.location.href = "./coin-flip.html";
       }, 360);
       return;
     }
 
-    // 50% chance -> flip to "Why are you here?" backside
+    // 50% chance -> flip to "Why are you here?" screen
     window.scrollTo({ top: 0, behavior: "smooth" });
-    mainVaultContainer.classList.add("flipped-out");
-    vaultBackside.classList.add("flipped-in");
-    vaultBackside.setAttribute("aria-hidden", "false");
+    mainVaultContainer.style.transition = "transform 0.5s ease, opacity 0.35s ease";
+    mainVaultContainer.style.transform = "rotateY(180deg)";
+    mainVaultContainer.style.opacity = "0";
+
+    setTimeout(() => {
+      mainVaultContainer.style.display = "none";
+      vaultBackside.style.display = "flex";
+      vaultBackside.setAttribute("aria-hidden", "false");
+    }, 300);
   });
 }
 
 if (unflipPageBtn && mainVaultContainer && vaultBackside) {
   unflipPageBtn.addEventListener("click", () => {
     playCyberFlipSound(false);
-    vaultBackside.classList.remove("flipped-in");
+    vaultBackside.style.display = "none";
     vaultBackside.setAttribute("aria-hidden", "true");
-    mainVaultContainer.classList.remove("flipped-out");
+
+    mainVaultContainer.style.display = "";
+    requestAnimationFrame(() => {
+      mainVaultContainer.style.transform = "rotateY(0deg)";
+      mainVaultContainer.style.opacity = "1";
+    });
   });
 }
