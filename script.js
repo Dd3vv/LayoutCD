@@ -1193,3 +1193,66 @@ function renderCyberDrone() {
 }
 
 renderCyberDrone();
+// ==========================================
+// 7. HIDDEN "FLIP?" EASTER EGG (50/50 TWIST)
+// ==========================================
+const flipPageBtn = document.getElementById("flipPageBtn");
+const unflipPageBtn = document.getElementById("unflipPageBtn");
+const mainVaultContainer = document.querySelector(".container:not(.vault-backside)");
+const vaultBackside = document.getElementById("vaultBackside");
+
+function playCyberFlipSound(toBackside = true) {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "triangle";
+    if (toBackside) {
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.32);
+    } else {
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.32);
+    }
+
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.34);
+  } catch (e) {}
+}
+
+if (flipPageBtn && mainVaultContainer && vaultBackside) {
+  flipPageBtn.addEventListener("click", () => {
+    playCyberFlipSound(true);
+
+    // 50% chance -> warp to the minimalist Coin Flip page
+    if (Math.random() < 0.5) {
+      mainVaultContainer.classList.add("flipped-out");
+      setTimeout(() => {
+        window.location.href = "./coin-flip.html";
+      }, 360);
+      return;
+    }
+
+    // 50% chance -> flip to "Why are you here?" backside
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    mainVaultContainer.classList.add("flipped-out");
+    vaultBackside.classList.add("flipped-in");
+    vaultBackside.setAttribute("aria-hidden", "false");
+  });
+}
+
+if (unflipPageBtn && mainVaultContainer && vaultBackside) {
+  unflipPageBtn.addEventListener("click", () => {
+    playCyberFlipSound(false);
+    vaultBackside.classList.remove("flipped-in");
+    vaultBackside.setAttribute("aria-hidden", "true");
+    mainVaultContainer.classList.remove("flipped-out");
+  });
+}
