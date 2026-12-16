@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #04060b;
-      --panel: rgba(10, 16, 28, 0.94);
+      --panel: rgba(10, 16, 28, 0.92);
       --cyan: #00f0ff;
       --magenta: #ff2a85;
       --green: #00ff9d;
@@ -33,51 +33,108 @@
       justify-content: center;
       padding: 1rem;
       overflow-y: auto;
+      position: relative;
     }
 
-    /* Side-by-Side Layout: Leaderboard on Left, Game on Right */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 99;
+    }
+
     .arena-layout {
       display: flex;
       align-items: stretch;
       justify-content: center;
       gap: 1.25rem;
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
+      position: relative;
+      z-index: 1;
     }
 
-    /* Left-Side Global Rankings Panel */
+    .game-shell {
+      flex: 1;
+      max-width: 680px;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      padding: 1.25rem;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.16);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
     .leaderboard {
-      width: 285px;
+      width: 315px;
       flex-shrink: 0;
       background: var(--panel);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      padding: 1.15rem;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      padding: 1.25rem 1.1rem;
       display: flex;
       flex-direction: column;
+      position: relative;
       box-shadow: 0 0 28px rgba(0, 240, 255, 0.14);
-      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
     }
 
-    .lb-header {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-      padding-bottom: 0.65rem;
-      margin-bottom: 0.85rem;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.8rem;
-      color: var(--cyan);
-      letter-spacing: 1.2px;
-    }
-
-    .lb-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      color: var(--green);
+    .leaderboard::before {
+      content: "NET // SYNC";
+      position: absolute;
+      top: 8px;
+      right: 22px;
+      font-size: 0.6rem;
+      color: rgba(0, 255, 157, 0.75);
       letter-spacing: 1px;
     }
 
+    .lb-header {
+      border-left: 3px solid var(--cyan);
+      padding-left: 0.75rem;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .lb-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 1.5px;
+    }
+
+    .lb-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      color: var(--green);
+      letter-spacing: 1px;
+      margin-top: 3px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: blinkDot 1.5s infinite ease-in-out;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
     .lb-list {
       display: flex;
       flex-direction: column;
@@ -88,26 +145,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      padding: 0.5rem 0.65rem;
+      gap: 8px;
+      font-size: 0.76rem;
+      padding: 0.55rem 0.7rem;
       background: rgba(4, 6, 11, 0.85);
-      border-left: 3px solid rgba(0, 240, 255, 0.35);
+      border: 1px solid rgba(0, 240, 255, 0.16);
+      border-left: 3px solid var(--cyan);
     }
 
-    /* Special #NULL 0wn3r Row Above #1 */
     .lb-row.rank-null {
-      background: linear-gradient(90deg, rgba(255, 42, 133, 0.2), rgba(0, 240, 255, 0.1));
-      border: 1px solid rgba(255, 42, 133, 0.6);
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.18), rgba(0, 240, 255, 0.08));
+      border: 1px solid rgba(255, 42, 133, 0.55);
       border-left: 4px solid var(--magenta);
-      box-shadow: 0 0 14px rgba(255, 42, 133, 0.24);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.2);
     }
 
     .lb-rank {
       font-family: 'Orbitron', sans-serif;
       font-weight: 800;
-      min-width: 48px;
+      font-size: 0.72rem;
+      min-width: 46px;
       color: var(--green);
+      flex-shrink: 0;
     }
 
     .rank-null .lb-rank {
@@ -119,46 +178,36 @@
       flex: 1;
       color: #fff;
       font-weight: 700;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    .rank-null .lb-name {
-      color: var(--cyan);
-    }
+    .rank-null .lb-name { color: var(--cyan); }
 
     .lb-score {
       font-family: 'Orbitron', sans-serif;
       color: var(--green);
       font-weight: 700;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+      text-align: right;
     }
 
     .rank-null .lb-score {
       color: #ff2a55;
-      text-shadow: 0 0 8px rgba(255, 42, 85, 0.7);
-      letter-spacing: 0.5px;
+      text-shadow: 0 0 8px rgba(255, 42, 85, 0.65);
+      min-width: 72px;
     }
 
     .lb-empty {
       font-size: 0.72rem;
       color: var(--muted);
       text-align: center;
-      line-height: 1.5;
-      padding: 1.1rem 0.5rem;
-      border: 1px dashed rgba(124, 141, 166, 0.3);
-    }
-
-    /* Right-Side Game Shell */
-    .game-shell {
-      flex: 1;
-      max-width: 680px;
-      background: var(--panel);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      padding: 1.25rem;
-      box-shadow: 0 0 35px rgba(0, 240, 255, 0.16);
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      line-height: 1.55;
+      padding: 1.25rem 0.6rem;
+      background: rgba(4, 6, 11, 0.55);
+      border: 1px dashed rgba(0, 240, 255, 0.25);
     }
 
     .top-bar {
@@ -243,27 +292,10 @@
     }
 
     .overlay.hidden { display: none; }
+    .overlay h2 { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: #fff; letter-spacing: 2px; }
+    .overlay p { color: var(--muted); font-size: 0.8rem; max-width: 420px; line-height: 1.55; }
 
-    .overlay h2 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.5rem;
-      color: #fff;
-      letter-spacing: 2px;
-    }
-
-    .overlay p {
-      color: var(--muted);
-      font-size: 0.8rem;
-      max-width: 420px;
-      line-height: 1.55;
-    }
-
-    .submit-box {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.15rem;
-    }
-
+    .submit-box { display: flex; gap: 0.5rem; margin-top: 0.15rem; }
     .submit-box.hidden { display: none; }
 
     .callsign-input {
@@ -344,36 +376,15 @@
       to { transform: scale(1.04); }
     }
 
-    @media (max-width: 860px) {
-      .arena-layout {
-        flex-direction: column-reverse;
-        align-items: center;
-      }
-      .leaderboard {
-        width: 100%;
-        max-width: 680px;
-      }
+    @media (max-width: 880px) {
+      .arena-layout { flex-direction: column; align-items: center; }
+      .leaderboard { width: 100%; max-width: 680px; }
     }
   </style>
 </head>
 <body>
   <div class="arena-layout">
-    <!-- LEFT: GLOBAL RANKINGS PANEL -->
-    <aside class="leaderboard">
-      <div class="lb-header">
-        <span>GLOBAL RANKINGS</span>
-        <span class="lb-sub" id="lbStatus">ORBITAL NET // LIVE</span>
-      </div>
-      <div class="lb-list" id="lbList">
-        <div class="lb-row rank-null">
-          <span class="lb-rank">#NULL</span>
-          <span class="lb-name">Dd3vv [0wn3r]</span>
-          <span class="lb-score" id="nullGlitchScore">Err0r ?#$@!%</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- RIGHT: BOB'S REVENGE GAME SHELL -->
+    <!-- LEFT: BOB'S REVENGE GAME SHELL -->
     <div class="game-shell">
       <div class="top-bar">
         <h1>BOB'S REVENGE // ORBITAL DEFENSE</h1>
@@ -405,6 +416,21 @@
         <button class="mega-btn" id="megaBtn" disabled>⚡ MEGA-LASER [0%]</button>
       </div>
     </div>
+
+    <!-- RIGHT: CYBER GLOBAL RANKINGS PANEL -->
+    <aside class="leaderboard">
+      <div class="lb-header">
+        <div class="lb-title">GLOBAL RANKINGS</div>
+        <div class="lb-sub"><span class="pulse-dot"></span> <span id="lbStatus">ORBITAL NET // ONLINE</span></div>
+      </div>
+      <div class="lb-list" id="lbList">
+        <div class="lb-row rank-null">
+          <span class="lb-rank">#NULL</span>
+          <span class="lb-name">Dd3vv [0wn3r]</span>
+          <span class="lb-score" id="nullGlitchScore">Err0r ?#$</span>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <script>
@@ -424,7 +450,6 @@
     let highScore = parseInt(localStorage.getItem("dd3vv_bobs_revenge_best")) || 0;
     bestEl.textContent = highScore;
 
-    // 8-Bit Audio Synthesizer
     let audioCtx = null;
     function playTone(type) {
       try {
@@ -572,13 +597,11 @@
         healBeamFrames--;
       }
 
-      // Glass Dome
       ctx.fillStyle = "rgba(0, 240, 255, 0.35)";
       ctx.fillRect(cx - 14, cy - 18, 28, 12);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(cx - 10, cy - 16, 6, 3);
 
-      // Bob inside dome
       ctx.fillStyle = "#00ff9d";
       ctx.fillRect(cx - 6, cy - 14, 12, 8);
       ctx.fillRect(cx - 1, cy - 17, 2, 3);
@@ -586,7 +609,6 @@
       ctx.fillRect(cx - 4, cy - 12, 3, 3);
       ctx.fillRect(cx + 2, cy - 12, 3, 3);
 
-      // Metallic Saucer Hull
       ctx.fillStyle = hitFlash > 0 ? "#ff6b8b" : "#cbd5e1";
       ctx.fillRect(cx - 20, cy - 6, 40, 4);
       ctx.fillStyle = hitFlash > 0 ? "#ff1a40" : "#94a3b8";
@@ -594,7 +616,6 @@
       ctx.fillStyle = "#475569";
       ctx.fillRect(cx - 18, cy + 4, 36, 4);
 
-      // Blinking Lights
       const lp = Math.floor(tick / 8) % 3;
       ctx.fillStyle = lp === 0 ? "#00ff9d" : "#00f0ff";
       ctx.fillRect(cx - 18, cy, 4, 3);
@@ -625,19 +646,19 @@
         <div class="lb-row rank-null">
           <span class="lb-rank">#NULL</span>
           <span class="lb-name">Dd3vv [0wn3r]</span>
-          <span class="lb-score" id="nullGlitchScore">Err0r ?#$@!%</span>
+          <span class="lb-score" id="nullGlitchScore">Err0r ?#$</span>
         </div>
       `;
 
       if (top5.length === 0) {
-        html += `<div class="lb-empty">NO CHALLENGERS YET.<br>PLAY &amp; UPLOAD YOUR SCORE!</div>`;
+        html += `<div class="lb-empty">// NO CHALLENGERS YET //<br>PLAY &amp; UPLOAD YOUR SCORE!</div>`;
       } else {
         top5.forEach((p, idx) => {
           html += `
             <div class="lb-row">
               <span class="lb-rank">#${idx + 1}</span>
               <span class="lb-name">${p.name.replace(/[<>&]/g, "")}</span>
-              <span class="lb-score">${Number(p.score).toLocaleString()} PTS</span>
+              <span class="lb-score">${Number(p.score).toLocaleString()}</span>
             </div>
           `;
         });
@@ -647,21 +668,16 @@
       localStorage.setItem("dd3vv_bobs_revenge_lb_v3", JSON.stringify(lbData));
     }
 
-    // Live Cyberpunk "Err0r" Symbol & Digit Glitch Scrambler for #NULL
-    const GLITCH_CHARS = ["?", "#", "$", "@", "!", "%", "&", "*", "0", "9", "7", "X"];
-    const GLITCH_TAGS = ["Err0r", "ERR_0x", "N/A_#", "Err0r"];
-
+    const GLITCH_CHARS = ["?", "#", "$", "@", "!", "%", "0", "9"];
     setInterval(() => {
       const el = document.getElementById("nullGlitchScore");
       if (!el) return;
-
-      const tag = GLITCH_TAGS[Math.floor(Math.random() * GLITCH_TAGS.length)];
-      let scrambled = "";
-      for (let i = 0; i < 6; i++) {
-        scrambled += GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+      let sym = "";
+      for (let i = 0; i < 3; i++) {
+        sym += GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
       }
-      el.textContent = `${tag} ${scrambled}`;
-    }, 110);
+      el.textContent = `Err0r ${sym}`;
+    }, 130);
 
     function handleGameOverScore(finalScore) {
       if (finalScore > 0) {
@@ -815,7 +831,6 @@
         enemies = enemies.filter((en) => en.y < canvas.height + 30);
       }
 
-      // Full-Screen Expanding Mega-Laser Blast
       if (megaBeamFrames > 0) {
         const progress = 1 - megaBeamFrames / 26;
         const beamHalfWidth = 30 + progress * canvas.width;
