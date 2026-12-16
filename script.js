@@ -126,21 +126,38 @@ function play8BitHeal() {
     });
   } catch (e) {}
 }
-
 // ==========================================
-// 3. DAILY COUNTER & 4-SECOND FADE TIMER
+// 3. DAILY COUNTER, SPEECH BUBBLE & STATE LOGIC
 // ==========================================
 const ufoCanvas = document.getElementById("ufoCanvas");
 const uCtx = ufoCanvas.getContext("2d");
 const ufoWidget = document.getElementById("ufoWidget");
 const ufoCounterText = document.getElementById("ufoCounterText");
 const bobCountEl = document.getElementById("bobCount");
+const bobSpeechEl = document.getElementById("bobSpeech");
+
+const BOB_HURT_QUOTES = [
+  "OUCH!", "YOUCH!", "OW!", "HEY!!", "STOP THAT!",
+  "MY DOME!", "ZAP?!", "OOF!", "NOT COOL!", "BZZZT!"
+];
+let speechTimer = null;
+
+function bobSay(text, mood = "hurt", duration = 950) {
+  if (!bobSpeechEl) return;
+  bobSpeechEl.textContent = text;
+  bobSpeechEl.className = `bob-speech show ${mood}`;
+  clearTimeout(speechTimer);
+  speechTimer = setTimeout(() => {
+    bobSpeechEl.classList.remove("show");
+  }, duration);
+}
 
 function getTodayKey() {
   const now = new Date();
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
 }
 
+const API_BASE = "https://api." + "counterapi.dev/v1";
 const NAMESPACE = "dd3vv-cyber-vault-bob";
 let currentDayKey = getTodayKey();
 let shotCount = parseInt(localStorage.getItem("bob_shots_" + currentDayKey)) || 0;
@@ -163,8 +180,8 @@ async function syncBobCounter(increment = false) {
   }
 
   const endpoint = increment
-    ? `https://counterapi.dev{NAMESPACE}/${dayKey}/up`
-    : `https://counterapi.dev{NAMESPACE}/${dayKey}`;
+    ? `${API_BASE}/${NAMESPACE}/${dayKey}/up`
+    : `${API_BASE}/${NAMESPACE}/${dayKey}`;
 
   try {
     const res = await fetch(endpoint);
@@ -184,19 +201,14 @@ async function syncBobCounter(increment = false) {
 
 syncBobCounter(false);
 
-// ==========================================
-// 4. ENLARGED PIXELATED ALIEN UFO ("BOB") & BOSS CRASH
-// ==========================================
-const P = 2; // 120x96 canvas -> 60x48 crisp pixel grid
+const P = 2; // 120x96 canvas -> 60x48 pixel grid
 let tick = 0;
-
 let laserTimer = 0;
 let isMegaLaser = false;
 let hitTimer = 0;
 let laserTargetX = 30;
 let sparks = [];
 
-// States: "hover" | "crashing" | "exploded" | "rising_broken" | "healing"
 let ufoState = "hover";
 let stateStartTime = 0;
 let ufoOffsetY = 0;
@@ -267,7 +279,9 @@ function triggerLaser(isMega) {
     });
   }
 }
-
+// ==========================================
+// 4. PIXEL RENDER LOOP & VISITOR COUNTER
+// ==========================================
 function drawBobUFO() {
   uCtx.clearRect(0, 0, ufoCanvas.width, ufoCanvas.height);
   tick++;
@@ -279,13 +293,7 @@ function drawBobUFO() {
     ufoTilt = Math.round(Math.sin(tick * 0.5) * 4);
 
     if (tick % 2 === 0) {
-      sparks.push({
-        x: 30 + ufoTilt,
-        y: 14 + ufoOffsetY,
-        vx: (Math.random() - 0.5) * 1.5,
-        vy: -0.7,
-        life: 16
-      });
+      sparks.push({ x: 30 + ufoTilt, y: 14 + ufoOffsetY, vx: (Math.random() - 0.5) * 1.5, vy: -0.7, life: 16 });
     }
 
     if (ufoOffsetY >= 26) {
@@ -310,11 +318,14 @@ function drawBobUFO() {
       ufoState = "rising_broken";
       ufoOffsetY = 28;
       ufoTilt = -2;
+      bobSay("*COUGH* OW...", "hurt", 1200);
     }
   } else if (ufoState === "rising_broken") {
     const sputterClimb = Math.sin(tick * 0.25) > -0.35 ? 0.28 : -0.06;
     ufoOffsetY -= sputterClimb;
     ufoTilt = Math.round(Math.sin(tick * 0.35) * 3);
+
+    if (tick % 95 === 0) bobSay("ENGINE FAILING...", "hurt", 1000);
 
     if (tick % 4 === 0) {
       explosionParticles.push({
@@ -334,30 +345,28 @@ function drawBobUFO() {
       ufoState = "healing";
       healBeamTimer = 34;
       play8BitHeal();
+      bobSay("ALL HEALED!", "heal", 1400);
       spawnHealSparkles(30, 16);
     }
   } else if (ufoState === "healing") {
     healBeamTimer--;
-    if (healBeamTimer <= 0) {
-      ufoState = "hover";
-    }
+    if (healBeamTimer <= 0) ufoState = "hover";
   }
+
   if (ufoState !== "exploded") {
     const hoverY = ufoState === "hover" ? Math.round(Math.sin(tick * 0.08) * 2) : 0;
     const shakeX = hitTimer > 0 ? (hitTimer % 2 === 0 ? -2 : 2) : 0;
     const shakeY = hitTimer > 0 ? -1 : 0;
 
-    // Centered at x=18 (width 24 -> 18..42, center 30)
     const ox = 18 + shakeX + ufoTilt;
     const oy = 7 + hoverY + shakeY + Math.round(ufoOffsetY);
 
-    // --- 1. DETAILED GLASS DOME (20px wide) ---
+    // Glass Dome
     if (isBroken) {
       px(ox + 8, oy + 0, 7, 1, "rgba(148, 163, 184, 0.35)");
       px(ox + 5, oy + 1, 13, 1, "rgba(148, 163, 184, 0.25)");
       px(ox + 4, oy + 2, 15, 2, "rgba(148, 163, 184, 0.2)");
       px(ox + 3, oy + 4, 17, 7, "rgba(148, 163, 184, 0.14)");
-      // Jagged glass cracks
       px(ox + 15, oy + 2, 1, 3, "#04060b");
       px(ox + 14, oy + 5, 1, 3, "#04060b");
       px(ox + 13, oy + 8, 1, 2, "#04060b");
@@ -368,15 +377,12 @@ function drawBobUFO() {
       px(ox + 5, oy + 1, 14, 1, "rgba(0, 240, 255, 0.45)");
       px(ox + 4, oy + 2, 16, 2, "rgba(0, 240, 255, 0.3)");
       px(ox + 3, oy + 4, 18, 7, `rgba(0, 240, 255, ${domeAlpha})`);
-      // Glossy glass reflections
       px(ox + 6, oy + 2, 3, 1, "#ffffff");
       px(ox + 5, oy + 3, 1, 3, "#ffffff");
     }
 
-    // --- 2. DETAILED ALIEN BOB ---
+    // Alien Bob
     const bobJump = hitTimer > 0 || ufoState === "crashing" ? -1 : 0;
-
-    // Antenna + Glowing Bulb Tip
     if (isBroken) {
       px(ox + 11, oy + 2, 1, 1, "#00cc7a");
       px(ox + 12, oy + 2, 2, 1, "#00cc7a");
@@ -386,15 +392,12 @@ function drawBobUFO() {
       px(ox + 11, oy + 2 + bobJump, 1, 1, "#00ff9d");
     }
 
-    // Alien Head (6x4 sculpted shape)
     const skinMain = isBroken ? "#4ade80" : "#00ff9d";
     const skinShade = isBroken ? "#22c55e" : "#00cc7a";
     px(ox + 9, oy + 3 + bobJump, 6, 3, skinMain);
     px(ox + 10, oy + 6 + bobJump, 4, 1, skinShade);
 
-    // Big Expressive Eyes with White Specular Glint
     if (hitTimer > 0 || isBroken) {
-      // Dizzy X-eyes!
       px(ox + 9, oy + 4 + bobJump, 2, 2, "#ff2a55");
       px(ox + 13, oy + 4 + bobJump, 2, 2, "#ff2a55");
       px(ox + 10, oy + 4 + bobJump, 1, 1, "#ffffff");
@@ -402,59 +405,44 @@ function drawBobUFO() {
     } else {
       px(ox + 9, oy + 4 + bobJump, 2, 2, "#04060b");
       px(ox + 13, oy + 4 + bobJump, 2, 2, "#04060b");
-      // Eye sparkle
       px(ox + 9, oy + 4 + bobJump, 1, 1, "#ffffff");
       px(ox + 13, oy + 4 + bobJump, 1, 1, "#ffffff");
     }
 
-    // Mouth expression
-    if (hitTimer > 0 || ufoState === "crashing") {
-      // Shocked "O" mouth
-      px(ox + 11, oy + 6 + bobJump, 2, 1, "#04060b");
-    }
+    if (hitTimer > 0 || ufoState === "crashing") px(ox + 11, oy + 6 + bobJump, 2, 1, "#04060b");
 
-    // Cyber Space-Suit Torso & Collar
-    px(ox + 9, oy + 7 + bobJump, 6, 1, "#00f0ff"); // Glowing collar
-    px(ox + 9, oy + 8 + bobJump, 6, 3, "#1e293b"); // Dark suit
-    px(ox + 11, oy + 8 + bobJump, 2, 2, "#ff2a85"); // Chest core badge
+    px(ox + 9, oy + 7 + bobJump, 6, 1, "#00f0ff");
+    px(ox + 9, oy + 8 + bobJump, 6, 3, "#1e293b");
+    px(ox + 11, oy + 8 + bobJump, 2, 2, "#ff2a85");
 
-    // Animated Arms
     if (hitTimer > 0 || ufoState === "crashing") {
-      // Both hands up in panic!
       px(ox + 7, oy + 4 + bobJump, 2, 1, skinMain);
       px(ox + 8, oy + 5 + bobJump, 1, 3, skinMain);
       px(ox + 15, oy + 4 + bobJump, 2, 1, skinMain);
       px(ox + 15, oy + 5 + bobJump, 1, 3, skinMain);
     } else if (ufoState === "rising_broken") {
-      // Tired slumped arms
       px(ox + 8, oy + 8, 1, 3, skinShade);
       px(ox + 15, oy + 8, 1, 3, skinShade);
     } else {
-      // Friendly wave
       const wave = Math.floor(tick / 14) % 2;
       px(ox + 7, oy + 6 - wave, 1, 2, skinMain);
       px(ox + 8, oy + 7, 1, 2, skinMain);
       px(ox + 15, oy + 8, 1, 2, skinMain);
     }
-
-    // --- 3. MULTI-TIERED UFO SAUCER HULL (24px wide) ---
+    // UFO Saucer Hull
     if (isBroken) {
-      // Dented, charred hull
       px(ox + 3, oy + 11, 17, 1, "#64748b");
       px(ox + 1, oy + 12, 21, 1, "#475569");
       px(ox + 0, oy + 13, 23, 2, "#334155");
-      px(ox + 18, oy + 12, 3, 2, "#04060b"); // Blast crater notch
+      px(ox + 18, oy + 12, 3, 2, "#04060b");
       px(ox + 2, oy + 15, 19, 1, "#1e293b");
       px(ox + 6, oy + 16, 11, 1, "#0f172a");
 
-      // Sputtering orange thruster
       if (tick % 3 !== 0) {
         px(ox + 9, oy + 17, 5, 1, "#ff7700");
         if (tick % 2 === 0) px(ox + 10, oy + 18, 3, 2, "#ffdd00");
       }
-      if (tick % 7 === 0) {
-        px(ox + 5, oy + 14, 2, 1, "#ff2a55");
-      }
+      if (tick % 7 === 0) px(ox + 5, oy + 14, 2, 1, "#ff2a55");
     } else {
       const hullTop = hitTimer > 0 ? "#fda4af" : ufoState === "healing" ? "#e0f2fe" : "#cbd5e1";
       const hullMain = hitTimer > 0 ? "#ff6b8b" : ufoState === "healing" ? "#7dd3fc" : "#94a3b8";
@@ -466,7 +454,6 @@ function drawBobUFO() {
       px(ox + 2, oy + 15, 20, 1, hullDark);
       px(ox + 6, oy + 16, 12, 1, "#1e293b");
 
-      // 4 Chasing Neon Saucer Lights
       const lp = Math.floor(tick / 8) % 4;
       px(ox + 3, oy + 14, 2, 1, lp === 0 ? "#00ff9d" : "#00f0ff");
       px(ox + 8, oy + 14, 2, 1, lp === 1 ? "#ff2a85" : "#00ff9d");
@@ -474,7 +461,7 @@ function drawBobUFO() {
       px(ox + 19, oy + 14, 2, 1, lp === 3 ? "#00f0ff" : "#00ff9d");
     }
 
-    // --- 4. BLUE HEALING RAY OF LIGHT FROM ABOVE ---
+    // Blue Healing Ray
     if (ufoState === "healing" && healBeamTimer > 0) {
       const beamAlpha = Math.min(0.68, healBeamTimer / 28);
       px(ox + 1, 0, 22, oy + 16, `rgba(0, 180, 255, ${beamAlpha * 0.42})`);
@@ -484,7 +471,7 @@ function drawBobUFO() {
     }
   }
 
-  // --- 5. PIXELATED RED LASER BEAM ---
+  // Red Laser Beam
   if (laserTimer > 0) {
     const startX = 30;
     const startY = 47;
@@ -519,35 +506,25 @@ function drawBobUFO() {
     laserTimer--;
   }
 
-  // --- 6. PARTICLES ---
   sparks.forEach((sp) => {
-    sp.x += sp.vx;
-    sp.y += sp.vy;
-    sp.vy += 0.15;
-    sp.life--;
+    sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.15; sp.life--;
     px(sp.x, sp.y, 1, 1, sp.life % 2 === 0 ? "#ff1a40" : "#ffaa00");
   });
   sparks = sparks.filter((sp) => sp.life > 0);
 
   explosionParticles.forEach((ep) => {
-    ep.x += ep.vx;
-    ep.y += ep.vy;
-    ep.vy += 0.12;
-    ep.life--;
+    ep.x += ep.vx; ep.y += ep.vy; ep.vy += 0.12; ep.life--;
     px(ep.x, ep.y, ep.size, ep.size, ep.color);
   });
   explosionParticles = explosionParticles.filter((ep) => ep.life > 0);
 
   healParticles.forEach((hp) => {
-    hp.x += hp.vx;
-    hp.y += hp.vy;
-    hp.life--;
+    hp.x += hp.vx; hp.y += hp.vy; hp.life--;
     px(hp.x, hp.y, 1, 1, hp.color);
   });
   healParticles = healParticles.filter((hp) => hp.life > 0);
 
   if (hitTimer > 0) hitTimer--;
-
   requestAnimationFrame(drawBobUFO);
 }
 
@@ -559,13 +536,19 @@ ufoWidget.addEventListener("click", () => {
   showCounterTemporarily();
 
   const isMega = shotCount % 100 === 0;
+  if (isMega) {
+    bobSay("NOOOOOO!!", "hurt", 1600);
+  } else {
+    const quote = BOB_HURT_QUOTES[Math.floor(Math.random() * BOB_HURT_QUOTES.length)];
+    bobSay(quote, "hurt", 900);
+  }
+
   play8BitLaser(isMega);
   triggerLaser(isMega);
   syncBobCounter(true);
 });
 
 drawBobUFO();
-
 
 // ==========================================
 // 5. LIVE TOTAL VAULT VISITORS COUNTER
@@ -576,11 +559,10 @@ async function trackVaultVisitor() {
   if (!visitorEl) return;
 
   const hasVisited = localStorage.getItem("dd3vv_vault_visited");
-  const namespace = "dd3vv-cyber-vault-bob";
   const key = "total-visitors";
   const endpoint = hasVisited
-    ? "https://api." + "counterapi.dev/v1/" + namespace + "/" + key
-    : "https://api." + "counterapi.dev/v1/" + namespace + "/" + key + "/up";
+    ? `${API_BASE}/${NAMESPACE}/${key}`
+    : `${API_BASE}/${NAMESPACE}/${key}/up`;
 
   try {
     const res = await fetch(endpoint);
@@ -593,9 +575,7 @@ async function trackVaultVisitor() {
         return;
       }
     }
-  } catch (err) {
-    // Fallback if offline
-  }
+  } catch (err) {}
 
   const fallback = parseInt(localStorage.getItem("dd3vv_cached_visitors")) || 1;
   visitorEl.textContent = fallback.toLocaleString();
