@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIPHER-CRACKER // Dd3vv</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #04060b;
+      --panel: rgba(10, 16, 28, 0.94);
+      --cyan: #00f0ff;
+      --magenta: #ff2a85;
+      --green: #00ff9d;
+      --text: #e2e8f0;
+      --muted: #7c8da6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 42, 133, 0.14), transparent 60%),
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .vault-box {
+      width: 100%;
+      max-width: 600px;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 1.35rem;
+      box-shadow: 0 0 35px rgba(255, 42, 133, 0.15);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+      padding-bottom: 0.85rem;
+      margin-bottom: 0.9rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, var(--magenta));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.74rem;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 0.35rem 0.75rem;
+      transition: 0.2s;
+    }
+
+    .back-link:hover { background: var(--cyan); color: #04060b; }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .meta-card {
+      background: rgba(4, 6, 11, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      padding: 0.45rem;
+      text-align: center;
+    }
+
+    .meta-label { font-size: 0.58rem; color: var(--muted); letter-spacing: 1px; }
+    .meta-val { font-family: 'Orbitron', sans-serif; font-size: 0.92rem; color: var(--green); margin-top: 2px; }
+    .meta-val.cyan { color: var(--cyan); }
+    .mode-row {
+      display: flex;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .mode-btn, .base-btn {
+      flex: 1;
+      background: rgba(4, 6, 11, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      color: var(--muted);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.48rem 0.3rem;
+      cursor: pointer;
+      letter-spacing: 0.8px;
+      transition: 0.15s;
+    }
+
+    .mode-btn.active {
+      border-color: var(--magenta);
+      color: #fff;
+      background: rgba(255, 42, 133, 0.18);
+    }
+
+    .base-row {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .base-row.hidden { display: none; }
+
+    .base-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.14);
+    }
+
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .guess-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .tiles-wrap {
+      flex: 1;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .tile {
+      height: 42px;
+      background: rgba(4, 6, 11, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fff;
+      transition: 0.15s;
+    }
+
+    .tile.active-row { border-color: var(--cyan); }
+    .tile.exact { background: rgba(0, 255, 157, 0.22); border-color: var(--green); color: var(--green); box-shadow: 0 0 10px rgba(0, 255, 157, 0.28); }
+    .tile.shifted { background: rgba(0, 240, 255, 0.2); border-color: var(--cyan); color: var(--cyan); }
+    .tile.dead { background: rgba(30, 41, 59, 0.45); border-color: #334155; color: #64748b; }
+
+    .row-tag {
+      width: 68px;
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-align: right;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .status-banner {
+      min-height: 24px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.8px;
+    }
+
+    /* Dynamic Keypad (QWERTY or Numeric/Hex) */
+    .keypad-flex {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .kb-line {
+      display: flex;
+      justify-content: center;
+      gap: 0.32rem;
+    }
+
+    .key {
+      flex: 1;
+      max-width: 54px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.62rem 0;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .key:hover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.14); }
+    .key.exact { border-color: var(--green); color: var(--green); background: rgba(0, 255, 157, 0.12); }
+    .key.shifted { border-color: var(--cyan); color: var(--cyan); }
+    .key.dead { opacity: 0.35; }
+
+    .key-wide {
+      max-width: 96px;
+      font-size: 0.68rem;
+      letter-spacing: 0.8px;
+    }
+
+    .key-exec {
+      background: var(--green);
+      color: #04060b;
+      border-color: var(--green);
+    }
+
+    .key-exec:hover { background: #7affcb; }
+  </style>
+</head>
+<body>
+  <div class="vault-box">
+    <div class="top-bar">
+      <h1>CIPHER-CRACKER // BREACH</h1>
+      <a href="./index.html" class="back-link">← RETURN TO VAULT</a>
+    </div>
+
+    <div class="meta-strip">
+      <div class="meta-card"><div class="meta-label">STREAK</div><div class="meta-val" id="streakEl">0</div></div>
+      <div class="meta-card"><div class="meta-label">24H RESET</div><div class="meta-val cyan" id="resetTimerEl">--:--:--</div></div>
+      <div class="meta-card"><div class="meta-label">PROTOCOL</div><div class="meta-val" id="nodeIdEl">WORD-5</div></div>
+    </div>
+
+    <!-- Primary Mode Switch: Word vs Code-Lover + Daily vs Practice -->
+    <div class="mode-row">
+      <button type="button" class="mode-btn active" id="wordTypeBtn">WORD MODE</button>
+      <button type="button" class="mode-btn" id="codeTypeBtn">CODE-LOVER</button>
+      <button type="button" class="mode-btn active" id="dailyCycleBtn">24H DAILY</button>
+      <button type="button" class="mode-btn" id="practiceCycleBtn">PRACTICE</button>
+    </div>
+
+    <!-- Code-Lover Sub-Modes: Binary, Octal, Decimal, Hexadecimal -->
+    <div class="base-row hidden" id="baseRow">
+      <button type="button" class="base-btn active" data-base="BIN">BINARY (0-1)</button>
+      <button type="button" class="base-btn" data-base="OCT">OCTAL (0-7)</button>
+      <button type="button" class="base-btn" data-base="DEC">DECIMAL (0-9)</button>
+      <button type="button" class="base-btn" data-base="HEX">HEX (0-F)</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="status-banner" id="statusBanner">GREEN = EXACT SLOT • CYAN = WRONG SLOT</div>
+
+    <div class="keypad-flex" id="keypad"></div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById("board");
+    const keypadEl = document.getElementById("keypad");
+    const statusBanner = document.getElementById("statusBanner");
+    const streakEl = document.getElementById("streakEl");
+    const resetTimerEl = document.getElementById("resetTimerEl");
+    const nodeIdEl = document.getElementById("nodeIdEl");
+    const baseRow = document.getElementById("baseRow");
+
+    const wordTypeBtn = document.getElementById("wordTypeBtn");
+    const codeTypeBtn = document.getElementById("codeTypeBtn");
+    const dailyCycleBtn = document.getElementById("dailyCycleBtn");
+    const practiceCycleBtn = document.getElementById("practiceCycleBtn");
+
+    let streak = parseInt(localStorage.getItem("dd3vv_cipher_streak_v2")) || 0;
+    streakEl.textContent = streak;
+
+    // 8-Bit Audio Feedback
+    let audioCtx = null;
+    function playBlip(type = "tap") {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === "tap") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.04);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.045);
+        } else if (type === "err") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.14);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.15);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(f, now + idx * 0.07);
+            g.gain.setValueAtTime(0.11, now + idx * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.16);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + idx * 0.07); o.stop(now + idx * 0.07 + 0.16);
+          });
+        }
+      } catch (e) {}
+    }
+    const MAX_ROWS = 6;
+
+    const WORDS_5 = [
+      "CYBER", "LASER", "DRONE", "VIRUS", "NODES", "PROXY", "PIXEL", "LOGIC",
+      "BYTES", "DEBUG", "SHELL", "CLOUD", "TOKEN", "ARRAY", "STACK", "CODER",
+      "PULSE", "ORBIT", "ALIEN", "NEXUS", "CRACK", "VAULT", "CRYPT", "GHOST",
+      "SONIC", "RADAR", "FLAME", "SPARK", "SHIFT", "QUERY", "INPUT", "CACHE"
+    ];
+
+    const BASE_CONFIGS = {
+      BIN: { label: "BIN-6", len: 6, chars: ["0", "1"] },
+      OCT: { label: "OCT-4", len: 4, chars: ["0", "1", "2", "3", "4", "5", "6", "7"] },
+      DEC: { label: "DEC-4", len: 4, chars: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] },
+      HEX: { label: "HEX-4", len: 4, chars: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"] }
+    };
+
+    const QWERTY_ROWS = [
+      ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+      ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+      ["DEL", "Z", "X", "C", "V", "B", "N", "M", "EXEC"]
+    ];
+
+    let gameCategory = "WORD"; // "WORD" | "CODE"
+    let codeBase = "BIN";      // "BIN" | "OCT" | "DEC" | "HEX"
+    let cycleMode = "DAILY";   // "DAILY" | "PRACTICE"
+
+    let secretCode = [];
+    let guesses = [];
+    let currentGuess = [];
+    let gameEnded = false;
+    let keyStates = {};
+
+    function getActiveConfig() {
+      if (gameCategory === "WORD") {
+        return {
+          label: "WORD-5",
+          len: 5,
+          chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+        };
+      }
+      return BASE_CONFIGS[codeBase];
+    }
+
+    function getDailyInfo() {
+      const now = new Date();
+      const dayNum = Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000);
+      const dateStr = `${now.getUTCFullYear()}-${now.getUTCMonth() + 1}-${now.getUTCDate()}`;
+      return { dayNum, dateStr };
+    }
+
+    function generateSecret(isDaily, dayNum) {
+      if (gameCategory === "WORD") {
+        if (isDaily) {
+          const idx = ((dayNum * 2654435761) >>> 0) % WORDS_5.length;
+          return WORDS_5[idx].split("");
+        }
+        return WORDS_5[Math.floor(Math.random() * WORDS_5.length)].split("");
+      }
+
+      const cfg = BASE_CONFIGS[codeBase];
+      const baseOffset = codeBase.charCodeAt(0) * 131;
+      let seed = ((dayNum + baseOffset) * 2654435761) >>> 0;
+      const code = [];
+      for (let i = 0; i < cfg.len; i++) {
+        if (isDaily) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          code.push(cfg.chars[seed % cfg.chars.length]);
+        } else {
+          code.push(cfg.chars[Math.floor(Math.random() * cfg.chars.length)]);
+        }
+      }
+      return code;
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const nextUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+      const diff = Math.max(0, nextUtc - now.getTime());
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      resetTimerEl.textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+    function initGame() {
+      const cfg = getActiveConfig();
+      nodeIdEl.textContent = cfg.label;
+      guesses = [];
+      currentGuess = [];
+      gameEnded = false;
+      keyStates = {};
+
+      const { dayNum, dateStr } = getDailyInfo();
+      const saveKey = `dd3vv_cipher_${gameCategory}_${codeBase}_${dateStr}`;
+
+      if (cycleMode === "DAILY") {
+        secretCode = generateSecret(true, dayNum);
+        const saved = JSON.parse(localStorage.getItem(saveKey));
+        if (saved) {
+          guesses = saved.guesses || [];
+          gameEnded = saved.gameEnded || false;
+          keyStates = saved.keyStates || {};
+          statusBanner.textContent = saved.statusText || "DAILY CIPHER LOADED";
+        } else {
+          statusBanner.textContent = gameCategory === "WORD"
+            ? "GUESS THE 5-LETTER TECH WORD"
+            : `CRACK THE ${cfg.len}-DIGIT ${codeBase} CODE`;
+        }
+      } else {
+        secretCode = generateSecret(false, dayNum);
+        statusBanner.textContent = `PRACTICE // ${cfg.label} UNLIMITED`;
+      }
+
+      renderBoard();
+      renderKeypad();
+    }
+
+    function evaluateGuess(guessArr) {
+      const len = secretCode.length;
+      const result = Array(len).fill("dead");
+      const secretCopy = [...secretCode];
+      const guessCopy = [...guessArr];
+
+      for (let i = 0; i < len; i++) {
+        if (guessCopy[i] === secretCopy[i]) {
+          result[i] = "exact";
+          secretCopy[i] = null;
+          guessCopy[i] = null;
+        }
+      }
+
+      for (let i = 0; i < len; i++) {
+        if (guessCopy[i] !== null) {
+          const foundIdx = secretCopy.indexOf(guessCopy[i]);
+          if (foundIdx !== -1) {
+            result[i] = "shifted";
+            secretCopy[foundIdx] = null;
+          }
+        }
+      }
+      return result;
+    }
+
+    function submitGuess() {
+      const cfg = getActiveConfig();
+      if (gameEnded || currentGuess.length < cfg.len) {
+        playBlip("err");
+        return;
+      }
+
+      const evalResult = evaluateGuess(currentGuess);
+      guesses.push({ chars: [...currentGuess], states: evalResult });
+
+      currentGuess.forEach((ch, idx) => {
+        const st = evalResult[idx];
+        if (st === "exact") keyStates[ch] = "exact";
+        else if (st === "shifted" && keyStates[ch] !== "exact") keyStates[ch] = "shifted";
+        else if (!keyStates[ch]) keyStates[ch] = "dead";
+      });
+
+      const won = evalResult.every((s) => s === "exact");
+      if (won) {
+        gameEnded = true;
+        playBlip("win");
+        statusBanner.textContent = `// BREACHED // ANSWER: ${secretCode.join("")}`;
+        if (cycleMode === "DAILY") {
+          streak++;
+          localStorage.setItem("dd3vv_cipher_streak_v2", streak);
+          streakEl.textContent = streak;
+        }
+      } else if (guesses.length >= MAX_ROWS) {
+        gameEnded = true;
+        playBlip("err");
+        statusBanner.textContent = `// LOCKOUT // ANSWER WAS: ${secretCode.join("")}`;
+        if (cycleMode === "DAILY") {
+          streak = 0;
+          localStorage.setItem("dd3vv_cipher_streak_v2", 0);
+          streakEl.textContent = 0;
+        }
+      } else {
+        playBlip("tap");
+        const exactCount = evalResult.filter((s) => s === "exact").length;
+        const shiftCount = evalResult.filter((s) => s === "shifted").length;
+        statusBanner.textContent = `${exactCount} EXACT // ${shiftCount} SHIFTED`;
+      }
+
+      currentGuess = [];
+
+      if (cycleMode === "DAILY") {
+        const { dateStr } = getDailyInfo();
+        const saveKey = `dd3vv_cipher_${gameCategory}_${codeBase}_${dateStr}`;
+        localStorage.setItem(saveKey, JSON.stringify({
+          guesses,
+          gameEnded,
+          keyStates,
+          statusText: statusBanner.textContent
+        }));
+      }
+
+      renderBoard();
+      renderKeypad();
+    }
+
+    function handleInputChar(ch) {
+      if (gameEnded) return;
+      const cfg = getActiveConfig();
+
+      if (ch === "DEL") {
+        if (currentGuess.length > 0) {
+          currentGuess.pop();
+          playBlip("tap");
+          renderBoard();
+        }
+        return;
+      }
+      if (ch === "EXEC") {
+        submitGuess();
+        return;
+      }
+      if (currentGuess.length < cfg.len && cfg.chars.includes(ch)) {
+        currentGuess.push(ch);
+        playBlip("tap");
+        renderBoard();
+      }
+    }
+    function renderBoard() {
+      const cfg = getActiveConfig();
+      let html = "";
+
+      for (let r = 0; r < MAX_ROWS; r++) {
+        html += `<div class="guess-row">`;
+        html += `<div class="tiles-wrap" style="grid-template-columns: repeat(${cfg.len}, 1fr);">`;
+        const past = guesses[r];
+        const isCurrent = !past && r === guesses.length && !gameEnded;
+
+        for (let c = 0; c < cfg.len; c++) {
+          if (past) {
+            html += `<div class="tile ${past.states[c]}">${past.chars[c]}</div>`;
+          } else if (isCurrent) {
+            const val = currentGuess[c] || "";
+            html += `<div class="tile active-row">${val}</div>`;
+          } else {
+            html += `<div class="tile"></div>`;
+          }
+        }
+        html += `</div>`;
+
+        const tag = past
+          ? `${past.states.filter(s => s === "exact").length}E / ${past.states.filter(s => s === "shifted").length}S`
+          : `TRY 0${r + 1}`;
+        html += `<div class="row-tag">${tag}</div></div>`;
+      }
+
+      boardEl.innerHTML = html;
+    }
+
+    function renderKeypad() {
+      let html = "";
+
+      if (gameCategory === "WORD") {
+        QWERTY_ROWS.forEach((row) => {
+          html += `<div class="kb-line">`;
+          row.forEach((k) => {
+            if (k === "DEL") {
+              html += `<button type="button" class="key key-wide" data-key="DEL">⌫ DEL</button>`;
+            } else if (k === "EXEC") {
+              html += `<button type="button" class="key key-wide key-exec" data-key="EXEC">ENTER</button>`;
+            } else {
+              const st = keyStates[k] || "";
+              html += `<button type="button" class="key ${st}" data-key="${k}">${k}</button>`;
+            }
+          });
+          html += `</div>`;
+        });
+      } else {
+        const cfg = BASE_CONFIGS[codeBase];
+        const mid = Math.ceil(cfg.chars.length / 2);
+        const row1 = cfg.chars.slice(0, mid);
+        const row2 = cfg.chars.slice(mid);
+
+        [row1, row2].forEach((r) => {
+          if (r.length === 0) return;
+          html += `<div class="kb-line">`;
+          r.forEach((ch) => {
+            const st = keyStates[ch] || "";
+            html += `<button type="button" class="key ${st}" data-key="${ch}">${ch}</button>`;
+          });
+          html += `</div>`;
+        });
+
+        html += `<div class="kb-line">`;
+        html += `<button type="button" class="key key-wide" data-key="DEL">⌫ DEL</button>`;
+        html += `<button type="button" class="key key-wide key-exec" data-key="EXEC">⚡ BREACH</button>`;
+        html += `</div>`;
+      }
+
+      keypadEl.innerHTML = html;
+      keypadEl.querySelectorAll(".key").forEach((btn) => {
+        btn.addEventListener("click", () => handleInputChar(btn.dataset.key));
+      });
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toUpperCase();
+      const cfg = getActiveConfig();
+      if (cfg.chars.includes(k)) handleInputChar(k);
+      else if (e.key === "Backspace") handleInputChar("DEL");
+      else if (e.key === "Enter") handleInputChar("EXEC");
+    });
+
+    wordTypeBtn.addEventListener("click", () => {
+      gameCategory = "WORD";
+      wordTypeBtn.classList.add("active");
+      codeTypeBtn.classList.remove("active");
+      baseRow.classList.add("hidden");
+      initGame();
+    });
+
+    codeTypeBtn.addEventListener("click", () => {
+      gameCategory = "CODE";
+      codeTypeBtn.classList.add("active");
+      wordTypeBtn.classList.remove("active");
+      baseRow.classList.remove("hidden");
+      initGame();
+    });
+
+    document.querySelectorAll(".base-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".base-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        codeBase = btn.dataset.base;
+        initGame();
+      });
+    });
+
+    dailyCycleBtn.addEventListener("click", () => {
+      cycleMode = "DAILY";
+      dailyCycleBtn.classList.add("active");
+      practiceCycleBtn.classList.remove("active");
+      initGame();
+    });
+
+    practiceCycleBtn.addEventListener("click", () => {
+      cycleMode = "PRACTICE";
+      practiceCycleBtn.classList.add("active");
+      dailyCycleBtn.classList.remove("active");
+      initGame();
+    });
+
+    initGame();
+  </script>
+</body>
+</html>
