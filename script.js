@@ -1,4 +1,3 @@
-// Matrix Rain Background
 const rainCanvas = document.getElementById("matrixRain");
 const rCtx = rainCanvas.getContext("2d");
 const fontSize = 15;
@@ -33,123 +32,216 @@ window.addEventListener("resize", resizeRain);
 resizeRain();
 drawRain();
 
-// Interactive Bio-Flora Plant Widget
-const fCanvas = document.getElementById("floraCanvas");
-const fCtx = fCanvas.getContext("2d");
-const floraWidget = document.getElementById("floraWidget");
-const floraStage = document.getElementById("floraStage");
-const floraMsg = document.getElementById("floraMsg");
+let audioCtx = null;
 
-let hydration = parseInt(localStorage.getItem("dd3vv_flora_xp")) || 0;
-let droplets = [];
-let sway = 0;
-let swayVel = 0;
+function play8BitLaser() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
 
-function spawnWater() {
-  for (let i = 0; i < 6; i++) {
-    droplets.push({
-      x: 20 + Math.random() * 14,
-      y: 4 + Math.random() * 6,
-      vy: 1.4 + Math.random() * 1.2,
-      life: 1
+    const now = audioCtx.currentTime;
+
+    // 1. Classic 8-bit square wave laser pitch sweep ("PEW!")
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(1150, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+
+    const hitOsc = audioCtx.createOscillator();
+    const hitGain = audioCtx.createGain();
+    hitOsc.type = "sawtooth";
+    hitOsc.frequency.setValueAtTime(190, now + 0.04);
+    hitOsc.frequency.exponentialRampToValueAtTime(55, now + 0.16);
+
+    hitGain.gain.setValueAtTime(0.08, now + 0.04);
+    hitGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+    hitOsc.connect(hitGain);
+    hitGain.connect(audioCtx.destination);
+    hitOsc.start(now + 0.04);
+    hitOsc.stop(now + 0.16);
+  } catch (e) {
+  }
+}
+
+const ufoCanvas = document.getElementById("ufoCanvas");
+const uCtx = ufoCanvas.getContext("2d");
+const ufoWidget = document.getElementById("ufoWidget");
+const bobCountEl = document.getElementById("bobCount");
+
+function getTodayKey() {
+  const now = new Date();
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
+}
+
+const NAMESPACE = "dd3vv-cyber-vault-bob";
+let currentDayKey = getTodayKey();
+let shotCount = parseInt(localStorage.getItem("bob_shots_" + currentDayKey)) || 0;
+bobCountEl.textContent = shotCount.toLocaleString();
+
+async function syncBobCounter(increment = false) {
+  const dayKey = getTodayKey();
+  if (dayKey !== currentDayKey) {
+    currentDayKey = dayKey;
+    shotCount = 0;
+  }
+
+  const endpoint = increment
+    ? `https://counterapi.dev{NAMESPACE}/${dayKey}/up`
+    : `https://counterapi.dev{NAMESPACE}/${dayKey}`;
+
+  try {
+    const res = await fetch(endpoint);
+    if (res.ok) {
+      const data = await res.json();
+      if (typeof data.count === "number") {
+        shotCount = Math.max(shotCount, data.count);
+        localStorage.setItem("bob_shots_" + dayKey, shotCount);
+        bobCountEl.textContent = shotCount.toLocaleString();
+      }
+    }
+  } catch (err) {
+    localStorage.setItem("bob_shots_" + dayKey, shotCount);
+    bobCountEl.textContent = shotCount.toLocaleString();
+  }
+}
+
+syncBobCounter(false);
+
+const P = 2;
+let tick = 0;
+let laserTimer = 0;
+let hitTimer = 0;
+let laserTargetX = 19;
+let sparks = [];
+
+function px(x, y, w, h, color) {
+  uCtx.fillStyle = color;
+  uCtx.fillRect(Math.round(x) * P, Math.round(y) * P, Math.round(w) * P, Math.round(h) * P);
+}
+
+function triggerLaser() {
+  laserTimer = 10;
+  hitTimer = 14;
+  laserTargetX = 15 + Math.floor(Math.random() * 9);
+
+  for (let i = 0; i < 12; i++) {
+    sparks.push({
+      x: laserTargetX,
+      y: 16,
+      vx: (Math.random() - 0.5) * 2.4,
+      vy: (Math.random() - 0.8) * 2.2,
+      life: 12 + Math.floor(Math.random() * 8)
     });
   }
 }
 
-function drawLeaf(x, y, angle, scale, color) {
-  fCtx.save();
-  fCtx.translate(x, y);
-  fCtx.rotate(angle);
-  fCtx.scale(scale, scale);
-  fCtx.fillStyle = color;
-  fCtx.beginPath();
-  fCtx.moveTo(0, 0);
-  fCtx.quadraticCurveTo(8, -6, 16, 0);
-  fCtx.quadraticCurveTo(8, 6, 0, 0);
-  fCtx.fill();
-  fCtx.restore();
-}
+function drawBobUFO() {
+  uCtx.clearRect(0, 0, ufoCanvas.width, ufoCanvas.height);
+  tick++;
 
-function renderFlora() {
-  fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+  const hoverY = Math.round(Math.sin(tick * 0.08) * 1.5);
+  const shakeX = hitTimer > 0 ? (hitTimer % 2 === 0 ? -2 : 2) : 0;
+  const shakeY = hitTimer > 0 ? -1 : 0;
 
-  swayVel += -sway * 0.12;
-  swayVel *= 0.82;
-  sway += swayVel;
+  const ox = 11 + shakeX;
+  const oy = 6 + hoverY + shakeY;
 
-  // Cyber Pot
-  fCtx.fillStyle = "#0d1726";
-  fCtx.strokeStyle = "#00f0ff";
-  fCtx.lineWidth = 1.5;
-  fCtx.beginPath();
-  fCtx.moveTo(15, 42);
-  fCtx.lineTo(39, 42);
-  fCtx.lineTo(35, 55);
-  fCtx.lineTo(19, 55);
-  fCtx.closePath();
-  fCtx.fill();
-  fCtx.stroke();
+  px(ox + 5, oy + 0, 6, 1, "rgba(0, 240, 255, 0.55)");
+  px(ox + 3, oy + 1, 10, 1, "rgba(0, 240, 255, 0.35)");
+  px(ox + 2, oy + 2, 12, 5, "rgba(0, 240, 255, 0.22)");
+  px(ox + 4, oy + 2, 2, 1, "#ffffff");
+  px(ox + 3, oy + 3, 1, 2, "#ffffff");
 
-  // Growth stage (0 to 25 clicks max visual)
-  const growth = Math.min(hydration, 25);
-  const stemH = 5 + growth * 1.15;
-  const baseX = 27;
-  const baseY = 42;
-  const tipX = baseX + sway * 3;
-  const tipY = baseY - stemH;
+  const bobJump = hitTimer > 0 ? -1 : 0;
+  px(ox + 7, oy + 1 + bobJump, 1, 1, "#00ff9d");
+  px(ox + 6, oy + 2 + bobJump, 4, 3, "#00ff9d");
 
-  // Curved Stem
-  fCtx.strokeStyle = "#00ff9d";
-  fCtx.lineWidth = 2.2;
-  fCtx.beginPath();
-  fCtx.moveTo(baseX, baseY);
-  fCtx.quadraticCurveTo(baseX + sway, baseY - stemH * 0.5, tipX, tipY);
-  fCtx.stroke();
-
-  // Progressive Leaves
-  if (growth >= 1) drawLeaf(baseX + sway * 0.8, baseY - stemH * 0.35, -0.5 + sway * 0.1, 0.65, "#00ff9d");
-  if (growth >= 4) drawLeaf(baseX + sway * 1.2, baseY - stemH * 0.55, 2.6 + sway * 0.1, 0.75, "#00ff9d");
-  if (growth >= 9) drawLeaf(baseX + sway * 1.8, baseY - stemH * 0.75, -0.35 + sway * 0.1, 0.85, "#00e68a");
-  if (growth >= 15) drawLeaf(baseX + sway * 2.3, baseY - stemH * 0.9, 2.8 + sway * 0.1, 0.8, "#00e68a");
-
-  // Bioluminescent Flower at 20+
-  if (growth >= 20) {
-    fCtx.fillStyle = "#ff2a85";
-    fCtx.shadowColor = "#ff2a85";
-    fCtx.shadowBlur = 10;
-    fCtx.beginPath();
-    fCtx.arc(tipX, tipY - 2, 4.2, 0, Math.PI * 2);
-    fCtx.fill();
-    fCtx.shadowBlur = 0;
+  if (hitTimer > 0) {
+    px(ox + 6, oy + 3 + bobJump, 1, 1, "#ff2a55");
+    px(ox + 9, oy + 3 + bobJump, 1, 1, "#ff2a55");
+  } else {
+    px(ox + 6, oy + 3 + bobJump, 1, 1, "#04060b");
+    px(ox + 9, oy + 3 + bobJump, 1, 1, "#04060b");
   }
 
-  // Water Droplets
-  droplets.forEach((d) => {
-    d.y += d.vy;
-    d.life -= 0.04;
-    fCtx.fillStyle = `rgba(0, 240, 255, ${Math.max(0, d.life)})`;
-    fCtx.beginPath();
-    fCtx.arc(d.x, d.y, 1.8, 0, Math.PI * 2);
-    fCtx.fill();
+  px(ox + 6, oy + 5 + bobJump, 4, 2, "#00cc7a");
+
+  if (hitTimer > 0) {
+    px(ox + 5, oy + 3 + bobJump, 1, 2, "#00ff9d");
+    px(ox + 10, oy + 3 + bobJump, 1, 2, "#00ff9d");
+  } else {
+    const wave = Math.floor(tick / 15) % 2;
+    px(ox + 5, oy + 5 - wave, 1, 1, "#00ff9d");
+    px(ox + 10, oy + 5, 1, 1, "#00ff9d");
+  }
+
+  const hullMain = hitTimer > 0 ? "#ff6b8b" : "#94a3b8";
+  const hullDark = hitTimer > 0 ? "#b81d3a" : "#475569";
+
+  px(ox + 2, oy + 7, 12, 1, "#cbd5e1");
+  px(ox + 0, oy + 8, 16, 2, hullMain);
+  px(ox + 2, oy + 10, 12, 1, hullDark);
+  px(ox + 5, oy + 11, 6, 1, "#1e293b");
+
+  const lightPhase = Math.floor(tick / 10) % 3;
+  px(ox + 3, oy + 9, 1, 1, lightPhase === 0 ? "#00ff9d" : "#00f0ff");
+  px(ox + 7, oy + 9, 2, 1, lightPhase === 1 ? "#ff2a85" : "#00ff9d");
+  px(ox + 12, oy + 9, 1, 1, lightPhase === 2 ? "#00ff9d" : "#00f0ff");
+
+  if (laserTimer > 0) {
+    const startX = 19;
+    const startY = 31;
+    const endX = laserTargetX;
+    const endY = oy + 10;
+    const steps = startY - endY;
+
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const lx = Math.round(startX + (endX - startX) * t);
+      const ly = startY - s;
+      px(lx - 1, ly, 3, 1, "rgba(255, 0, 51, 0.45)");
+      px(lx, ly, 1, 1, laserTimer > 5 ? "#ffffff" : "#ff1a40");
+    }
+
+    px(endX - 2, endY - 1, 5, 3, "rgba(255, 42, 85, 0.7)");
+    px(endX - 1, endY, 3, 1, "#ffffff");
+    laserTimer--;
+  }
+
+  sparks.forEach((sp) => {
+    sp.x += sp.vx;
+    sp.y += sp.vy;
+    sp.vy += 0.15;
+    sp.life--;
+    px(sp.x, sp.y, 1, 1, sp.life % 2 === 0 ? "#ff1a40" : "#ffaa00");
   });
-  droplets = droplets.filter((d) => d.life > 0 && d.y < 43);
+  sparks = sparks.filter((sp) => sp.life > 0);
 
-  const pct = Math.min(100, Math.round((hydration / 25) * 100));
-  floraStage.textContent = pct >= 100 ? "CYBER-BLOOM // MAX" : `BIO-FLORA // ${pct}%`;
+  if (hitTimer > 0) hitTimer--;
 
-  requestAnimationFrame(renderFlora);
+  requestAnimationFrame(drawBobUFO);
 }
 
-floraWidget.addEventListener("click", () => {
-  hydration++;
-  localStorage.setItem("dd3vv_flora_xp", hydration);
-  swayVel = (Math.random() > 0.5 ? 1 : -1) * 1.6;
-  spawnWater();
-  floraMsg.textContent = "HYDRATED +1";
-  clearTimeout(window.floraTimer);
-  window.floraTimer = setTimeout(() => {
-    floraMsg.textContent = "[CLICK TO WATER]";
-  }, 850);
+ufoWidget.addEventListener("click", () => {
+  shotCount++;
+  bobCountEl.textContent = shotCount.toLocaleString();
+  play8BitLaser();
+  triggerLaser();
+  syncBobCounter(true);
 });
 
-renderFlora();
+drawBobUFO();
