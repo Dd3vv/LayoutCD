@@ -532,9 +532,11 @@ async function trackVaultVisitor() {
   if (!visitorEl) return;
 
   const hasVisited = localStorage.getItem("dd3vv_vault_visited");
+  const namespace = "dd3vv-cyber-vault-bob";
+  const key = "total-visitors";
   const endpoint = hasVisited
-    ? "https://counterapi.dev"
-    : "https://counterapi.dev";
+    ? "https://api." + "counterapi.dev/v1/" + namespace + "/" + key
+    : "https://api." + "counterapi.dev/v1/" + namespace + "/" + key + "/up";
 
   try {
     const res = await fetch(endpoint);
