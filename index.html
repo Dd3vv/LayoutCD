@@ -5,212 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CYBER VAULT // Dd3vv</title>
   <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #04060b;
-      --panel: rgba(10, 16, 28, 0.88);
-      --cyan: #00f0ff;
-      --magenta: #ff2a85;
-      --green: #00ff9d;
-      --text: #e2e8f0;
-      --muted: #7c8da6;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.14), transparent 55%),
-        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 36px 36px, 36px 36px;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      min-height: 100vh;
-      padding: 2.5rem 1.5rem;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    #matrixRain {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.22;
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.14) 0px,
-        rgba(0, 0, 0, 0.14) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-      pointer-events: none;
-      z-index: 99;
-    }
-
-    .container { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1.5rem;
-      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-      padding-bottom: 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .title-block { border-left: 4px solid var(--cyan); padding-left: 1.2rem; }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--green);
-      font-size: 0.78rem;
-      letter-spacing: 2px;
-      margin-bottom: 0.5rem;
-    }
-
-    .pulse {
-      width: 8px;
-      height: 8px;
-      background: var(--green);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--green);
-      animation: blink 1.6s infinite ease-in-out;
-    }
-
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-
-    h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.9rem, 4vw, 2.6rem);
-      font-weight: 900;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #ffffff, var(--cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.35));
-    }
-
-    .profile-btn {
-      text-decoration: none;
-      color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      background: rgba(0, 240, 255, 0.06);
-      padding: 0.65rem 1.1rem;
-      font-size: 0.82rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      transition: all 0.2s ease;
-    }
-
-    .profile-btn:hover { background: var(--cyan); color: #04060b; box-shadow: 0 0 18px rgba(0, 240, 255, 0.5); }
-
-    .uplink-note {
-      background: rgba(6, 15, 22, 0.88);
-      border: 1px solid rgba(0, 255, 157, 0.45);
-      border-left: 4px solid var(--green);
-      padding: 1.1rem 1.4rem;
-      margin-bottom: 2.2rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      box-shadow: 0 0 22px rgba(0, 255, 157, 0.12);
-    }
-
-    .uplink-note p {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.85rem;
-      letter-spacing: 1.2px;
-      line-height: 1.5;
-      color: #d8fff0;
-      text-transform: uppercase;
-    }
-
-    .uplink-note span { color: var(--green); font-weight: 800; }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.75rem; }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      padding: 1.75rem;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-    }
-
-    .card::before {
-      content: "WEB + PYTHON // ONLINE";
-      position: absolute;
-      top: 10px;
-      right: 22px;
-      font-size: 0.65rem;
-      color: rgba(0, 255, 157, 0.7);
-      letter-spacing: 1px;
-    }
-
-    .card:hover { transform: translateY(-5px); border-color: var(--cyan); box-shadow: 0 10px 30px rgba(0, 240, 255, 0.18); }
-
-    .tag {
-      font-size: 0.72rem;
-      color: var(--magenta);
-      border: 1px solid rgba(255, 42, 133, 0.45);
-      background: rgba(255, 42, 133, 0.08);
-      padding: 3px 9px;
-      display: inline-block;
-      margin-bottom: 0.9rem;
-      letter-spacing: 1px;
-    }
-
-    .card h2 { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; margin-bottom: 0.7rem; color: #fff; letter-spacing: 1px; }
-    .card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.5rem; }
-
-    .actions { display: flex; flex-direction: column; gap: 0.65rem; }
-    .sub-actions { display: flex; gap: 0.65rem; }
-
-    .btn {
-      flex: 1;
-      text-align: center;
-      text-decoration: none;
-      padding: 0.75rem 0.9rem;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      transition: all 0.2s ease;
-    }
-
-    .btn-run { background: var(--green); color: #04060b; box-shadow: 0 0 16px rgba(0, 255, 157, 0.35); }
-    .btn-run:hover { background: #6bffc4; box-shadow: 0 0 24px rgba(0, 255, 157, 0.7); }
-
-    .btn-code { background: rgba(0, 240, 255, 0.12); border: 1px solid var(--cyan); color: var(--cyan); }
-    .btn-code:hover { background: var(--cyan); color: #04060b; }
-
-    .btn-dl { border: 1px solid rgba(255, 42, 133, 0.6); color: var(--magenta); background: rgba(255, 42, 133, 0.05); }
-    .btn-dl:hover { background: var(--magenta); color: #fff; }
-
-    footer { margin-top: 3.5rem; text-align: center; font-size: 0.75rem; color: var(--muted); letter-spacing: 1.5px; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="matrixRain"></canvas>
@@ -221,11 +16,22 @@
         <div class="status"><span class="pulse"></span> SYSTEM ONLINE // CROSS-DEVICE WEB ENGINE</div>
         <h1>Cyber Vault</h1>
       </div>
-      <a href="https://github.com/Dd3vv" target="_blank" rel="noopener" class="profile-btn">GitHub // Dd3vv ↗</a>
+
+      <div class="header-actions">
+        <div class="vault-flora" id="floraWidget" title="Click to water the Vault Specimen">
+          <canvas id="floraCanvas" width="54" height="58"></canvas>
+          <div class="flora-meta">
+            <span class="flora-label" id="floraStage">BIO-SEED // 0%</span>
+            <span class="flora-status" id="floraMsg">[CLICK TO WATER]</span>
+          </div>
+        </div>
+
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="profile-btn">GitHub // Dd3vv ↗</a>
+      </div>
     </header>
 
     <div class="uplink-note">
-      <p><span>// CORE ARCHIVE NOTICE:</span> ACCESS THE GITHUB MAINFRAME FOR ORIGINAL DESKTOP BUILDS, FULL SHADER ENGINES,PRE-RELEASE BUILDS AND HIGH-PERFORMANCE RELEASES.</p>
+      <p><span>// CORE ARCHIVE NOTICE:</span> ACCESS THE GITHUB MAINFRAME FOR ORIGINAL DESKTOP BUILDS, FULL SHADER ENGINES, PRE-RELEASE BUILDS AND HIGH-PERFORMANCE RELEASES.</p>
     </div>
 
     <main class="grid">
@@ -236,10 +42,10 @@
           <p>Real-time AI camera object detection with live reticle bounding boxes, confidence scores, Wikipedia summaries, and front/back camera switching.</p>
         </div>
         <div class="actions">
-          <a href="/object-cam.html" class="btn btn-run">▶ Run Online (Browser)</a>
+          <a href="./object-cam.html" class="btn btn-run">▶ Run Online (Browser)</a>
           <div class="sub-actions">
-            <a href="https://github.com/Dd3vv" target="_blank" rel="noopener" class="btn btn-code">View Python</a>
-            <a href="https://github.com/Dd3vv" target="_blank" rel="noopener" class="btn btn-dl">Download ZIP</a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Python</a>
+            <a href="https://github.com" class="btn btn-dl">Download ZIP</a>
           </div>
         </div>
       </article>
@@ -251,55 +57,20 @@
           <p>Pixelated real-world chemistry &amp; thermodynamics lab featuring H, O, Cl, I, K, Br, Pb, Mg, Si, H₂O, adjustable Bunsen burner heat dial, pH/temp probe, and lab glassware stamps.</p>
         </div>
         <div class="actions">
-       <a href="/ChemicalityTM.html" class="btn btn-run">▶ Launch Lab (Browser)</a>
+          <a href="./ChemicalityTM.html" class="btn btn-run">▶ Launch Lab (Browser)</a>
           <div class="sub-actions">
-            <a href="https://github.com/Dd3vv" target="_blank" rel="noopener" class="btn btn-code">View Source</a>
-            <a href="https://github.com/Dd3vv" target="_blank" rel="noopener" class="btn btn-dl">Download ZIP</a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Source</a>
+            <a href="https://github.com" class="btn btn-dl">Download ZIP</a>
           </div>
         </div>
       </article>
     </main>
-
 
     <footer>
       [ WORKS ON PHONE • TABLET • LAPTOP // ZERO INSTALL REQUIRED ]
     </footer>
   </div>
 
-  <script>
-    const rainCanvas = document.getElementById("matrixRain");
-    const rCtx = rainCanvas.getContext("2d");
-    const fontSize = 15;
-    let columns = 0;
-    let drops = [];
-
-    function resizeRain() {
-      rainCanvas.width = window.innerWidth;
-      rainCanvas.height = window.innerHeight;
-      columns = Math.floor(rainCanvas.width / fontSize);
-      drops = Array.from({ length: columns }, () => Math.random() * -40);
-    }
-
-    function drawRain() {
-      rCtx.fillStyle = "rgba(4, 6, 11, 0.08)";
-      rCtx.fillRect(0, 0, rainCanvas.width, rainCanvas.height);
-      rCtx.fillStyle = "#00ff66";
-      rCtx.font = fontSize + "px monospace";
-
-      for (let i = 0; i < drops.length; i++) {
-        const bit = Math.random() > 0.5 ? "1" : "0";
-        rCtx.fillText(bit, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > rainCanvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i] += 0.65;
-      }
-      requestAnimationFrame(drawRain);
-    }
-
-    window.addEventListener("resize", resizeRain);
-    resizeRain();
-    drawRain();
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
