@@ -18,13 +18,14 @@
       </div>
 
       <div class="header-actions">
-    <div class="ufo-widget" id="ufoWidget" title="Click to shoot Bob's UFO!">
-  <canvas id="ufoCanvas" width="120" height="96"></canvas>
-  <div class="ufo-meta">
-    <span class="ufo-title">TARGET // BOB</span>
-    <span class="ufo-counter" id="ufoCounterText">Bob was shot <strong id="bobCount">0</strong> times today</span>
-  </div>
-</div>
+        <div class="ufo-widget" id="ufoWidget" title="Click to shoot Bob's UFO!">
+          <span class="bob-speech" id="bobSpeech">OUCH!</span>
+          <canvas id="ufoCanvas" width="120" height="96"></canvas>
+          <div class="ufo-meta">
+            <span class="ufo-title">TARGET // BOB</span>
+            <span class="ufo-counter" id="ufoCounterText">Bob was shot <strong id="bobCount">0</strong> times today</span>
+          </div>
+        </div>
 
         <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="profile-btn">GitHub // Dd3vv ↗</a>
       </div>
@@ -43,11 +44,9 @@
               <line x1="0" y1="35" x2="400" y2="35"/><line x1="0" y1="70" x2="400" y2="70"/><line x1="0" y1="105" x2="400" y2="105"/>
               <line x1="100" y1="0" x2="100" y2="135"/><line x1="200" y1="0" x2="200" y2="135"/><line x1="300" y1="0" x2="300" y2="135"/>
             </g>
-            <!-- AI Targeting Reticle -->
             <circle cx="200" cy="68" r="42" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="10 6"/>
             <circle cx="200" cy="68" r="24" fill="rgba(0, 240, 255, 0.08)" stroke="#00ff9d" stroke-width="1.5"/>
             <circle cx="200" cy="68" r="4" fill="#ff2a85"/>
-            <!-- Corner Brackets -->
             <path d="M135 32 H155 M135 32 V52" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
             <path d="M265 32 H245 M265 32 V52" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
             <path d="M135 104 H155 M135 104 V84" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
@@ -70,19 +69,14 @@
           </div>
         </div>
       </article>
-
       <!-- CARD 2: CHEMICALITY -->
       <article class="card">
         <div class="card-banner" style="background: radial-gradient(circle at center, #064e3b 0%, #04060b 100%);">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <!-- Orbital Atom Rings -->
             <ellipse cx="200" cy="68" rx="70" ry="22" transform="rotate(-25 200 68)" fill="none" stroke="#00ff9d" stroke-opacity="0.4" stroke-width="1.5"/>
             <ellipse cx="200" cy="68" rx="70" ry="22" transform="rotate(25 200 68)" fill="none" stroke="#00f0ff" stroke-opacity="0.4" stroke-width="1.5"/>
-            <!-- Flask Silhouette -->
             <path d="M188 28 H212 V46 L232 96 C234 102 229 107 222 107 H178 C171 107 166 102 168 96 L188 46 Z" fill="rgba(0, 255, 157, 0.14)" stroke="#00ff9d" stroke-width="2"/>
-            <!-- Glowing Chemical Liquid -->
             <path d="M174 82 H226 L230 96 C231 100 228 104 222 104 H178 C172 104 169 100 170 96 Z" fill="#00ff9d" fill-opacity="0.55"/>
-            <!-- Reaction Bubbles -->
             <circle cx="195" cy="70" r="3.5" fill="#00f0ff"/>
             <circle cx="206" cy="58" r="2.5" fill="#ff2a85"/>
             <circle cx="198" cy="44" r="2" fill="#ffffff"/>
@@ -105,18 +99,17 @@
           </div>
         </div>
       </article>
+
       <!-- CARD 3: CYBER-TYPER -->
       <article class="card">
         <div class="card-banner" style="background: radial-gradient(circle at center, #3b0764 0%, #04060b 100%);">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <!-- Pixelated Cyber Keycaps -->
             <rect x="115" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#00f0ff" stroke-width="2"/>
             <text x="128" y="66" fill="#00f0ff" font-family="monospace" font-size="16" font-weight="bold">W</text>
             <rect x="161" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#00ff9d" stroke-width="2"/>
             <text x="174" y="66" fill="#00ff9d" font-family="monospace" font-size="16" font-weight="bold">P</text>
             <rect x="207" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#ff2a85" stroke-width="2"/>
             <text x="220" y="66" fill="#ff2a85" font-family="monospace" font-size="16" font-weight="bold">M</text>
-            <!-- Speed Wave -->
             <polyline points="80,104 140,104 155,88 170,114 185,94 200,104 320,104" fill="none" stroke="#00ff9d" stroke-width="2"/>
             <text x="256" y="65" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">120+ WPM</text>
           </svg>
@@ -161,9 +154,8 @@
           </div>
         </div>
       </article>
-
     </main>
-    
+
     <footer>
       <div class="footer-status">
         [ WORKS ON PHONE • TABLET • LAPTOP // ZERO INSTALL REQUIRED ]
@@ -172,7 +164,6 @@
         <span class="pulse"></span> TOTAL VAULT VISITORS: <strong id="totalVisitors">---</strong>
       </div>
     </footer>
-    
   </div>
 
   <script src="script.js"></script>
