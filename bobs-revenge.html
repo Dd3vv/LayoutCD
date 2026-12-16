@@ -5,6 +5,113 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BOB'S REVENGE // Dd3vv</title>
   <link href="https://googleapis.com" rel="stylesheet">
+      /* Global Rankings Panel (#NULL Architect + Top 5) */
+    .leaderboard {
+      margin-top: 1rem;
+      background: rgba(4, 6, 11, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      padding: 0.85rem 1rem;
+    }
+
+    .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.6rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      letter-spacing: 1.5px;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      padding: 0.35rem 0.6rem;
+      background: rgba(10, 16, 28, 0.75);
+      border-left: 3px solid rgba(0, 240, 255, 0.35);
+    }
+
+    /* Special #NULL Creator Row Above #1 */
+    .lb-row.rank-null {
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.16), rgba(0, 240, 255, 0.08));
+      border: 1px solid rgba(255, 42, 133, 0.5);
+      border-left: 4px solid var(--magenta);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.18);
+    }
+
+    .lb-rank {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      min-width: 58px;
+      color: var(--green);
+    }
+
+    .rank-null .lb-rank {
+      color: var(--magenta);
+      text-shadow: 0 0 8px rgba(255, 42, 133, 0.6);
+    }
+
+    .lb-name {
+      flex: 1;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .rank-null .lb-name {
+      color: var(--cyan);
+    }
+
+    .lb-score {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* Game Over Score Submit Box */
+    .submit-box {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .submit-box.hidden { display: none; }
+
+    .callsign-input {
+      background: rgba(4, 6, 11, 0.95);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      padding: 0.5rem 0.75rem;
+      text-transform: uppercase;
+      outline: none;
+      width: 165px;
+    }
+
+    .btn-submit {
+      background: var(--cyan);
+      color: #04060b;
+      border: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.5rem 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover { background: #7af7ff; }
+
   <style>
     :root {
       --bg: #04060b;
@@ -224,11 +331,29 @@
       <div class="overlay" id="startOverlay">
         <h2 id="overlayTitle">BOB IS DONE BEING SHOT!</h2>
         <p id="overlayDesc">Pilot Bob's UFO across the grid, blast incoming firewall drones &amp; asteroids, grab blue repair orbs, and unleash the Mega-Laser at 100% charge!</p>
+                <div class="submit-box hidden" id="submitBox">
+          <input type="text" id="callsignInput" class="callsign-input" maxlength="12" placeholder="ENTER CALLSIGN" />
+          <button type="button" id="submitScoreBtn" class="btn-submit">UPLOAD</button>
+        </div>
         <button class="btn-play" id="startBtn">▶ LAUNCH SAUCER</button>
       </div>
     </div>
 
     <div class="controls-bar">
+          <div class="leaderboard">
+      <div class="lb-header">
+        <span>GLOBAL RANKINGS // ORBITAL NET</span>
+        <span id="lbStatus">SYNCED</span>
+      </div>
+      <div class="lb-list" id="lbList">
+        <div class="lb-row rank-null">
+          <span class="lb-rank">#NULL</span>
+          <span class="lb-name">Dd3vv [ARCHITECT]</span>
+          <span class="lb-score" id="nullScoreEl">0 PTS</span>
+        </div>
+      </div>
+    </div>
+
       <span class="hint-text">MOVE: MOUSE / TOUCH / ARROWS • MEGA-LASER: SPACEBAR</span>
       <button class="mega-btn" id="megaBtn" disabled>⚡ MEGA-LASER [0%]</button>
     </div>
@@ -615,6 +740,114 @@
 
       requestAnimationFrame(loop);
     }
+    // ==========================================
+    // GLOBAL RANKINGS (#NULL ARCHITECT + TOP 5)
+    // ==========================================
+    const lbList = document.getElementById("lbList");
+    const lbStatus = document.getElementById("lbStatus");
+    const submitBox = document.getElementById("submitBox");
+    const callsignInput = document.getElementById("callsignInput");
+    const submitScoreBtn = document.getElementById("submitScoreBtn");
+
+    // Public global JSON store for Bob's Revenge rankings
+    const LB_API = "https://jsonblob.com";
+    let lbData = JSON.parse(localStorage.getItem("dd3vv_bobs_revenge_lb")) || {
+      nullScore: highScore || 420,
+      players: [
+        { name: "VOID_PILOT", score: 350 },
+        { name: "NEON_BYTE", score: 240 },
+        { name: "XENO_99", score: 150 }
+      ]
+    };
+
+    function renderLeaderboard() {
+      if (!lbList) return;
+      const top5 = [...lbData.players]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+
+      let html = `
+        <div class="lb-row rank-null">
+          <span class="lb-rank">#NULL</span>
+          <span class="lb-name">Dd3vv [ARCHITECT]</span>
+          <span class="lb-score">${Number(lbData.nullScore).toLocaleString()} PTS</span>
+        </div>
+      `;
+
+      top5.forEach((p, idx) => {
+        html += `
+          <div class="lb-row">
+            <span class="lb-rank">#${idx + 1}</span>
+            <span class="lb-name">${p.name.replace(/[<>&]/g, "")}</span>
+            <span class="lb-score">${Number(p.score).toLocaleString()} PTS</span>
+          </div>
+        `;
+      });
+
+      lbList.innerHTML = html;
+      localStorage.setItem("dd3vv_bobs_revenge_lb", JSON.stringify(lbData));
+    }
+
+    async function fetchGlobalLeaderboard() {
+      try {
+        const res = await fetch(LB_API, { headers: { "Accept": "application/json" } });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.players)) {
+            lbData = remote;
+            renderLeaderboard();
+            lbStatus.textContent = "LIVE // ONLINE";
+            return;
+          }
+        }
+      } catch (e) {}
+      renderLeaderboard();
+      lbStatus.textContent = "LOCAL CACHE";
+    }
+
+    async function pushGlobalLeaderboard() {
+      renderLeaderboard();
+      try {
+        await fetch(LB_API, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(lbData)
+        });
+        lbStatus.textContent = "UPLOADED ✓";
+      } catch (e) {}
+    }
+
+    function handleGameOverScore(finalScore) {
+      if (finalScore > 0) {
+        submitBox.classList.remove("hidden");
+        callsignInput.value = localStorage.getItem("dd3vv_last_callsign") || "";
+      } else {
+        submitBox.classList.add("hidden");
+      }
+    }
+
+    submitScoreBtn.addEventListener("click", () => {
+      const rawName = (callsignInput.value || "PILOT").trim().toUpperCase().slice(0, 12);
+      if (!rawName) return;
+      localStorage.setItem("dd3vv_last_callsign", rawName);
+
+      // If you type Dd3vv, update your #NULL Architect score!
+      if (rawName === "DD3VV") {
+        lbData.nullScore = Math.max(lbData.nullScore, score);
+      } else {
+        const existing = lbData.players.find((p) => p.name === rawName);
+        if (existing) {
+          existing.score = Math.max(existing.score, score);
+        } else {
+          lbData.players.push({ name: rawName, score });
+        }
+      }
+
+      submitBox.classList.add("hidden");
+      pushGlobalLeaderboard();
+    });
+
+    fetchGlobalLeaderboard();
 
     loop();
   </script>
