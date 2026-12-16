@@ -582,3 +582,217 @@ async function trackVaultVisitor() {
 }
 
 trackVaultVisitor();
+// ==========================================
+// 6. DETAILED QUADCOPTER CURSOR DRONE
+// ==========================================
+const droneBar = document.getElementById("droneBar");
+const dronePowerBtn = document.getElementById("dronePowerBtn");
+const droneHullInput = document.getElementById("droneHullColor");
+const droneLedInput = document.getElementById("droneLedColor");
+const droneLedToggle = document.getElementById("droneLedToggle");
+
+const dCanvas = document.createElement("canvas");
+dCanvas.id = "droneOverlayCanvas";
+document.body.appendChild(dCanvas);
+const dCtx = dCanvas.getContext("2d");
+
+function resizeDroneCanvas() {
+  dCanvas.width = window.innerWidth;
+  dCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeDroneCanvas);
+resizeDroneCanvas();
+
+let droneOn = false;
+let droneLedOn = true;
+let hullColor = "#94a3b8"; // Default tactical grey
+let ledColor = "#ff2a55";  // Default red blinking light
+
+let targetX = window.innerWidth / 2;
+let targetY = window.innerHeight / 2;
+let dX = targetX;
+let dY = targetY;
+let dVx = 0;
+let dVy = 0;
+let rotorTick = 0;
+
+window.addEventListener("mousemove", (e) => {
+  targetX = e.clientX;
+  targetY = e.clientY;
+});
+
+dronePowerBtn.addEventListener("click", () => {
+  droneOn = !droneOn;
+  dronePowerBtn.textContent = droneOn ? "ON" : "OFF";
+  dronePowerBtn.classList.toggle("on", droneOn);
+  droneBar.classList.toggle("active", droneOn);
+  if (droneOn) {
+    dX = targetX - 35;
+    dY = targetY - 35;
+    dVx = 0;
+    dVy = 0;
+  }
+});
+
+droneHullInput.addEventListener("input", (e) => {
+  hullColor = e.target.value;
+});
+
+droneLedInput.addEventListener("input", (e) => {
+  ledColor = e.target.value;
+});
+
+droneLedToggle.addEventListener("click", () => {
+  droneLedOn = !droneLedOn;
+  droneLedToggle.textContent = droneLedOn ? "LIGHT: ON" : "LIGHT: OFF";
+  droneLedToggle.classList.toggle("active", droneLedOn);
+});
+function shadeHex(hex, percent) {
+  const num = parseInt(hex.replace("#", ""), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+  const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00ff) + amt));
+  const B = Math.min(255, Math.max(0, (num & 0x0000ff) + amt));
+  return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+}
+
+function renderCyberDrone() {
+  dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+
+  if (droneOn) {
+    rotorTick++;
+
+    // Smooth spring-damped flight physics toward cursor
+    const hoverOffset = Math.sin(rotorTick * 0.08) * 3;
+    const dx = targetX - dX;
+    const dy = (targetY - 26 + hoverOffset) - dY;
+
+    dVx = dVx * 0.84 + dx * 0.018;
+    dVy = dVy * 0.84 + dy * 0.018;
+    dX += dVx;
+    dY += dVy;
+
+    // Dynamic bank/tilt angle based on horizontal velocity
+    const tilt = Math.max(-0.35, Math.min(0.35, dVx * 0.032));
+
+    dCtx.save();
+    dCtx.translate(dX, dY);
+    dCtx.rotate(tilt);
+
+    const hullDark = shadeHex(hullColor, -32);
+    const hullLight = shadeHex(hullColor, 26);
+
+    // 1. Landing Skids (Carbon-dark legs)
+    dCtx.strokeStyle = "#334155";
+    dCtx.lineWidth = 2.2;
+    dCtx.beginPath();
+    dCtx.moveTo(-10, 6);
+    dCtx.lineTo(-14, 15);
+    dCtx.lineTo(-20, 15);
+    dCtx.moveTo(10, 6);
+    dCtx.lineTo(14, 15);
+    dCtx.lineTo(20, 15);
+    dCtx.stroke();
+
+    // 2. Quadcopter Carbon Arms (Left & Right Outriggers)
+    dCtx.fillStyle = hullDark;
+    dCtx.fillRect(-26, -3, 52, 4);
+
+    // Diagonal structural struts
+    dCtx.strokeStyle = hullColor;
+    dCtx.lineWidth = 2;
+    dCtx.beginPath();
+    dCtx.moveTo(-12, 2);
+    dCtx.lineTo(-23, -2);
+    dCtx.moveTo(12, 2);
+    dCtx.lineTo(23, -2);
+    dCtx.stroke();
+
+    // 3. Motor Pods (Left & Right)
+    dCtx.fillStyle = "#1e293b";
+    dCtx.fillRect(-27, -7, 6, 7);
+    dCtx.fillRect(21, -7, 6, 7);
+    dCtx.fillStyle = hullLight;
+    dCtx.fillRect(-26, -6, 4, 2);
+    dCtx.fillRect(22, -6, 4, 2);
+
+    // 4. High-Speed Spinning Rotor Blades (Motion Blur Discs)
+    const bladeSpan = 14 + Math.sin(rotorTick * 1.4) * 5;
+    dCtx.strokeStyle = "rgba(226, 232, 240, 0.75)";
+    dCtx.lineWidth = 2;
+    dCtx.beginPath();
+    // Left Rotor
+    dCtx.moveTo(-24 - bladeSpan, -8);
+    dCtx.lineTo(-24 + bladeSpan, -8);
+    // Right Rotor
+    dCtx.moveTo(24 - bladeSpan, -8);
+    dCtx.lineTo(24 + bladeSpan, -8);
+    dCtx.stroke();
+
+    // Subtle rotor wash shimmer
+    dCtx.fillStyle = "rgba(0, 240, 255, 0.12)";
+    dCtx.fillRect(-38, -9, 28, 3);
+    dCtx.fillRect(10, -9, 28, 3);
+
+    // 5. Detailed Armored Main Chassis
+    dCtx.fillStyle = hullColor;
+    dCtx.beginPath();
+    dCtx.moveTo(-14, -5);
+    dCtx.lineTo(14, -5);
+    dCtx.lineTo(17, 2);
+    dCtx.lineTo(11, 7);
+    dCtx.lineTo(-11, 7);
+    dCtx.lineTo(-17, 2);
+    dCtx.closePath();
+    dCtx.fill();
+
+    // Top Armor Plate Highlight
+    dCtx.fillStyle = hullLight;
+    dCtx.fillRect(-9, -7, 18, 3);
+
+    // Panel Seam Lines
+    dCtx.strokeStyle = hullDark;
+    dCtx.lineWidth = 1;
+    dCtx.strokeRect(-11, -3, 22, 7);
+
+    // 6. Optical Camera Gimbal Underbelly
+    dCtx.fillStyle = "#0f172a";
+    dCtx.beginPath();
+    dCtx.arc(0, 8, 5, 0, Math.PI * 2);
+    dCtx.fill();
+    dCtx.fillStyle = "#00f0ff";
+    dCtx.beginPath();
+    dCtx.arc(0, 8, 2.2, 0, Math.PI * 2);
+    dCtx.fill();
+
+    // 7. Blinking Tactical LED Light (Center Core + Wingtip Strobes)
+    const isBlinkOn = droneLedOn && Math.floor(rotorTick / 14) % 2 === 0;
+    if (isBlinkOn) {
+      dCtx.fillStyle = ledColor;
+      dCtx.shadowColor = ledColor;
+      dCtx.shadowBlur = 14;
+
+      // Center Status Beacon
+      dCtx.beginPath();
+      dCtx.arc(0, 0, 3, 0, Math.PI * 2);
+      dCtx.fill();
+
+      // Wingtip Navigation Strobes
+      dCtx.fillRect(-26, -1, 2, 2);
+      dCtx.fillRect(24, -1, 2, 2);
+      dCtx.shadowBlur = 0;
+    } else {
+      // Dim unlit LED housing
+      dCtx.fillStyle = "#1e293b";
+      dCtx.beginPath();
+      dCtx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      dCtx.fill();
+    }
+
+    dCtx.restore();
+  }
+
+  requestAnimationFrame(renderCyberDrone);
+}
+
+renderCyberDrone();
