@@ -35,46 +35,131 @@
     </div>
 
     <main class="grid">
+      <!-- CARD 1: OBJECT-CAM -->
       <article class="card">
-        <div>
-          <span class="tag">AI VISION // OBJECT TRACKING</span>
-          <h2>Object-Cam</h2>
-          <p>Real-time AI camera object detection with live reticle bounding boxes, confidence scores, Wikipedia summaries, and front/back camera switching.</p>
+        <div class="card-banner" style="background: radial-gradient(circle at center, #082f49 0%, #04060b 100%);">
+          <svg viewBox="0 0 400 135" xmlns="http://w3.org">
+            <g stroke="#00f0ff" stroke-opacity="0.15" stroke-width="1">
+              <line x1="0" y1="35" x2="400" y2="35"/><line x1="0" y1="70" x2="400" y2="70"/><line x1="0" y1="105" x2="400" y2="105"/>
+              <line x1="100" y1="0" x2="100" y2="135"/><line x1="200" y1="0" x2="200" y2="135"/><line x1="300" y1="0" x2="300" y2="135"/>
+            </g>
+            <!-- AI Targeting Reticle -->
+            <circle cx="200" cy="68" r="42" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="10 6"/>
+            <circle cx="200" cy="68" r="24" fill="rgba(0, 240, 255, 0.08)" stroke="#00ff9d" stroke-width="1.5"/>
+            <circle cx="200" cy="68" r="4" fill="#ff2a85"/>
+            <!-- Corner Brackets -->
+            <path d="M135 32 H155 M135 32 V52" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
+            <path d="M265 32 H245 M265 32 V52" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
+            <path d="M135 104 H155 M135 104 V84" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
+            <path d="M265 104 H245 M265 104 V84" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
+            <text x="142" y="26" fill="#00ff9d" font-family="monospace" font-size="10" font-weight="bold">TARGET_LOCK // 99.4%</text>
+          </svg>
         </div>
-        <div class="actions">
-          <a href="./object-cam.html" class="btn btn-run">▶ Run Online (Browser)</a>
-          <div class="sub-actions">
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Python</a>
-            <a href="https://github.com" class="btn btn-dl">Download ZIP</a>
+        <div class="card-body">
+          <div>
+            <span class="tag">AI VISION // OBJECT TRACKING</span>
+            <h2>Object-Cam</h2>
+            <p>Real-time AI camera object detection with live reticle bounding boxes, confidence scores, Wikipedia summaries, and front/back camera switching.</p>
+          </div>
+          <div class="actions">
+            <a href="./object-cam.html" class="btn btn-run">▶ Run Online (Browser)</a>
+            <div class="sub-actions">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Python</a>
+              <a href="https://github.com" class="btn btn-dl">Download ZIP</a>
+            </div>
           </div>
         </div>
       </article>
 
+      <!-- CARD 2: CHEMICALITY -->
       <article class="card">
-        <div>
-          <span class="tag">THERMO-CHEM SANDBOX // 28+ ELEMENTS</span>
-          <h2>Chemicality™</h2>
-          <p>Pixelated real-world chemistry &amp; thermodynamics lab featuring H, O, Cl, I, K, Br, Pb, Mg, Si, H₂O, adjustable Bunsen burner heat dial, pH/temp probe, and lab glassware stamps.</p>
+        <div class="card-banner" style="background: radial-gradient(circle at center, #064e3b 0%, #04060b 100%);">
+          <svg viewBox="0 0 400 135" xmlns="http://w3.org">
+            <!-- Orbital Atom Rings -->
+            <ellipse cx="200" cy="68" rx="70" ry="22" transform="rotate(-25 200 68)" fill="none" stroke="#00ff9d" stroke-opacity="0.4" stroke-width="1.5"/>
+            <ellipse cx="200" cy="68" rx="70" ry="22" transform="rotate(25 200 68)" fill="none" stroke="#00f0ff" stroke-opacity="0.4" stroke-width="1.5"/>
+            <!-- Flask Silhouette -->
+            <path d="M188 28 H212 V46 L232 96 C234 102 229 107 222 107 H178 C171 107 166 102 168 96 L188 46 Z" fill="rgba(0, 255, 157, 0.14)" stroke="#00ff9d" stroke-width="2"/>
+            <!-- Glowing Chemical Liquid -->
+            <path d="M174 82 H226 L230 96 C231 100 228 104 222 104 H178 C172 104 169 100 170 96 Z" fill="#00ff9d" fill-opacity="0.55"/>
+            <!-- Reaction Bubbles -->
+            <circle cx="195" cy="70" r="3.5" fill="#00f0ff"/>
+            <circle cx="206" cy="58" r="2.5" fill="#ff2a85"/>
+            <circle cx="198" cy="44" r="2" fill="#ffffff"/>
+            <text x="246" y="45" fill="#00ff9d" font-family="monospace" font-size="11" font-weight="bold">H₂O + Na → 💥</text>
+            <text x="246" y="62" fill="#7c8da6" font-family="monospace" font-size="10">TEMP: 1,240 K</text>
+          </svg>
         </div>
-        <div class="actions">
-          <a href="./ChemicalityTM.html" class="btn btn-run">▶ Launch Lab (Browser)</a>
-          <div class="sub-actions">
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Source</a>
-            <a href="https://github.com" class="btn btn-dl">Download ZIP</a>
+        <div class="card-body">
+          <div>
+            <span class="tag">THERMO-CHEM SANDBOX // 28+ ELEMENTS</span>
+            <h2>Chemicality™</h2>
+            <p>Pixelated real-world chemistry &amp; thermodynamics lab featuring H, O, Cl, I, K, Br, Pb, Mg, Si, H₂O, adjustable Bunsen burner heat dial, pH/temp probe, and lab glassware stamps.</p>
+          </div>
+          <div class="actions">
+            <a href="./ChemicalityTM.html" class="btn btn-run">▶ Launch Lab (Browser)</a>
+            <div class="sub-actions">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Source</a>
+              <a href="https://github.com" class="btn btn-dl">Download ZIP</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <!-- CARD 3: CYBER-TYPER -->
+      <article class="card">
+        <div class="card-banner" style="background: radial-gradient(circle at center, #3b0764 0%, #04060b 100%);">
+          <svg viewBox="0 0 400 135" xmlns="http://w3.org">
+            <!-- Pixelated Cyber Keycaps -->
+            <rect x="115" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#00f0ff" stroke-width="2"/>
+            <text x="128" y="66" fill="#00f0ff" font-family="monospace" font-size="16" font-weight="bold">W</text>
+            <rect x="161" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#00ff9d" stroke-width="2"/>
+            <text x="174" y="66" fill="#00ff9d" font-family="monospace" font-size="16" font-weight="bold">P</text>
+            <rect x="207" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#ff2a85" stroke-width="2"/>
+            <text x="220" y="66" fill="#ff2a85" font-family="monospace" font-size="16" font-weight="bold">M</text>
+            <!-- Speed Wave -->
+            <polyline points="80,104 140,104 155,88 170,114 185,94 200,104 320,104" fill="none" stroke="#00ff9d" stroke-width="2"/>
+            <text x="256" y="65" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">120+ WPM</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <span class="tag">NEURAL ARCADE // SPEED &amp; CODE</span>
+            <h2>Cyber-Typer</h2>
+            <p>High-speed cyberpunk terminal typing and code-hacking challenge featuring live WPM calculation, 8-bit mechanical key sounds, combo streaks, and Python/C++ modes.</p>
+          </div>
+          <div class="actions">
+            <a href="./cyber-typer.html" class="btn btn-run">▶ Play Online (Browser)</a>
+            <div class="sub-actions">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">GitHub Profile</a>
+            </div>
           </div>
         </div>
       </article>
 
+      <!-- CARD 4: CAM2 -->
       <article class="card">
-        <div>
-          <span class="tag">NEURAL ARCADE // SPEED &amp; CODE</span>
-          <h2>Cyber-Typer</h2>
-          <p>High-speed cyberpunk terminal typing and code-hacking challenge featuring live WPM calculation, accuracy tracking, combo streaks, and Python/C++ syntax modes.</p>
+        <div class="card-banner" style="background: radial-gradient(circle at center, #4c0519 0%, #04060b 100%);">
+          <svg viewBox="0 0 400 135" xmlns="http://w3.org">
+            <!-- Aperture / Shader Lens -->
+            <circle cx="200" cy="68" r="38" fill="#090d16" stroke="#ff2a85" stroke-width="2.5"/>
+            <circle cx="200" cy="68" r="26" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <polygon points="200,48 217,78 183,78" fill="none" stroke="#00ff9d" stroke-width="1.8"/>
+            <circle cx="200" cy="68" r="5" fill="#00f0ff"/>
+            <text x="115" y="118" fill="#ff2a85" font-family="monospace" font-size="10" font-weight="bold">[FX_SHADER_PIPELINE :: ACTIVE]</text>
+          </svg>
         </div>
-        <div class="actions">
-          <a href="./cyber-typer.html" class="btn btn-run">▶ Play Online (Browser)</a>
-          <div class="sub-actions">
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">GitHub Profile</a>
+        <div class="card-body">
+          <div>
+            <span class="tag">PYTHON VISION // REAL-TIME FX</span>
+            <h2>Cam2</h2>
+            <p>Interactive camera effects engine built in Python with live visual filters, shader overlays, and custom real-time frame transformations.</p>
+          </div>
+          <div class="actions">
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-run">▶ View Python App</a>
+            <div class="sub-actions">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Source</a>
+              <a href="https://github.com" class="btn btn-dl">Download ZIP</a>
+            </div>
           </div>
         </div>
       </article>
