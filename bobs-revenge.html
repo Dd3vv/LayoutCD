@@ -47,7 +47,7 @@
 
     /* Left-Side Global Rankings Panel */
     .leaderboard {
-      width: 280px;
+      width: 285px;
       flex-shrink: 0;
       background: var(--panel);
       border: 1px solid rgba(0, 240, 255, 0.35);
@@ -97,22 +97,22 @@
 
     /* Special #NULL 0wn3r Row Above #1 */
     .lb-row.rank-null {
-      background: linear-gradient(90deg, rgba(255, 42, 133, 0.18), rgba(0, 240, 255, 0.1));
-      border: 1px solid rgba(255, 42, 133, 0.55);
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.2), rgba(0, 240, 255, 0.1));
+      border: 1px solid rgba(255, 42, 133, 0.6);
       border-left: 4px solid var(--magenta);
-      box-shadow: 0 0 14px rgba(255, 42, 133, 0.22);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.24);
     }
 
     .lb-rank {
       font-family: 'Orbitron', sans-serif;
       font-weight: 800;
-      min-width: 50px;
+      min-width: 48px;
       color: var(--green);
     }
 
     .rank-null .lb-rank {
       color: var(--magenta);
-      text-shadow: 0 0 8px rgba(255, 42, 133, 0.6);
+      text-shadow: 0 0 8px rgba(255, 42, 133, 0.65);
     }
 
     .lb-name {
@@ -133,6 +133,12 @@
       color: var(--green);
       font-weight: 700;
       font-size: 0.72rem;
+    }
+
+    .rank-null .lb-score {
+      color: #ff2a55;
+      text-shadow: 0 0 8px rgba(255, 42, 85, 0.7);
+      letter-spacing: 0.5px;
     }
 
     .lb-empty {
@@ -362,7 +368,7 @@
         <div class="lb-row rank-null">
           <span class="lb-rank">#NULL</span>
           <span class="lb-name">Dd3vv [0wn3r]</span>
-          <span class="lb-score">0 PTS</span>
+          <span class="lb-score" id="nullGlitchScore">Err0r ?#$@!%</span>
         </div>
       </div>
     </aside>
@@ -606,11 +612,8 @@
     const callsignInput = document.getElementById("callsignInput");
     const submitScoreBtn = document.getElementById("submitScoreBtn");
 
-    let savedLb = JSON.parse(localStorage.getItem("dd3vv_bobs_revenge_lb_v2"));
-    let lbData = savedLb || {
-      nullScore: highScore || 0,
-      players: []
-    };
+    let savedLb = JSON.parse(localStorage.getItem("dd3vv_bobs_revenge_lb_v3"));
+    let lbData = savedLb || { players: [] };
 
     function renderLeaderboard() {
       if (!lbList) return;
@@ -622,7 +625,7 @@
         <div class="lb-row rank-null">
           <span class="lb-rank">#NULL</span>
           <span class="lb-name">Dd3vv [0wn3r]</span>
-          <span class="lb-score">${Number(lbData.nullScore).toLocaleString()} PTS</span>
+          <span class="lb-score" id="nullGlitchScore">Err0r ?#$@!%</span>
         </div>
       `;
 
@@ -641,8 +644,24 @@
       }
 
       lbList.innerHTML = html;
-      localStorage.setItem("dd3vv_bobs_revenge_lb_v2", JSON.stringify(lbData));
+      localStorage.setItem("dd3vv_bobs_revenge_lb_v3", JSON.stringify(lbData));
     }
+
+    // Live Cyberpunk "Err0r" Symbol & Digit Glitch Scrambler for #NULL
+    const GLITCH_CHARS = ["?", "#", "$", "@", "!", "%", "&", "*", "0", "9", "7", "X"];
+    const GLITCH_TAGS = ["Err0r", "ERR_0x", "N/A_#", "Err0r"];
+
+    setInterval(() => {
+      const el = document.getElementById("nullGlitchScore");
+      if (!el) return;
+
+      const tag = GLITCH_TAGS[Math.floor(Math.random() * GLITCH_TAGS.length)];
+      let scrambled = "";
+      for (let i = 0; i < 6; i++) {
+        scrambled += GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+      }
+      el.textContent = `${tag} ${scrambled}`;
+    }, 110);
 
     function handleGameOverScore(finalScore) {
       if (finalScore > 0) {
@@ -658,9 +677,7 @@
       if (!rawName) return;
       localStorage.setItem("dd3vv_last_callsign", rawName);
 
-      if (rawName === "DD3VV") {
-        lbData.nullScore = Math.max(lbData.nullScore, score);
-      } else {
+      if (rawName !== "DD3VV") {
         const existing = lbData.players.find((p) => p.name === rawName);
         if (existing) {
           existing.score = Math.max(existing.score, score);
