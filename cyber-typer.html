@@ -187,6 +187,103 @@
     </div>
   </div>
   <script>
+    // ==========================================
+    // 8-BIT MECHANICAL KEYSTROKE SYNTHESIZER
+    // ==========================================
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playKeySound(type = "hit") {
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        if (type === "hit") {
+          // 1. Tactile mechanical switch click (short filtered noise burst)
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.018);
+          const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+          }
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1800 + Math.random() * 400, now);
+
+          const clickGain = audioCtx.createGain();
+          clickGain.gain.setValueAtTime(0.18, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+          noise.connect(filter);
+          filter.connect(clickGain);
+          clickGain.connect(audioCtx.destination);
+          noise.start(now);
+
+          // 2. Subtle 8-bit square wave terminal blip
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = "square";
+          const baseFreq = 520 + Math.min(streak * 8, 320);
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.03);
+
+          oscGain.gain.setValueAtTime(0.045, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+          osc.connect(oscGain);
+          oscGain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.035);
+        } else if (type === "error") {
+          // Low 8-bit error buzz
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.09);
+
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.095);
+        } else if (type === "clear") {
+          // Rising 8-bit line-complete chime
+          [587.33, 880, 1174.66].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, now + i * 0.045);
+
+            gain.gain.setValueAtTime(0.07, now + i * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.1);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.045);
+            osc.stop(now + i * 0.045 + 0.1);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // CYBER-TYPER GAME LOGIC
+    // ==========================================
     const PROMPTS = {
       cyber: [
         "Bypassing mainframe firewall protocols via encrypted quantum relay node seven.",
@@ -253,6 +350,7 @@
         if (timeLeft <= 0) {
           clearInterval(timerId);
           typeInput.disabled = true;
+          playKeySound("clear");
           promptDisplay.innerHTML = `<span style="color:var(--green);font-family:'Orbitron',sans-serif;">// UPLOAD COMPLETE // FINAL SPEED: ${wpmEl.textContent} WPM</span>`;
         }
       }, 1000);
@@ -267,7 +365,7 @@
       streakEl.textContent = streak + "x";
     }
 
-    typeInput.addEventListener("input", () => {
+    typeInput.addEventListener("input", (e) => {
       if (!started) startTimer();
       const val = typeInput.value;
       const spans = promptDisplay.querySelectorAll(".char");
@@ -288,24 +386,34 @@
         }
       });
 
+      const isBackspace = e.inputType === "deleteContentBackward";
       if (val.length > 0 && val[val.length - 1] === targetText[val.length - 1]) {
         correctChars++;
         streak++;
-      } else {
+        playKeySound("hit");
+      } else if (!isBackspace) {
         streak = 0;
+        playKeySound("error");
+      } else {
+        playKeySound("hit");
       }
 
       updateStats();
 
       if (val.length >= targetText.length && allMatch) {
+        playKeySound("clear");
         loadNewPrompt();
       }
     });
 
-    document.getElementById("resetBtn").addEventListener("click", resetGame);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      playKeySound("hit");
+      resetGame();
+    });
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        playKeySound("hit");
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentMode = btn.dataset.mode;
