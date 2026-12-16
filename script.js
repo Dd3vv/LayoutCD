@@ -930,7 +930,7 @@ function renderCyberDrone() {
       if (sm.alpha > 0) {
         dCtx.save();
         dCtx.beginPath();
-        dCtx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+        dCtx.arc(sm.x, sm.y, Math.max(0.1, sm.r), 0, Math.PI * 2);
         dCtx.fillStyle = sm.hot
           ? `rgba(255, 115, 20, ${sm.alpha * 0.65})`
           : `rgba(30, 41, 59, ${sm.alpha})`;
@@ -941,22 +941,24 @@ function renderCyberDrone() {
     droneSmoke = droneSmoke.filter((sm) => sm.alpha > 0);
   }
 
-  // Render expanding shockwaves
+  // Render expanding & imploding shockwaves safely
   if (droneShockwaves.length > 0) {
     droneShockwaves.forEach((sw) => {
-      dCtx.save();
-      dCtx.strokeStyle = sw.color;
-      dCtx.globalAlpha = Math.max(0, sw.alpha);
-      dCtx.lineWidth = sw.width;
-      dCtx.beginPath();
-      dCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-      dCtx.stroke();
-      dCtx.restore();
+      if (sw.radius > 0.5) {
+        dCtx.save();
+        dCtx.strokeStyle = sw.color;
+        dCtx.globalAlpha = Math.max(0, sw.alpha);
+        dCtx.lineWidth = sw.width;
+        dCtx.beginPath();
+        dCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        dCtx.stroke();
+        dCtx.restore();
+      }
 
       sw.radius += sw.speed;
       sw.alpha -= 0.032;
     });
-    droneShockwaves = droneShockwaves.filter((sw) => sw.alpha > 0);
+    droneShockwaves = droneShockwaves.filter((sw) => sw.alpha > 0 && sw.radius > 0.5);
   }
 
   // Render spinning wreckage & glowing embers
@@ -969,7 +971,6 @@ function renderCyberDrone() {
       p.rot += p.vRot;
       p.life--;
 
-      // Trailing smoke from falling wreckage
       if (p.isWreckage && p.life % 3 === 0 && p.life > 15) {
         droneSmoke.push({
           x: p.x,
@@ -1005,15 +1006,17 @@ function renderCyberDrone() {
         droneCrashed = false;
         dX = dCanvas.width / 2;
         dY = dCanvas.height / 2;
+        targetX = dX;
+        targetY = dY + 26;
         dVx = 0;
         dVy = 0;
-        // Cyan cyber-reboot ring on respawn
+
         droneShockwaves.push({
           x: dX,
           y: dY,
-          radius: 40,
+          radius: 44,
           maxR: 0,
-          speed: -2.2,
+          speed: -2.0,
           alpha: 0.9,
           color: "#00f0ff",
           width: 2.5
