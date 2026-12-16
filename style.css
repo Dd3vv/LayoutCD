@@ -340,12 +340,28 @@ footer {
   font-size: 0.75rem;
   color: var(--muted);
   letter-spacing: 1.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 
-/* Stack to 1 card per row on mobile screens */
-@media (max-width: 720px) {
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
-  }
+.visitor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 16, 28, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  padding: 0.5rem 1.1rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  color: var(--cyan);
+  letter-spacing: 1.5px;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.12);
+}
+
+.visitor-badge strong {
+  color: var(--green);
+  font-size: 0.85rem;
+  text-shadow: 0 0 8px rgba(0, 255, 157, 0.5);
 }
