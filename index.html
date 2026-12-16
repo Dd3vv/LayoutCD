@@ -24,6 +24,27 @@
           <div class="ufo-meta">
             <span class="ufo-title">TARGET // BOB</span>
             <span class="ufo-counter" id="ufoCounterText">Bob was shot <strong id="bobCount">0</strong> times today</span>
+                  <!-- COMPACT DRONE TRACKER BAR -->
+        <div class="drone-bar" id="droneBar">
+          <div class="drone-top-row">
+            <span class="drone-label">DRONE</span>
+            <button type="button" class="mini-toggle" id="dronePowerBtn">OFF</button>
+          </div>
+          <div class="drone-controls">
+            <label class="ctrl-item" title="Drone Hull Color">
+              <span>HULL</span>
+              <input type="color" id="droneHullColor" value="#94a3b8" />
+            </label>
+            <label class="ctrl-item" title="Blinking Light Color">
+              <span>LED</span>
+              <input type="color" id="droneLedColor" value="#ff2a55" />
+            </label>
+            <button type="button" class="mini-led-btn active" id="droneLedToggle" title="Toggle Blinking Light">
+              LIGHT: ON
+            </button>
+          </div>
+        </div>
+
           </div>
         </div>
 
