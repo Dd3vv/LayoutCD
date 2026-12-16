@@ -5,113 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BOB'S REVENGE // Dd3vv</title>
   <link href="https://googleapis.com" rel="stylesheet">
-      /* Global Rankings Panel (#NULL Architect + Top 5) */
-    .leaderboard {
-      margin-top: 1rem;
-      background: rgba(4, 6, 11, 0.85);
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      padding: 0.85rem 1rem;
-    }
-
-    .lb-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
-      padding-bottom: 0.5rem;
-      margin-bottom: 0.6rem;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      color: var(--cyan);
-      letter-spacing: 1.5px;
-    }
-
-    .lb-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .lb-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      padding: 0.35rem 0.6rem;
-      background: rgba(10, 16, 28, 0.75);
-      border-left: 3px solid rgba(0, 240, 255, 0.35);
-    }
-
-    /* Special #NULL Creator Row Above #1 */
-    .lb-row.rank-null {
-      background: linear-gradient(90deg, rgba(255, 42, 133, 0.16), rgba(0, 240, 255, 0.08));
-      border: 1px solid rgba(255, 42, 133, 0.5);
-      border-left: 4px solid var(--magenta);
-      box-shadow: 0 0 14px rgba(255, 42, 133, 0.18);
-    }
-
-    .lb-rank {
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 800;
-      min-width: 58px;
-      color: var(--green);
-    }
-
-    .rank-null .lb-rank {
-      color: var(--magenta);
-      text-shadow: 0 0 8px rgba(255, 42, 133, 0.6);
-    }
-
-    .lb-name {
-      flex: 1;
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .rank-null .lb-name {
-      color: var(--cyan);
-    }
-
-    .lb-score {
-      font-family: 'Orbitron', sans-serif;
-      color: var(--green);
-      font-weight: 700;
-    }
-
-    /* Game Over Score Submit Box */
-    .submit-box {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.25rem;
-    }
-
-    .submit-box.hidden { display: none; }
-
-    .callsign-input {
-      background: rgba(4, 6, 11, 0.95);
-      border: 1px solid var(--cyan);
-      color: #fff;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      padding: 0.5rem 0.75rem;
-      text-transform: uppercase;
-      outline: none;
-      width: 165px;
-    }
-
-    .btn-submit {
-      background: var(--cyan);
-      color: #04060b;
-      border: none;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 0.5rem 0.9rem;
-      cursor: pointer;
-    }
-
-    .btn-submit:hover { background: #7af7ff; }
-
   <style>
     :root {
       --bg: #04060b;
@@ -136,25 +29,124 @@
       font-family: 'JetBrains Mono', monospace;
       min-height: 100dvh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.75rem;
+      padding: 1rem;
       overflow-y: auto;
     }
 
-    #gameCanvas {
-      display: block;
+    /* Side-by-Side Layout: Leaderboard on Left, Game on Right */
+    .arena-layout {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 1.25rem;
       width: 100%;
-      max-height: 55vh;
-      object-fit: contain;
-      image-rendering: pixelated;
-      cursor: crosshair;
-      touch-action: none;
+      max-width: 1020px;
     }
 
+    /* Left-Side Global Rankings Panel */
+    .leaderboard {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.14);
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .lb-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.85rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      letter-spacing: 1.2px;
+    }
+
+    .lb-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--green);
+      letter-spacing: 1px;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.65rem;
+      background: rgba(4, 6, 11, 0.85);
+      border-left: 3px solid rgba(0, 240, 255, 0.35);
+    }
+
+    /* Special #NULL 0wn3r Row Above #1 */
+    .lb-row.rank-null {
+      background: linear-gradient(90deg, rgba(255, 42, 133, 0.18), rgba(0, 240, 255, 0.1));
+      border: 1px solid rgba(255, 42, 133, 0.55);
+      border-left: 4px solid var(--magenta);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.22);
+    }
+
+    .lb-rank {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      min-width: 50px;
+      color: var(--green);
+    }
+
+    .rank-null .lb-rank {
+      color: var(--magenta);
+      text-shadow: 0 0 8px rgba(255, 42, 133, 0.6);
+    }
+
+    .lb-name {
+      flex: 1;
+      color: #fff;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-null .lb-name {
+      color: var(--cyan);
+    }
+
+    .lb-score {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .lb-empty {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      padding: 1.1rem 0.5rem;
+      border: 1px dashed rgba(124, 141, 166, 0.3);
+    }
+
+    /* Right-Side Game Shell */
     .game-shell {
-      width: 100%;
+      flex: 1;
       max-width: 680px;
       background: var(--panel);
       border: 1px solid rgba(0, 240, 255, 0.35);
@@ -176,7 +168,7 @@
 
     h1 {
       font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.1rem, 3vw, 1.45rem);
+      font-size: clamp(1.05rem, 2.8vw, 1.4rem);
       letter-spacing: 2px;
       background: linear-gradient(90deg, #fff, var(--green));
       -webkit-background-clip: text;
@@ -224,48 +216,83 @@
     #gameCanvas {
       display: block;
       width: 100%;
-      height: auto;
+      max-height: 55vh;
+      object-fit: contain;
       image-rendering: pixelated;
       cursor: crosshair;
+      touch-action: none;
     }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(4, 6, 11, 0.82);
+      background: rgba(4, 6, 11, 0.84);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 1.5rem;
-      gap: 1rem;
+      gap: 0.9rem;
     }
 
     .overlay.hidden { display: none; }
 
     .overlay h2 {
       font-family: 'Orbitron', sans-serif;
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       color: #fff;
       letter-spacing: 2px;
     }
 
     .overlay p {
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       max-width: 420px;
-      line-height: 1.6;
+      line-height: 1.55;
     }
+
+    .submit-box {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.15rem;
+    }
+
+    .submit-box.hidden { display: none; }
+
+    .callsign-input {
+      background: rgba(4, 6, 11, 0.95);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      padding: 0.5rem 0.75rem;
+      text-transform: uppercase;
+      outline: none;
+      width: 165px;
+    }
+
+    .btn-submit {
+      background: var(--cyan);
+      color: #04060b;
+      border: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.5rem 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover { background: #7af7ff; }
 
     .btn-play {
       background: var(--green);
       color: #04060b;
       border: none;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 900;
-      padding: 0.85rem 1.8rem;
+      padding: 0.8rem 1.7rem;
       letter-spacing: 1.5px;
       cursor: pointer;
       box-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
@@ -282,7 +309,7 @@
       gap: 0.75rem;
     }
 
-    .hint-text { font-size: 0.7rem; color: var(--muted); }
+    .hint-text { font-size: 0.68rem; color: var(--muted); }
 
     .mega-btn {
       background: rgba(255, 42, 85, 0.15);
@@ -310,52 +337,67 @@
       from { transform: scale(1); }
       to { transform: scale(1.04); }
     }
+
+    @media (max-width: 860px) {
+      .arena-layout {
+        flex-direction: column-reverse;
+        align-items: center;
+      }
+      .leaderboard {
+        width: 100%;
+        max-width: 680px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="game-shell">
-    <div class="top-bar">
-      <h1>BOB'S REVENGE // ORBITAL DEFENSE</h1>
-      <a href="./index.html" class="back-link">← RETURN TO VAULT</a>
-    </div>
-
-    <div class="hud">
-      <div class="stat"><div class="stat-label">SCORE</div><div class="stat-val" id="scoreEl">0</div></div>
-      <div class="stat"><div class="stat-label">BEST</div><div class="stat-val cyan" id="bestEl">0</div></div>
-      <div class="stat"><div class="stat-label">HULL</div><div class="stat-val pink" id="hpEl">100%</div></div>
-      <div class="stat"><div class="stat-label">MEGA BEAM</div><div class="stat-val cyan" id="megaEl">0%</div></div>
-    </div>
-
-    <div class="canvas-wrap">
-      <canvas id="gameCanvas" width="600" height="420"></canvas>
-      <div class="overlay" id="startOverlay">
-        <h2 id="overlayTitle">BOB IS DONE BEING SHOT!</h2>
-        <p id="overlayDesc">Pilot Bob's UFO across the grid, blast incoming firewall drones &amp; asteroids, grab blue repair orbs, and unleash the Mega-Laser at 100% charge!</p>
-                <div class="submit-box hidden" id="submitBox">
-          <input type="text" id="callsignInput" class="callsign-input" maxlength="12" placeholder="ENTER CALLSIGN" />
-          <button type="button" id="submitScoreBtn" class="btn-submit">UPLOAD</button>
-        </div>
-        <button class="btn-play" id="startBtn">▶ LAUNCH SAUCER</button>
-      </div>
-    </div>
-
-    <div class="controls-bar">
-          <div class="leaderboard">
+  <div class="arena-layout">
+    <!-- LEFT: GLOBAL RANKINGS PANEL -->
+    <aside class="leaderboard">
       <div class="lb-header">
-        <span>GLOBAL RANKINGS // ORBITAL NET</span>
-        <span id="lbStatus">SYNCED</span>
+        <span>GLOBAL RANKINGS</span>
+        <span class="lb-sub" id="lbStatus">ORBITAL NET // LIVE</span>
       </div>
       <div class="lb-list" id="lbList">
         <div class="lb-row rank-null">
           <span class="lb-rank">#NULL</span>
-          <span class="lb-name">Dd3vv [ARCHITECT]</span>
-          <span class="lb-score" id="nullScoreEl">0 PTS</span>
+          <span class="lb-name">Dd3vv [0wn3r]</span>
+          <span class="lb-score">0 PTS</span>
         </div>
       </div>
-    </div>
+    </aside>
 
-      <span class="hint-text">MOVE: MOUSE / TOUCH / ARROWS • MEGA-LASER: SPACEBAR</span>
-      <button class="mega-btn" id="megaBtn" disabled>⚡ MEGA-LASER [0%]</button>
+    <!-- RIGHT: BOB'S REVENGE GAME SHELL -->
+    <div class="game-shell">
+      <div class="top-bar">
+        <h1>BOB'S REVENGE // ORBITAL DEFENSE</h1>
+        <a href="./index.html" class="back-link">← RETURN TO VAULT</a>
+      </div>
+
+      <div class="hud">
+        <div class="stat"><div class="stat-label">SCORE</div><div class="stat-val" id="scoreEl">0</div></div>
+        <div class="stat"><div class="stat-label">BEST</div><div class="stat-val cyan" id="bestEl">0</div></div>
+        <div class="stat"><div class="stat-label">HULL</div><div class="stat-val pink" id="hpEl">100%</div></div>
+        <div class="stat"><div class="stat-label">MEGA BEAM</div><div class="stat-val cyan" id="megaEl">0%</div></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="600" height="420"></canvas>
+        <div class="overlay" id="startOverlay">
+          <h2 id="overlayTitle">BOB IS DONE BEING SHOT!</h2>
+          <p id="overlayDesc">Pilot Bob's UFO across the grid, blast incoming firewall drones &amp; asteroids, grab blue repair orbs, and unleash the Mega-Laser at 100% charge!</p>
+          <div class="submit-box hidden" id="submitBox">
+            <input type="text" id="callsignInput" class="callsign-input" maxlength="12" placeholder="ENTER CALLSIGN" />
+            <button type="button" id="submitScoreBtn" class="btn-submit">UPLOAD</button>
+          </div>
+          <button class="btn-play" id="startBtn">▶ LAUNCH SAUCER</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <span class="hint-text">MOVE: MOUSE / TOUCH / ARROWS • MEGA-LASER: SPACEBAR</span>
+        <button class="mega-btn" id="megaBtn" disabled>⚡ MEGA-LASER [0%]</button>
+      </div>
     </div>
   </div>
 
@@ -376,7 +418,7 @@
     let highScore = parseInt(localStorage.getItem("dd3vv_bobs_revenge_best")) || 0;
     bestEl.textContent = highScore;
 
-    // 8-Bit Synthesizer
+    // 8-Bit Audio Synthesizer
     let audioCtx = null;
     function playTone(type) {
       try {
@@ -555,6 +597,88 @@
       ctx.fillStyle = lp === 2 ? "#00ff9d" : "#00f0ff";
       ctx.fillRect(cx + 14, cy, 4, 3);
     }
+    // ==========================================
+    // GLOBAL RANKINGS (#NULL Dd3vv [0wn3r] + TOP 5)
+    // ==========================================
+    const lbList = document.getElementById("lbList");
+    const lbStatus = document.getElementById("lbStatus");
+    const submitBox = document.getElementById("submitBox");
+    const callsignInput = document.getElementById("callsignInput");
+    const submitScoreBtn = document.getElementById("submitScoreBtn");
+
+    let savedLb = JSON.parse(localStorage.getItem("dd3vv_bobs_revenge_lb_v2"));
+    let lbData = savedLb || {
+      nullScore: highScore || 0,
+      players: []
+    };
+
+    function renderLeaderboard() {
+      if (!lbList) return;
+      const top5 = [...lbData.players]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+
+      let html = `
+        <div class="lb-row rank-null">
+          <span class="lb-rank">#NULL</span>
+          <span class="lb-name">Dd3vv [0wn3r]</span>
+          <span class="lb-score">${Number(lbData.nullScore).toLocaleString()} PTS</span>
+        </div>
+      `;
+
+      if (top5.length === 0) {
+        html += `<div class="lb-empty">NO CHALLENGERS YET.<br>PLAY &amp; UPLOAD YOUR SCORE!</div>`;
+      } else {
+        top5.forEach((p, idx) => {
+          html += `
+            <div class="lb-row">
+              <span class="lb-rank">#${idx + 1}</span>
+              <span class="lb-name">${p.name.replace(/[<>&]/g, "")}</span>
+              <span class="lb-score">${Number(p.score).toLocaleString()} PTS</span>
+            </div>
+          `;
+        });
+      }
+
+      lbList.innerHTML = html;
+      localStorage.setItem("dd3vv_bobs_revenge_lb_v2", JSON.stringify(lbData));
+    }
+
+    function handleGameOverScore(finalScore) {
+      if (finalScore > 0) {
+        submitBox.classList.remove("hidden");
+        callsignInput.value = localStorage.getItem("dd3vv_last_callsign") || "";
+      } else {
+        submitBox.classList.add("hidden");
+      }
+    }
+
+    submitScoreBtn.addEventListener("click", () => {
+      const rawName = (callsignInput.value || "PILOT").trim().toUpperCase().slice(0, 12);
+      if (!rawName) return;
+      localStorage.setItem("dd3vv_last_callsign", rawName);
+
+      if (rawName === "DD3VV") {
+        lbData.nullScore = Math.max(lbData.nullScore, score);
+      } else {
+        const existing = lbData.players.find((p) => p.name === rawName);
+        if (existing) {
+          existing.score = Math.max(existing.score, score);
+        } else {
+          lbData.players.push({ name: rawName, score });
+        }
+      }
+
+      submitBox.classList.add("hidden");
+      renderLeaderboard();
+      lbStatus.textContent = "SCORE UPLOADED ✓";
+    });
+
+    renderLeaderboard();
+
+    // ==========================================
+    // GAME START, GAME OVER & MAIN LOOP
+    // ==========================================
     function startGame() {
       score = 0;
       hp = 100;
@@ -570,6 +694,7 @@
       scoreEl.textContent = "0";
       hpEl.textContent = "100%";
       addCharge(0);
+      submitBox.classList.add("hidden");
       startOverlay.classList.add("hidden");
       running = true;
     }
@@ -585,8 +710,9 @@
         bestEl.textContent = highScore;
       }
       overlayTitle.textContent = "BOB'S SAUCER CRASHED!";
-      overlayDesc.textContent = `FINAL SCORE: ${score} // BEST RECORD: ${highScore}. Ready for another run?`;
+      overlayDesc.textContent = `FINAL SCORE: ${score} // BEST RECORD: ${highScore}. Upload your callsign to the Orbital Net!`;
       startBtn.textContent = "↻ RELAUNCH SAUCER";
+      handleGameOverScore(score);
       startOverlay.classList.remove("hidden");
     }
 
@@ -671,17 +797,16 @@
         });
         enemies = enemies.filter((en) => en.y < canvas.height + 30);
       }
+
       // Full-Screen Expanding Mega-Laser Blast
       if (megaBeamFrames > 0) {
         const progress = 1 - megaBeamFrames / 26;
         const beamHalfWidth = 30 + progress * canvas.width;
         const alpha = Math.min(1, megaBeamFrames / 12);
 
-        // Full-screen red plasma shockwave flash
         ctx.fillStyle = `rgba(255, 26, 64, ${0.32 * alpha})`;
         ctx.fillRect(0, 0, canvas.width, bob.y - 10);
 
-        // Expanding multi-layered laser column covering the entire arena
         ctx.fillStyle = `rgba(255, 0, 51, ${0.55 * alpha})`;
         ctx.fillRect(bob.x - beamHalfWidth, 0, beamHalfWidth * 2, bob.y - 12);
 
@@ -691,7 +816,6 @@
         ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * alpha})`;
         ctx.fillRect(bob.x - beamHalfWidth * 0.3, 0, beamHalfWidth * 0.6, bob.y - 12);
 
-        // Horizontal shockwave scanlines across the whole screen
         for (let y = 0; y < bob.y - 12; y += 18) {
           ctx.fillStyle = `rgba(255, 255, 255, ${0.45 * alpha})`;
           ctx.fillRect(0, y + (tick % 18), canvas.width, 3);
@@ -699,7 +823,6 @@
 
         megaBeamFrames--;
       }
-
 
       ctx.fillStyle = "#00ff9d";
       bullets.forEach((b) => ctx.fillRect(b.x - 2, b.y - 8, 4, 12));
@@ -740,114 +863,6 @@
 
       requestAnimationFrame(loop);
     }
-    // ==========================================
-    // GLOBAL RANKINGS (#NULL ARCHITECT + TOP 5)
-    // ==========================================
-    const lbList = document.getElementById("lbList");
-    const lbStatus = document.getElementById("lbStatus");
-    const submitBox = document.getElementById("submitBox");
-    const callsignInput = document.getElementById("callsignInput");
-    const submitScoreBtn = document.getElementById("submitScoreBtn");
-
-    // Public global JSON store for Bob's Revenge rankings
-    const LB_API = "https://jsonblob.com";
-    let lbData = JSON.parse(localStorage.getItem("dd3vv_bobs_revenge_lb")) || {
-      nullScore: highScore || 420,
-      players: [
-        { name: "VOID_PILOT", score: 350 },
-        { name: "NEON_BYTE", score: 240 },
-        { name: "XENO_99", score: 150 }
-      ]
-    };
-
-    function renderLeaderboard() {
-      if (!lbList) return;
-      const top5 = [...lbData.players]
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 5);
-
-      let html = `
-        <div class="lb-row rank-null">
-          <span class="lb-rank">#NULL</span>
-          <span class="lb-name">Dd3vv [ARCHITECT]</span>
-          <span class="lb-score">${Number(lbData.nullScore).toLocaleString()} PTS</span>
-        </div>
-      `;
-
-      top5.forEach((p, idx) => {
-        html += `
-          <div class="lb-row">
-            <span class="lb-rank">#${idx + 1}</span>
-            <span class="lb-name">${p.name.replace(/[<>&]/g, "")}</span>
-            <span class="lb-score">${Number(p.score).toLocaleString()} PTS</span>
-          </div>
-        `;
-      });
-
-      lbList.innerHTML = html;
-      localStorage.setItem("dd3vv_bobs_revenge_lb", JSON.stringify(lbData));
-    }
-
-    async function fetchGlobalLeaderboard() {
-      try {
-        const res = await fetch(LB_API, { headers: { "Accept": "application/json" } });
-        if (res.ok) {
-          const remote = await res.json();
-          if (remote && Array.isArray(remote.players)) {
-            lbData = remote;
-            renderLeaderboard();
-            lbStatus.textContent = "LIVE // ONLINE";
-            return;
-          }
-        }
-      } catch (e) {}
-      renderLeaderboard();
-      lbStatus.textContent = "LOCAL CACHE";
-    }
-
-    async function pushGlobalLeaderboard() {
-      renderLeaderboard();
-      try {
-        await fetch(LB_API, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(lbData)
-        });
-        lbStatus.textContent = "UPLOADED ✓";
-      } catch (e) {}
-    }
-
-    function handleGameOverScore(finalScore) {
-      if (finalScore > 0) {
-        submitBox.classList.remove("hidden");
-        callsignInput.value = localStorage.getItem("dd3vv_last_callsign") || "";
-      } else {
-        submitBox.classList.add("hidden");
-      }
-    }
-
-    submitScoreBtn.addEventListener("click", () => {
-      const rawName = (callsignInput.value || "PILOT").trim().toUpperCase().slice(0, 12);
-      if (!rawName) return;
-      localStorage.setItem("dd3vv_last_callsign", rawName);
-
-      // If you type Dd3vv, update your #NULL Architect score!
-      if (rawName === "DD3VV") {
-        lbData.nullScore = Math.max(lbData.nullScore, score);
-      } else {
-        const existing = lbData.players.find((p) => p.name === rawName);
-        if (existing) {
-          existing.score = Math.max(existing.score, score);
-        } else {
-          lbData.players.push({ name: rawName, score });
-        }
-      }
-
-      submitBox.classList.add("hidden");
-      pushGlobalLeaderboard();
-    });
-
-    fetchGlobalLeaderboard();
 
     loop();
   </script>
