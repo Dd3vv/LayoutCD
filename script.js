@@ -5,7 +5,7 @@ const rainCanvas = document.getElementById("matrixRain");
 const rCtx = rainCanvas.getContext("2d");
 const fontSize = 15;
 let columns = 0;
-let drops = [];
+let drops = new Array();
 
 function resizeRain() {
   rainCanvas.width = window.innerWidth;
@@ -48,7 +48,6 @@ function initAudio() {
     audioCtx.resume();
   }
 }
-
 function play8BitLaser(isMega = false) {
   try {
     initAudio();
@@ -182,7 +181,6 @@ function playBobPlasmaShot() {
     osc.stop(now + 0.13);
   } catch (e) {}
 }
-
 // ==========================================
 // 3. DAILY COUNTER, SPEECH BUBBLE & MOBILE SYNC
 // ==========================================
@@ -297,22 +295,21 @@ document.addEventListener("visibilitychange", () => {
     syncBobCounter(false);
   }
 });
-
 const P = 2;
 let tick = 0;
 let laserTimer = 0;
 let isMegaLaser = false;
 let hitTimer = 0;
 let laserTargetX = 30;
-let sparks = [];
+let sparks = new Array();
 
 let ufoState = "hover";
 let stateStartTime = 0;
 let ufoOffsetY = 0;
 let ufoTilt = 0;
 let healBeamTimer = 0;
-let explosionParticles = [];
-let healParticles = [];
+let explosionParticles = new Array();
+let healParticles = new Array();
 
 let miniPodHitsRemaining = 0;
 let abductedCard = null;
@@ -499,7 +496,6 @@ function triggerLaser(isMega) {
     });
   }
 }
-
 // ==========================================
 // 4. PIXEL RENDER LOOP & VISITOR COUNTER
 // ==========================================
@@ -657,7 +653,6 @@ function drawBobUFO() {
         px(ox + 15, oy + 8, 1, 2, skinMain);
       }
     }
-
     if (isBroken) {
       px(ox + 3, oy + 11, 17, 1, "#64748b");
       px(ox + 1, oy + 12, 21, 1, "#475569");
@@ -791,7 +786,7 @@ function registerBobHit(fromDroneRam = false) {
     bobSay("NOOOOOO!!", "hurt", 1600);
     play8BitLaser(true);
     triggerLaser(true);
-  } else if (ufoState === "mini_pod") {
+  } else if (ufoState === "mini_pod" && podActive) {
     miniPodHitsRemaining--;
     podHitFlash = 8;
     play8BitLaser(false);
@@ -874,7 +869,6 @@ window.addEventListener("pointercancel", cancelBobHold);
 ufoWidget.addEventListener("pointerleave", cancelBobHold);
 
 drawBobUFO();
-
 // ==========================================
 // 5. LIVE TOTAL VAULT VISITORS COUNTER
 // ==========================================
@@ -962,11 +956,11 @@ let droneRespawnTimer = 0;
 let droneHitstop = 0;
 let screenShakeFrames = 0;
 let blastFlashAlpha = 0;
-let droneShockwaves = [];
-let droneDebris = [];
-let droneSmoke = [];
+let droneShockwaves = new Array();
+let droneDebris = new Array();
+let droneSmoke = new Array();
 
-let bobPlasmaBolts = [];
+let bobPlasmaBolts = new Array();
 let bobFireCooldown = 0;
 let droneRamCooldown = 0;
 
@@ -975,10 +969,17 @@ let droneRustLevel = 0;
 let droneRustGrounded = false;
 let droneGroundAngle = 0;
 let droneRebootTimer = 0;
+let droneCrashDecided = false;
 
+let droneHeistActive = false;
+let droneHeistPhase = "idle";
+let droneHeistScale = 1;
+let droneHeistShrinkProgress = 0;
+let droneHeistAnchorX = 0;
+let droneHeistAnchorY = 0;
 function registerUserActivity() {
   lastUserActivityTime = performance.now();
-  if (droneOn && !droneCrashed && (droneRustLevel > 0.05 || droneRustGrounded)) {
+  if (droneOn && !droneCrashed && !droneHeistActive && (droneRustLevel > 0.05 || droneRustGrounded)) {
     triggerDroneReboot();
   }
 }
@@ -989,6 +990,7 @@ function triggerDroneReboot() {
   droneRustGrounded = false;
   droneRustLevel = 0;
   droneGroundAngle = 0;
+  droneCrashDecided = false;
   dVy = -4.2;
   playDroneRebootSound();
 
@@ -1129,6 +1131,9 @@ function triggerDroneBlast(x, y) {
   blastFlashAlpha = 0.55;
   droneRustLevel = 0;
   droneRustGrounded = false;
+  droneCrashDecided = false;
+  droneHeistActive = false;
+  droneHeistScale = 1;
   dVx = 0;
   dVy = 0;
 
@@ -1199,7 +1204,6 @@ function triggerDroneBlast(x, y) {
     });
   }
 }
-
 window.addEventListener("mousemove", (e) => {
   targetX = e.clientX;
   targetY = e.clientY;
@@ -1243,6 +1247,9 @@ if (dronePowerBtn) {
       lastUserActivityTime = performance.now();
       droneRustLevel = 0;
       droneRustGrounded = false;
+      droneCrashDecided = false;
+      droneHeistActive = false;
+      droneHeistScale = 1;
       droneCrashed = false;
       droneRespawnTimer = 0;
       dX = Math.min(dCanvas.width - 60, Math.max(60, targetX - 35));
@@ -1270,7 +1277,7 @@ if (bobFireToggle) {
     bobFireToggle.textContent = bobCanShootDrone ? "BOB FIRE: ON" : "BOB FIRE: OFF";
     bobFireToggle.classList.toggle("active", bobCanShootDrone);
     if (!bobCanShootDrone) {
-      bobPlasmaBolts = [];
+      bobPlasmaBolts = new Array();
     }
   });
 }
@@ -1299,7 +1306,6 @@ function mixHexColors(hexA, hexB, t) {
   const B = Math.round(bA + (bB - bA) * clamped);
   return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
 }
-
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
@@ -1464,7 +1470,131 @@ function renderCyberDrone() {
       dCtx.restore();
     }
   }
+  if (droneHeistActive) {
+    const uRect = ufoCanvas ? ufoCanvas.getBoundingClientRect() : { left: window.innerWidth * 0.7, top: 30, width: 120 };
+    const homeX = uRect.left + uRect.width * 0.5;
+    const homeY = uRect.top + 22;
 
+    if (droneHeistPhase === "flying_to_drone") {
+      const destX = droneHeistAnchorX;
+      const destY = droneHeistAnchorY - 85;
+      const dx = destX - podX;
+      const dy = destY - podY;
+      podVx = podVx * 0.85 + dx * 0.032;
+      podVy = podVy * 0.85 + dy * 0.032;
+      podX += podVx;
+      podY += podVy;
+
+      if (Math.hypot(dx, dy) < 22) {
+        droneHeistPhase = "shrinking";
+        bobSay("SHRINKING FREE LOOT!!", "hurt", 1300);
+      }
+    } else if (droneHeistPhase === "shrinking") {
+      podX = droneHeistAnchorX + Math.sin(rotorTick * 0.16) * 5;
+      podY = (droneHeistAnchorY - 85) + Math.cos(rotorTick * 0.18) * 2;
+      podVx = 0;
+
+      droneHeistShrinkProgress = Math.min(1, droneHeistShrinkProgress + 0.011);
+      droneHeistScale = 1 - droneHeistShrinkProgress * 0.85;
+      dX = droneHeistAnchorX + Math.sin(rotorTick * 0.35) * (2.5 * (1 - droneHeistShrinkProgress));
+      dY = droneHeistAnchorY - droneHeistShrinkProgress * 48;
+
+      const beamHalfW = 28 * droneHeistScale + 8;
+      const beamPulse = 0.25 + Math.abs(Math.sin(rotorTick * 0.18)) * 0.2;
+      const grad = dCtx.createLinearGradient(podX, podY + 10, podX, dY);
+      grad.addColorStop(0, "rgba(0, 255, 157, " + (beamPulse + 0.35) + ")");
+      grad.addColorStop(1, "rgba(0, 240, 255, " + (beamPulse * 0.55) + ")");
+
+      dCtx.save();
+      dCtx.fillStyle = grad;
+      dCtx.beginPath();
+      dCtx.moveTo(podX - 10, podY + 10);
+      dCtx.lineTo(podX + 10, podY + 10);
+      dCtx.lineTo(podX + beamHalfW, dY);
+      dCtx.lineTo(podX - beamHalfW, dY);
+      dCtx.closePath();
+      dCtx.fill();
+      dCtx.restore();
+
+      if (droneHeistShrinkProgress >= 1) {
+        droneHeistPhase = "returning";
+        bobSay("YOINK!! TO THE MOTHERSHIP!", "heal", 1500);
+      }
+    } else if (droneHeistPhase === "returning") {
+      const dx = homeX - podX;
+      const dy = homeY - podY;
+      podVx = podVx * 0.86 + dx * 0.026;
+      podVy = podVy * 0.86 + dy * 0.026;
+      podX += podVx;
+      podY += podVy;
+
+      dX = podX;
+      dY = podY + 22;
+      droneHeistScale = 0.15;
+
+      dCtx.save();
+      dCtx.fillStyle = "rgba(0, 255, 157, 0.38)";
+      dCtx.beginPath();
+      dCtx.moveTo(podX - 8, podY + 10);
+      dCtx.lineTo(podX + 8, podY + 10);
+      dCtx.lineTo(podX + 14, podY + 26);
+      dCtx.lineTo(podX - 14, podY + 26);
+      dCtx.closePath();
+      dCtx.fill();
+      dCtx.restore();
+
+      if (Math.hypot(dx, dy) < 28) {
+        droneHeistActive = false;
+        droneHeistPhase = "idle";
+        droneHeistScale = 1;
+        ufoState = "hover";
+        droneCrashed = true;
+        droneRespawnTimer = 95;
+        droneRustLevel = 0;
+        droneRustGrounded = false;
+        droneCrashDecided = false;
+        bobSay("HEHE... MY DRONE NOW!", "heal", 1500);
+      }
+    }
+
+    if (droneHeistActive) {
+      if (podHitFlash > 0) podHitFlash--;
+      const podTilt = Math.max(-0.35, Math.min(0.35, podVx * 0.04));
+      dCtx.save();
+      dCtx.translate(podX, podY);
+      dCtx.rotate(podTilt);
+      dCtx.shadowColor = podHitFlash > 0 ? "#ffffff" : "#ff2a85";
+      dCtx.shadowBlur = 16;
+
+      dCtx.fillStyle = "rgba(0, 240, 255, 0.32)";
+      dCtx.strokeStyle = "#00f0ff";
+      dCtx.lineWidth = 2;
+      dCtx.beginPath();
+      dCtx.arc(0, -4, 15, Math.PI, 0);
+      dCtx.fill();
+      dCtx.stroke();
+
+      dCtx.fillStyle = "#00ff9d";
+      dCtx.fillRect(-7, -12, 14, 9);
+      dCtx.fillStyle = "#ff2a55";
+      dCtx.fillRect(-5, -9, 3, 3);
+      dCtx.fillRect(2, -9, 3, 3);
+
+      dCtx.fillStyle = podHitFlash > 0 ? "#ffffff" : "#ff2a85";
+      dCtx.beginPath();
+      dCtx.ellipse(0, 2, 26, 8, 0, 0, Math.PI * 2);
+      dCtx.fill();
+      dCtx.strokeStyle = "#00ff9d";
+      dCtx.lineWidth = 1.5;
+      dCtx.stroke();
+
+      for (let i = -2; i <= 2; i++) {
+        dCtx.fillStyle = (Math.floor(rotorTick / 6) + i) % 2 === 0 ? "#00ff9d" : "#00f0ff";
+        dCtx.fillRect(i * 9 - 2, 1, 4, 3);
+      }
+      dCtx.restore();
+    }
+  }
   const mainContainer = document.querySelector(".container:not(#vaultBackside)");
   if (screenShakeFrames > 0) {
     const mag = (screenShakeFrames / 22) * 10;
@@ -1561,7 +1691,6 @@ function renderCyberDrone() {
     });
     droneDebris = droneDebris.filter((p) => p.life > 0);
   }
-
   if (bobPlasmaBolts.length > 0) {
     bobPlasmaBolts.forEach((b) => {
       b.x += b.vx;
@@ -1603,6 +1732,8 @@ function renderCyberDrone() {
         lastUserActivityTime = performance.now();
         droneRustLevel = 0;
         droneRustGrounded = false;
+        droneCrashDecided = false;
+        droneHeistScale = 1;
         dX = dCanvas.width / 2;
         dY = dCanvas.height / 2;
         targetX = dX;
@@ -1622,9 +1753,9 @@ function renderCyberDrone() {
       }
     } else {
       const idleSeconds = (performance.now() - lastUserActivityTime) / 1000;
-      if (idleSeconds > 10) {
+      if (idleSeconds > 10 && !droneHeistActive) {
         droneRustLevel = Math.min(1, (idleSeconds - 10) / 16);
-      } else {
+      } else if (!droneHeistActive) {
         droneRustLevel = Math.max(0, droneRustLevel - 0.05);
       }
 
@@ -1662,7 +1793,7 @@ function renderCyberDrone() {
         }
       }
 
-      if (isStalled) {
+      if (isStalled && !droneHeistActive) {
         const floorY = dCanvas.height - 18;
         if (!droneRustGrounded) {
           dVy += 0.34;
@@ -1673,6 +1804,19 @@ function renderCyberDrone() {
 
           if (dY >= floorY) {
             dY = floorY;
+
+            if (!droneCrashDecided) {
+              droneCrashDecided = true;
+              if (Math.random() < 0.5) {
+                triggerDroneBlast(dX, floorY);
+                if (ufoState === "hover") {
+                  bobSay("HAHA! SCRAP METAL!", "heal", 1500);
+                }
+                requestAnimationFrame(renderCyberDrone);
+                return;
+              }
+            }
+
             if (Math.abs(dVy) > 2.2) {
               dVy = -dVy * 0.32;
               playDroneThudSound();
@@ -1697,12 +1841,36 @@ function renderCyberDrone() {
               droneRustGrounded = true;
               droneGroundAngle = (Math.random() > 0.5 ? 1 : -1) * 0.24;
               playDroneThudSound();
+
+              if (!droneHeistActive && ufoState === "hover") {
+                droneHeistActive = true;
+                droneHeistPhase = "flying_to_drone";
+                droneHeistScale = 1;
+                droneHeistShrinkProgress = 0;
+                droneHeistAnchorX = dX;
+                droneHeistAnchorY = dY;
+                ufoState = "mini_pod";
+                podLaunchProgress = 0;
+                podHitFlash = 0;
+                playPodDeploySound();
+                bobSay("FREE SALVAGE!!", "hurt", 1500);
+
+                if (ufoCanvas) {
+                  const uRect = ufoCanvas.getBoundingClientRect();
+                  podX = uRect.left + uRect.width * 0.5;
+                  podY = uRect.top + 22;
+                } else {
+                  podX = window.innerWidth * 0.7;
+                  podY = 60;
+                }
+                podVx = 0;
+                podVy = 0;
+              }
             }
           }
         }
       }
-
-      else {
+      else if (!droneHeistActive) {
         const liftFactor = 1 - droneRustLevel * 0.65;
         const sputterDrop = isStruggling && Math.sin(rotorTick * 0.22) < -0.65 ? 2.4 : 0;
         const sagOffset = droneRustLevel * 55;
@@ -1717,7 +1885,7 @@ function renderCyberDrone() {
         dY += dVy;
       }
 
-      if (!isStalled && ufoCanvas && ufoState !== "exploded" && ufoState !== "healing") {
+      if (!isStalled && !droneHeistActive && ufoCanvas && ufoState !== "exploded" && ufoState !== "healing") {
         const uRect = ufoCanvas.getBoundingClientRect();
         const bobCenterX = uRect.left + uRect.width * 0.5;
         const bobCenterY = uRect.top + uRect.height * 0.45;
@@ -1767,7 +1935,7 @@ function renderCyberDrone() {
       const hitTop = dY <= marginTop;
       const hitBottom = dY >= dCanvas.height - marginBottom;
 
-      if (!isStalled && (hitLeft || hitRight || hitTop || hitBottom)) {
+      if (!isStalled && !droneHeistActive && (hitLeft || hitRight || hitTop || hitBottom)) {
         const impactSpeed = Math.hypot(dVx, dVy);
         const crashX = Math.min(dCanvas.width - marginX, Math.max(marginX, dX));
         const crashY = Math.min(dCanvas.height - marginBottom, Math.max(marginTop, dY));
@@ -1799,13 +1967,13 @@ function renderCyberDrone() {
           }
         }
       }
-
       const tilt = isStalled
         ? (droneRustGrounded ? droneGroundAngle : Math.sin(droneGroundAngle) * 0.65)
         : Math.max(-0.35, Math.min(0.35, dVx * 0.032 + Math.sin(rotorTick * 0.25) * droneRustLevel * 0.14));
 
       dCtx.save();
       dCtx.translate(dX, dY);
+      dCtx.scale(droneHeistScale, droneHeistScale);
       dCtx.rotate(tilt);
 
       const activeHull = mixHexColors(hullColor, "#7c3f26", droneRustLevel * 0.88);
@@ -1928,7 +2096,7 @@ function renderCyberDrone() {
 
       dCtx.restore();
 
-      if (droneRustGrounded) {
+      if (droneRustGrounded && !droneHeistActive) {
         dCtx.save();
         dCtx.font = "700 10px 'Orbitron', sans-serif";
         dCtx.textAlign = "center";
@@ -1951,7 +2119,6 @@ function renderCyberDrone() {
 }
 
 renderCyberDrone();
-
 // ==========================================
 // 7. HIDDEN "FLIP?" EASTER EGG (50/50 TWIST)
 // ==========================================
