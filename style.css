@@ -772,3 +772,36 @@ footer {
 .cyber-flip-btn:active {
   transform: translateY(0) scale(0.97);
 }
+/* ==========================================
+   KEEP "CYBER VAULT" TITLE WIDE & SINGLE-LINE
+   ========================================== */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.title-block {
+  flex: 1 1 auto;
+  min-width: 280px;
+}
+
+.title-block h1 {
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.drone-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
