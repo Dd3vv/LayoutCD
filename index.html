@@ -21,6 +21,38 @@
 
   <link rel="stylesheet" href="style.css" />
 </head>
+<!-- 1A. Paste inside .ufo-meta right below <div class="ufo-title">BOB // SECTOR-09</div> -->
+<button type="button" id="bobLoreBtn" class="bob-lore-btn" title="Read Bob's Classified Dossier">
+  [? LORE]
+</button>
+<!-- 1B. Paste right before </body> in index.html -->
+<div id="bobLoreModal" class="bob-lore-overlay" aria-hidden="true">
+  <div class="bob-lore-window" role="dialog" aria-labelledby="bobLoreHeading">
+    <div class="bob-lore-header">
+      <div class="bob-lore-badge">
+        <span class="lore-dot"></span>
+        <span id="bobLoreHeading">ARCHIVE // LORE OF BOB</span>
+      </div>
+      <button type="button" id="bobLoreClose" class="bob-lore-close">[X]</button>
+    </div>
+
+    <div class="bob-lore-screen">
+      <canvas id="bobLoreCanvas" width="320" height="140"></canvas>
+      <div class="bob-lore-chapter-tag" id="bobLoreTag">LOG 01 // RED HORIZON</div>
+    </div>
+
+    <div class="bob-lore-body">
+      <h3 id="bobLoreTitle">A PEACEFUL LIFE ON MARS</h3>
+      <p id="bobLoreText"></p>
+    </div>
+
+    <div class="bob-lore-footer">
+      <button type="button" id="bobLorePrev" class="lore-nav-btn">&lt; PREV</button>
+      <div class="bob-lore-dots" id="bobLoreDots"></div>
+      <button type="button" id="bobLoreNext" class="lore-nav-btn">NEXT &gt;</button>
+    </div>
+  </div>
+</div>
 
 <body>
   <canvas id="matrixRain"></canvas>
