@@ -11,9 +11,7 @@
     :root {
       --crimson: #ff1e38;
       --scarf: #b87a3d;
-      --silver: #e2e8f0;
       --text: #f1f5f9;
-      --muted: #94a3b8;
     }
 
     * {
@@ -144,7 +142,6 @@
       <div class="result-text" id="resultText">HEADS... OR TAILS?</div>
     </div>
 
-    <!-- High-Density 240x240 Pixel Grid scaled 3x -> 720x720 -->
     <canvas id="wrathPixelCanvas" width="720" height="720"></canvas>
   </main>
 
@@ -154,28 +151,35 @@
     const resultText = document.getElementById("resultText");
     const coinTrigger = document.getElementById("coinTrigger");
 
-    const P = 3; // 1 pixel = 3x3 canvas px -> 240x240 high-detail grid
+    const P = 3; // 240x240 pixel grid
     function px(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x) * P, Math.round(y) * P, Math.round(w) * P, Math.round(h) * P);
+    }
+
+    function pxPoly(points, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(points[0][0]) * P, Math.round(points[0][1]) * P);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(Math.round(points[i][0]) * P, Math.round(points[i][1]) * P);
+      }
+      ctx.closePath();
+      ctx.fill();
     }
 
     function pxLine(x0, y0, x1, y1, thickness, color) {
       const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
-        const x = Math.round(x0 + (x1 - x0) * t);
-        const y = Math.round(y0 + (y1 - y0) * t);
-        px(x, y, thickness, thickness, color);
+        px(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), thickness, thickness, color);
       }
     }
 
     function pxCircle(cx, cy, r, color) {
       for (let dy = -r; dy <= r; dy++) {
         for (let dx = -r; dx <= r; dx++) {
-          if (dx * dx + dy * dy <= r * r) {
-            px(cx + dx, cy + dy, 1, 1, color);
-          }
+          if (dx * dx + dy * dy <= r * r) px(cx + dx, cy + dy, 1, 1, color);
         }
       }
     }
@@ -223,15 +227,14 @@
         osc.stop(now + 0.17);
       } catch (e) {}
     }
-    // High-detail floating dark bokeh/miasma orbs matching the reference background
-    const darkOrbs = Array.from({ length: 46 }, () => ({
+
+    const darkOrbs = Array.from({ length: 44 }, () => ({
       x: 8 + Math.random() * 224,
       y: 8 + Math.random() * 224,
       r: Math.random() > 0.78 ? 4 : Math.random() > 0.45 ? 2 : 1,
-      vy: 0.14 + Math.random() * 0.32,
-      alpha: 0.32 + Math.random() * 0.62
+      vy: 0.14 + Math.random() * 0.3,
+      alpha: 0.32 + Math.random() * 0.6
     }));
-
     let tick = 0;
     let isFlipping = false;
     let flipFrame = 0;
@@ -242,7 +245,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       tick++;
 
-      // 1. Background Dark Ink & Miasma Bokeh Orbs
+      // 1. Background Ink & Miasma Orbs
       darkOrbs.forEach((orb) => {
         orb.y -= orb.vy;
         const drift = Math.round(Math.sin(tick * 0.025 + orb.x * 0.1) * 2);
@@ -251,171 +254,233 @@
           orb.x = 10 + Math.random() * 220;
         }
         pxCircle(orb.x + drift, orb.y, orb.r, `rgba(9, 11, 15, ${orb.alpha})`);
-        if (orb.r >= 3) {
-          pxCircle(orb.x + drift, orb.y, orb.r - 1, `rgba(5, 7, 10, ${Math.min(1, orb.alpha + 0.2)})`);
-        }
       });
 
       const swayY = Math.round(Math.sin(tick * 0.045) * 2);
-      const wave1 = Math.round(Math.sin(tick * 0.085) * 4);
-      const wave2 = Math.round(Math.cos(tick * 0.075) * 4);
+      const wave1 = Math.round(Math.sin(tick * 0.08) * 3);
+      const wave2 = Math.round(Math.cos(tick * 0.07) * 3);
 
-      // 2. High-Detail Billowing Black Cloak & Wide Sleeves
-      // Left wide billowing sleeve (curved pixel taper)
-      for (let i = 0; i < 34; i++) {
-        const yPos = 108 + i + swayY;
-        const leftEdge = 24 - Math.round(Math.sin((i / 34) * Math.PI) * 8);
-        const width = 46 + Math.round(Math.sin((i / 34) * Math.PI) * 14);
-        px(leftEdge, yPos, width, 1, "#0d1015");
-        px(leftEdge, yPos, 3, 1, "#2c3540"); // Cool slate rim-light on sleeve edge
-        px(leftEdge + 12, yPos, 8, 1, "#181e26"); // Inner fabric fold
-      }
+      // 2. HIGHLY DETAILED BILLOWING BLACK CLOAK & FOLDS
+      // Back sweeping cape silhouette
+      pxPoly([
+        [72, 92 + swayY], [164, 92 + swayY],
+        [198, 224 + swayY], [182, 240],
+, [58, 170 + swayY]
+      ], "#07090c");
 
-      // Main torso cloak & sweeping right cape flare
-      for (let i = 0; i < 146; i++) {
-        const yPos = 94 + i + swayY;
-        const leftX = 68 - Math.round(i * 0.06);
-        const rightX = 160 + Math.round(i * 0.24);
-        px(leftX, yPos, rightX - leftX, 1, "#080a0d");
+      // Wide billowing left sleeve (raised dynamically)
+      pxPoly([
+        [74, 96 + swayY], [22, 108 + swayY],
+        [14, 126 + swayY], [36, 146 + swayY],
+        [78, 142 + swayY]
+      ], "#0c1017");
+      // Sleeve rim-light & deep fabric creases
+      pxPoly([
+        [22, 108 + swayY], [14, 126 + swayY],
+        [22, 128 + swayY], [32, 112 + swayY]
+      ], "#26303d");
+      pxPoly([
+        [34, 122 + swayY], [68, 116 + swayY],
+        [72, 124 + swayY], [38, 132 + swayY]
+      ], "#161d29");
+      pxPoly([
+        [24, 134 + swayY], [72, 132 + swayY],
+        [74, 140 + swayY], [34, 144 + swayY]
+      ], "#06080b");
 
-        // Dramatic slate/blue-grey anime shading folds on cloak
-        if (i > 20 && i < 120) {
-          px(leftX + 10, yPos, 6, 1, "#151a22");
-          px(rightX - 18, yPos, 8, 1, "#131820");
-          px(rightX - 3, yPos, 3, 1, "#2a333e"); // Right cape rim light
-        }
-      }
-      // 3. Detailed Shadowed Head & Tapered Spiky Hair (Exact Reference Silhouette)
+      // Main torso cloak with deep vertical pleats & slate highlights
+      pxPoly([
+        [70, 94 + swayY], [162, 94 + swayY],
+, [66, 240]
+      ], "#0a0d12");
+      // Left-side slate rim-lit cloak fold
+      pxPoly([
+        [72, 104 + swayY], [88, 104 + swayY],
+, [67, 240]
+      ], "#171f2b");
+      pxPoly([
+        [70, 104 + swayY], [74, 104 + swayY],
+, [66, 240]
+      ], "#2b3645");
+      // Diagonal chest & waist drapery folds
+      pxPoly([
+        [74, 152 + swayY], [116, 168 + swayY],
+        [112, 178 + swayY], [70, 166 + swayY]
+      ], "#151c26");
+      pxPoly([
+        [72, 176 + swayY], [122, 194 + swayY],
+        [118, 204 + swayY], [68, 190 + swayY]
+      ], "#050709");
+      // Right sweeping cape folds & outer rim light
+      pxPoly([
+        [156, 100 + swayY], [166, 100 + swayY],
+        [196, 224 + swayY], [186, 232 + swayY]
+      ], "#19222e");
+      pxPoly([
+        [163, 100 + swayY], [166, 100 + swayY],
+        [198, 224 + swayY], [195, 225 + swayY]
+      ], "#2e3a4a");
+
+      // 3. NORMAL SPIKY SUBARU HAIR & SHADOWED FACE (Zero Dreads!)
       const hx = 96;
-      const hy = 30 + swayY;
+      const hy = 28 + swayY;
 
-      // Tapered spiky hair crown & side tufts
-      const spikes = new Array(
-        { x0: 14, y0: 14, x1: 6,  y1: 6,  w: 4 },
-        { x0: 18, y0: 10, x1: 14, y1: 0,  w: 5 },
-        { x0: 24, y0: 8,  x1: 23, y1: -4, w: 5 },
-        { x0: 30, y0: 9,  x1: 33, y1: -2, w: 5 },
-        { x0: 35, y0: 12, x1: 42, y1: 4,  w: 4 },
-        { x0: 10, y0: 20, x1: 0,  y1: 18, w: 4 },
-        { x0: 10, y0: 26, x1: -2, y1: 28, w: 4 },
-        { x0: 12, y0: 32, x1: 2,  y1: 36, w: 4 },
-        { x0: 38, y0: 20, x1: 48, y1: 18, w: 4 },
-        { x0: 39, y0: 27, x1: 49, y1: 29, w: 4 }
-      );
-      spikes.forEach((sp) => pxLine(hx + sp.x0, hy + sp.y0, hx + sp.x1, hy + sp.y1, sp.w, "#090b0e"));
+      // Solid sculpted spiky anime hair silhouette (outward-pointing spikes, clean crown)
+      pxPoly([
+        [hx + 10, hy + 28], [hx + 4,  hy + 22], [hx + 10, hy + 19],
+        [hx + 5,  hy + 12], [hx + 13, hy + 12], [hx + 12, hy + 3],
+        [hx + 19, hy + 8],  [hx + 23, hy - 2], [hx + 27, hy + 7],
+        [hx + 33, hy + 1],  [hx + 34, hy + 10], [hx + 42, hy + 8],
+        [hx + 38, hy + 16], [hx + 45, hy + 18], [hx + 39, hy + 24],
+        [hx + 42, hy + 30], [hx + 36, hy + 34], [hx + 12, hy + 34]
+      ], "#090b0e");
 
-      // Main hair volume
-      px(hx + 10, hy + 8,  29, 18, "#090b0e");
-      px(hx + 8,  hy + 14, 33, 16, "#090b0e");
-      // Subtle slate highlights on hair crown
-      pxLine(hx + 16, hy + 8, hx + 14, hy + 3, 2, "#262d37");
-      pxLine(hx + 25, hy + 7, hx + 24, hy + 1, 2, "#262d37");
+      // Subtle slate highlight streaks on hair crown
+      pxPoly([
+        [hx + 18, hy + 10], [hx + 23, hy + 2], [hx + 25, hy + 10]
+      ], "#222933");
+      pxPoly([
+        [hx + 28, hy + 10], [hx + 32, hy + 4], [hx + 33, hy + 11]
+      ], "#1c222b");
 
-      // Shadowed Anime Face & Jawline (No Bandage!)
-      for (let row = 0; row < 26; row++) {
-        const y = hy + 22 + row;
-        const inset = row > 14 ? Math.round((row - 14) * 0.9) : 0;
-        const w = 30 - inset * 2;
-        if (w > 0) {
-          px(hx + 10 + inset, y, w, 1, "#0d1015");
-          // Dim grey rim-lighting on left half of face (matching reference!)
-          if (w > 8) {
-            px(hx + 10 + inset, y, Math.max(2, Math.round(w * 0.42)), 1, "#39414a");
-          }
-        }
-      }
+      // Shadowed Anime Face & Chin (No Bandage)
+      pxPoly([
+        [hx + 11, hy + 20], [hx + 37, hy + 20],
+        [hx + 37, hy + 34], [hx + 24, hy + 46],
+        [hx + 11, hy + 34]
+      ], "#0d1015");
+      // Dim cool grey rim-light on left side of face
+      pxPoly([
+        [hx + 11, hy + 21], [hx + 21, hy + 21],
+        [hx + 20, hy + 41], [hx + 11, hy + 34]
+      ], "#38414a");
 
-      // Signature White Anime Forehead Light Reflections (3 vertical streaks between bangs!)
-      px(hx + 14, hy + 19, 3, 6, "#cbd5e1");
-      px(hx + 19, hy + 18, 3, 7, "#e2e8f0");
-      px(hx + 24, hy + 19, 2, 6, "#94a3b8");
+      // 3 White Forehead Light Glints (from reference!)
+      px(hx + 14, hy + 18, 3, 6, "#cbd5e1");
+      px(hx + 19, hy + 17, 3, 7, "#f1f5f9");
+      px(hx + 24, hy + 18, 2, 6, "#94a3b8");
 
-      // Jagged Black Hair Bangs Over Forehead & Shrouding Right Eye
-      pxLine(hx + 12, hy + 16, hx + 10, hy + 27, 3, "#090b0e");
-      pxLine(hx + 17, hy + 16, hx + 17, hy + 26, 2, "#090b0e");
-      pxLine(hx + 22, hy + 16, hx + 22, hy + 26, 2, "#090b0e");
-      pxLine(hx + 27, hy + 15, hx + 29, hy + 38, 11, "#090b0e"); // Deep shadow over right half
+      // Short tapered forehead bangs (ending cleanly above eyes)
+      pxPoly([
+        [hx + 10, hy + 16], [hx + 14, hy + 16], [hx + 12, hy + 26]
+      ], "#090b0e");
+      pxPoly([
+        [hx + 16, hy + 16], [hx + 19, hy + 16], [hx + 17, hy + 25]
+      ], "#090b0e");
+      pxPoly([
+        [hx + 21, hy + 16], [hx + 24, hy + 16], [hx + 22, hy + 25]
+      ], "#090b0e");
+      // Deep shadow shrouding right side of face/eye
+      pxPoly([
+        [hx + 25, hy + 16], [hx + 38, hy + 16],
+        [hx + 38, hy + 36], [hx + 26, hy + 44]
+      ], "#090b0e");
 
-      // Glowing Crimson Left Eye & Jagged Red Lightning Energy Trail!
-      px(hx + 13, hy + 29, 8, 4, "#f8fafc");
-      px(hx + 15, hy + 29, 4, 4, "#ff1e38");
-      px(hx + 16, hy + 30, 2, 2, "#ffffff"); // Hot white eye core
+      // Glowing Crimson Left Eye & Jagged Red Energy Streak
+      px(hx + 13, hy + 28, 8, 4, "#f8fafc");
+      px(hx + 15, hy + 28, 4, 4, "#ff1e38");
+      px(hx + 16, hy + 29, 2, 2, "#ffffff");
 
-      // Jagged Red Energy Streak slicing right across his hair (exact match to image!)
-      pxLine(hx + 19, hy + 30, hx + 31, hy + 27, 2, "#ff1e38");
-      pxLine(hx + 31, hy + 27, hx + 39, hy + 29, 2, "#ff1e38");
-      pxLine(hx + 39, hy + 29, hx + 53, hy + 25, 2, "#ff1e38");
-      pxLine(hx + 53, hy + 25, hx + 64, hy + 28, 1, "rgba(255, 30, 56, 0.7)");
-      pxLine(hx + 64, hy + 28, hx + 74, hy + 32, 1, "rgba(255, 30, 56, 0.35)");
-      // 4. Multi-Layered Billowing Tan/Ochre Scarf (With VHS Glitch Slice!)
-      const scY = 76 + swayY;
+      pxLine(hx + 19, hy + 29, hx + 31, hy + 26, 2, "#ff1e38");
+      pxLine(hx + 31, hy + 26, hx + 39, hy + 28, 2, "#ff1e38");
+      pxLine(hx + 39, hy + 28, hx + 53, hy + 24, 2, "#ff1e38");
+      pxLine(hx + 53, hy + 24, hx + 66, hy + 28, 1, "rgba(255, 30, 56, 0.65)");
+      // 4. SIMPLE, CLEAN BILLOWING TAN SCARF (No Over-Detailing!)
+      const scY = 74 + swayY;
+      // Clean neck wrap
+      pxPoly([
+        [84, scY], [152, scY],
+        [150, scY + 14], [86, scY + 14]
+      ], "#a86e35");
+      px(86, scY + 10, 64, 4, "#7d4f22"); // Simple bottom shadow
 
-      // Neck wrap folds with warm ochre highlights & deep brown shadows
-      px(84, scY,      68, 5, "#b87a3d");
-      px(82, scY + 5,  72, 6, "#965f2b");
-      px(86, scY + 11, 64, 5, "#6e4219");
-      // Draped highlight folds
-      pxLine(88, scY + 3, 144, scY + 6,  2, "#d19352");
-      pxLine(90, scY + 9, 140, scY + 12, 2, "#4f2e10");
+      // Left flowing scarf tail (clean smooth ribbon)
+      pxPoly([
+        [85, scY + 3], [22, scY + 3 + wave1],
+        [14, scY - 22 + wave1], [23, scY - 22 + wave1],
+        [30, scY - 4 + wave1], [85, scY + 11]
+      ], "#b87a3d");
 
-      // Left Flowing Scarf Tail (Whipping dramatically upward on the left)
-      for (let i = 0; i < 42; i++) {
-        const segX = 84 - i * 1.6;
-        const segY = scY + 4 + Math.sin(i * 0.14 + tick * 0.08) * 3 - (i > 22 ? (i - 22) * 1.35 : 0);
-        const thick = i > 32 ? 5 : 9;
-        px(segX, segY, 4, thick, i % 3 === 0 ? "#c88a4b" : "#9e6630");
-      }
+      // Right flowing scarf tail (clean smooth ribbon)
+      pxPoly([
+        [151, scY + 3], [228, scY - 6 + wave2],
+        [234, scY + 5 + wave2], [151, scY + 12]
+      ], "#9c632c");
 
-      // Right Flowing Scarf Tail (Sweeping wide out to the right edge)
-      for (let i = 0; i < 46; i++) {
-        const segX = 152 + i * 1.8;
-        const segY = scY + 6 + Math.cos(i * 0.11 + tick * 0.07) * 4 - (i > 18 ? (i - 18) * 0.75 : 0);
-        const thick = i > 34 ? 11 : 8;
-        px(segX, segY, 4, thick, i % 4 === 0 ? "#b87a3d" : "#875323");
-      }
+      // Subtle horizontal VHS glitch slice across the scarf
+      px(10, scY + 4, 220, 2, "rgba(226, 232, 240, 0.35)");
 
-      // Signature Horizontal VHS Glitch Tear Slicing Across the Scarf!
-      const glitchAlpha = Math.sin(tick * 0.15) > 0.5 ? 0.52 : 0.28;
-      px(8, scY + 3, 224, 2, `rgba(226, 232, 240, ${glitchAlpha})`);
-      px(14, scY + 5, 212, 1, "rgba(15, 23, 42, 0.55)");
-
-      // 5. High-Detail Center Foreground Hand Extended Toward Viewer
+      // 5. HIGHLY DETAILED FOREGROUND HAND & WRIST CUFF
       const handLift = isFlipping && flipFrame < 15
         ? -Math.round(Math.sin((flipFrame / 15) * Math.PI) * 7)
         : 0;
-      const fx = 104;
-      const fy = 110 + swayY + handLift;
+      const fx = 103;
+      const fy = 108 + swayY + handLift;
 
-      // Deep shadow backing of hand & wrist
-      px(fx - 2, fy + 4, 28, 36, "#080a0d");
+      // Extended Forearm & Dark Cloak Cuff leading to the hand
+      pxPoly([
+        [fx - 4, fy + 36], [fx + 32, fy + 36],
+        [fx + 38, fy + 58], [fx - 10, fy + 58]
+      ], "#090c10");
+      px(fx - 2, fy + 35, 32, 3, "#273240"); // Crisp cuff rim highlight
 
-      // Detailed 4 Curled Fingers Facing Viewer (Pale cyan-white rim light + crimson shadow creases)
-      const fingerRows = new Array(0, 9, 18, 27);
-      fingerRows.forEach((offY, idx) => {
-        const w = 22 - idx * 2;
-        // Bright pale rim-light on left side of each curled finger
-        px(fx,      fy + 5 + offY, 10, 6, "#e2e8f0");
-        px(fx + 2,  fy + 6 + offY, 8,  4, "#cbd5e1");
-        // Mid-tone grey shading
-        px(fx + 10, fy + 6 + offY, 7,  5, "#64748b");
-        // Deep crimson/black shadow crease between fingers
-        px(fx + 1,  fy + 11 + offY, w, 2, "#3b0712");
-        px(fx + 14, fy + 6 + offY,  6, 6, "#0d1015");
+      // Anatomical Palm & Outer Shadow Silhouette
+      pxPoly([
+        [fx - 2, fy + 4], [fx + 26, fy + 4],
+        [fx + 29, fy + 36], [fx - 3, fy + 36]
+      ], "#07090c");
+
+      // 4 Detailed Curled Fingers Facing Viewer (Knuckles, Rim Highlights, Creases & Nails)
+      const fingers = new Array(
+        { y: 4,  w: 24, h: 7 },
+        { y: 12, w: 25, h: 7 },
+        { y: 20, w: 24, h: 7 },
+        { y: 28, w: 21, h: 6 }
+      );
+
+      fingers.forEach((f) => {
+        // Bright pale cyan-white rim light on left knuckle
+        px(fx,      fy + f.y,     7,  f.h, "#f1f5f9");
+        px(fx + 2,  fy + f.y + 1, 5,  f.h - 2, "#ffffff");
+        // Mid-tone finger body
+        px(fx + 7,  fy + f.y,     8,  f.h, "#94a3b8");
+        // Fingernail / curled tip highlight
+        px(fx + 13, fy + f.y + 1, 3,  f.h - 2, "#cbd5e1");
+        // Deep shadow on right side of curled finger
+        px(fx + 16, fy + f.y,     f.w - 16, f.h, "#1e293b");
+        // Dark crimson-black crease line separating each finger
+        px(fx,      fy + f.y + f.h, f.w, 1, "#2a060e");
       });
 
-      // Detailed Thumb Poised on Top Ready to Flick the Coin
+      // Right-side palm & heel shadow contour
+      pxPoly([
+        [fx + 21, fy + 6], [fx + 28, fy + 10],
+        [fx + 28, fy + 34], [fx + 20, fy + 35]
+      ], "#11161f");
+      px(fx + 23, fy + 12, 3, 18, "#334155"); // Palm edge rim light
+
+      // Detailed Thumb Cocked on Top Ready to Flick the Coin
       if (isFlipping && flipFrame < 13) {
         // Thumb snapped upward!
-        px(fx + 4, fy - 7, 13, 10, "#080a0d");
-        px(fx + 5, fy - 6, 10, 8,  "#f1f5f9");
-        px(fx + 7, fy - 5, 6,  4,  "#cbd5e1");
+        pxPoly([
+          [fx + 4, fy - 9], [fx + 15, fy - 9],
+          [fx + 17, fy + 3], [fx + 3, fy + 3]
+        ], "#07090c");
+        px(fx + 5,  fy - 8, 6, 10, "#f1f5f9");
+        px(fx + 11, fy - 8, 4, 10, "#64748b");
+        px(fx + 6,  fy - 7, 4, 3,  "#ffffff"); // Thumbnail highlight
       } else {
-        // Thumb cocked horizontally right under the coin
-        px(fx + 4, fy - 2, 14, 7, "#080a0d");
-        px(fx + 5, fy - 1, 11, 5, "#e2e8f0");
-        px(fx + 7, fy,     7,  3, "#94a3b8");
+        // Thumb poised horizontally directly under the coin
+        pxPoly([
+          [fx + 3, fy - 3], [fx + 19, fy - 2],
+          [fx + 19, fy + 5], [fx + 3, fy + 4]
+        ], "#07090c");
+        px(fx + 4,  fy - 2, 10, 5, "#e2e8f0");
+        px(fx + 14, fy - 2, 4,  5, "#64748b");
+        px(fx + 5,  fy - 1, 4,  2, "#ffffff"); // Thumbnail glint
       }
-      // 6. High-Detail Metallic Silver/Crimson Pixel Coin
+
+      // 6. Metallic Silver/Crimson Pixel Coin
       const coinX = fx + 3;
       let coinY = fy - 15;
       let coinH = 12;
@@ -424,7 +489,6 @@
       if (isFlipping) {
         flipFrame++;
         const progress = flipFrame / FLIP_DURATION;
-        // Dramatic parabolic launch high into the grey sky
         const arcHeight = Math.sin(progress * Math.PI) * 74;
         coinY = (fy - 15) - arcHeight;
 
@@ -432,7 +496,6 @@
         coinH = Math.max(3, Math.round(Math.abs(spinWave) * 12));
         showHeads = spinWave >= 0;
 
-        // Motion sparkle trail while coin is spinning in air
         if (flipFrame % 2 === 0) {
           px(coinX + 7, coinY + coinH + 2, 2, 2, showHeads ? "#ffffff" : "#ff1e38");
         }
@@ -453,15 +516,13 @@
       const midCol = showHeads ? "#94a3b8" : "#9f1239";
       const coreCol = showHeads ? "#475569" : "#4c0519";
 
-      // Crisp 16-pixel-wide coin with metallic specular highlights
       px(coinX + 3, drawY - 1, 10, coinH + 2, "#080a0d");
       px(coinX + 1, drawY,     14, coinH,     "#080a0d");
       px(coinX + 2, drawY,     12, coinH,     rimCol);
       if (coinH >= 6) {
         px(coinX + 3, drawY + 1, 10, coinH - 2, midCol);
         px(coinX + 5, drawY + 2, 6,  coinH - 4, coreCol);
-        // Specular glint on top-left edge of coin
-        px(coinX + 3, drawY + 1, 3, 2, "#ffffff");
+        px(coinX + 3, drawY + 1, 3,  2,         "#ffffff");
       }
 
       requestAnimationFrame(drawOboreruSubaru);
