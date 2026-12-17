@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WRATH // COIN</title>
+  <title>WRATH // OBORERU</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -27,7 +27,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 65%, #16071d 0%, #07030b 55%, #020104 100%);
+      background: radial-gradient(circle at 50% 62%, #180822 0%, #07030b 58%, #020104 100%);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
       min-height: 100vh;
@@ -58,8 +58,8 @@
       position: fixed;
       inset: -10%;
       background:
-        radial-gradient(circle at 50% 85%, rgba(107, 33, 168, 0.35), transparent 55%),
-        radial-gradient(circle at 50% 75%, rgba(255, 42, 85, 0.16), transparent 45%);
+        radial-gradient(circle at 50% 85%, rgba(107, 33, 168, 0.4), transparent 55%),
+        radial-gradient(circle at 50% 72%, rgba(255, 42, 85, 0.2), transparent 46%);
       filter: blur(28px);
       animation: miasmaPulse 4.5s ease-in-out infinite alternate;
       pointer-events: none;
@@ -67,7 +67,7 @@
     }
 
     @keyframes miasmaPulse {
-      0%   { transform: scale(1) translateY(0px); opacity: 0.7; }
+      0%   { transform: scale(1) translateY(0px); opacity: 0.72; }
       100% { transform: scale(1.08) translateY(-14px); opacity: 1; }
     }
 
@@ -90,22 +90,20 @@
       animation: floatEmber linear infinite;
     }
 
-    .ember:nth-child(1) { left: 18%; animation-duration: 5.2s; animation-delay: 0s; }
-    .ember:nth-child(2) { left: 32%; animation-duration: 6.8s; animation-delay: 1.2s; width: 3px; height: 3px; }
-    .ember:nth-child(3) { left: 46%; animation-duration: 4.6s; animation-delay: 2.1s; background: #a855f7; box-shadow: 0 0 12px #a855f7; }
-    .ember:nth-child(4) { left: 54%; animation-duration: 5.9s; animation-delay: 0.5s; }
-    .ember:nth-child(5) { left: 68%; animation-duration: 6.4s; animation-delay: 1.8s; width: 5px; height: 5px; }
-    .ember:nth-child(6) { left: 81%; animation-duration: 5.0s; animation-delay: 2.7s; background: #ff1a40; }
-    .ember:nth-child(7) { left: 25%; animation-duration: 7.2s; animation-delay: 3.1s; background: #a855f7; }
-    .ember:nth-child(8) { left: 74%; animation-duration: 4.8s; animation-delay: 0.9s; }
+    .ember:nth-child(1) { left: 16%; animation-duration: 5.2s; }
+    .ember:nth-child(2) { left: 30%; animation-duration: 6.8s; animation-delay: 1.2s; width: 3px; height: 3px; }
+    .ember:nth-child(3) { left: 44%; animation-duration: 4.6s; animation-delay: 2.1s; background: #a855f7; box-shadow: 0 0 12px #a855f7; }
+    .ember:nth-child(4) { left: 55%; animation-duration: 5.9s; animation-delay: 0.5s; }
+    .ember:nth-child(5) { left: 69%; animation-duration: 6.4s; animation-delay: 1.8s; width: 5px; height: 5px; }
+    .ember:nth-child(6) { left: 82%; animation-duration: 5.0s; animation-delay: 2.7s; background: #ff1a40; }
 
     @keyframes floatEmber {
       0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
       15%  { opacity: 0.95; }
       50%  { transform: translateY(-48vh) translateX(18px) scale(0.85); }
-      85%  { opacity: 0.7; }
       100% { transform: translateY(-102vh) translateX(-14px) scale(0.3); opacity: 0; }
     }
+
     .back-link {
       position: fixed;
       top: 1.25rem;
@@ -117,7 +115,7 @@
       letter-spacing: 0.12em;
       padding: 0.45rem 0.9rem;
       border: 1px solid rgba(255, 42, 85, 0.3);
-      background: rgba(10, 6, 16, 0.8);
+      background: rgba(10, 6, 16, 0.85);
       clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
       transition: all 0.2s ease;
     }
@@ -137,15 +135,15 @@
       justify-content: flex-end;
       height: 100vh;
       width: 100%;
-      padding-bottom: 0;
       cursor: pointer;
     }
 
     .wrath-prompt {
       position: absolute;
-      top: 11vh;
+      top: 9vh;
       text-align: center;
       padding: 0 1rem;
+      z-index: 20;
     }
 
     .wrath-tag {
@@ -153,12 +151,12 @@
       letter-spacing: 0.24em;
       color: var(--wrath-orange);
       text-shadow: 0 0 10px rgba(255, 85, 0, 0.6);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
     }
 
     .result-text {
       font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.15rem, 3vw, 1.65rem);
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
       font-weight: 900;
       letter-spacing: 0.2em;
       color: var(--text);
@@ -176,12 +174,14 @@
       text-shadow: 0 0 18px rgba(255, 26, 64, 0.8);
     }
 
+    /* Coin Positioned Right Above His Flipping Thumb */
     .coin-arc {
       position: relative;
-      width: 110px;
-      height: 110px;
-      margin-bottom: -18px;
-      z-index: 15;
+      width: 82px;
+      height: 82px;
+      margin-left: 118px;
+      margin-bottom: -145px;
+      z-index: 18;
       perspective: 1000px;
     }
 
@@ -191,7 +191,7 @@
 
     @keyframes coinLaunchArc {
       0%   { transform: translateY(0) scale(1); }
-      45%  { transform: translateY(-210px) scale(1.18); }
+      45%  { transform: translateY(-215px) scale(1.24); }
       100% { transform: translateY(0) scale(1); }
     }
 
@@ -212,214 +212,86 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 30% 25%, #2a1810 0%, #0c070a 80%);
-      border: 3px solid var(--gold);
+      background: radial-gradient(circle at 30% 25%, #331e10 0%, #0c070a 82%);
+      border: 2.5px solid var(--gold);
       box-shadow:
-        0 0 24px rgba(251, 191, 36, 0.4),
-        inset 0 0 16px rgba(255, 85, 0, 0.3);
-    }
-
-    .coin-face::before {
-      content: "";
-      position: absolute;
-      inset: 7px;
-      border-radius: 50%;
-      border: 1px dashed rgba(251, 191, 36, 0.55);
+        0 0 22px rgba(251, 191, 36, 0.45),
+        inset 0 0 14px rgba(255, 85, 0, 0.35);
     }
 
     .coin-tails {
       transform: rotateY(180deg);
       border-color: var(--wrath-red);
       box-shadow:
-        0 0 26px rgba(255, 26, 64, 0.45),
-        inset 0 0 16px rgba(107, 33, 168, 0.45);
-    }
-
-    .coin-tails::before {
-      border-color: rgba(255, 26, 64, 0.55);
+        0 0 24px rgba(255, 26, 64, 0.5),
+        inset 0 0 14px rgba(107, 33, 168, 0.5);
     }
 
     .coin-symbol {
       font-family: 'Orbitron', sans-serif;
-      font-size: 2rem;
+      font-size: 1.55rem;
       font-weight: 900;
       color: var(--gold);
-      text-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
     }
 
     .coin-tails .coin-symbol {
       color: var(--wrath-red);
-      text-shadow: 0 0 14px rgba(255, 26, 64, 0.8);
+      text-shadow: 0 0 12px rgba(255, 26, 64, 0.85);
     }
 
     .coin-sub {
-      font-size: 0.58rem;
-      letter-spacing: 0.18em;
+      font-size: 0.48rem;
+      letter-spacing: 0.16em;
       color: var(--muted);
-      margin-top: 2px;
-    }
-    .subaru-silhouette {
-      position: relative;
-      width: 280px;
-      height: 270px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      filter: drop-shadow(0 -6px 24px rgba(107, 33, 168, 0.55));
-      animation: subaruBreath 3.6s ease-in-out infinite;
     }
 
-    @keyframes subaruBreath {
+    /* Detailed Anime SVG Wrapper */
+    .subaru-art-wrap {
+      width: min(440px, 94vw);
+      height: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      filter: drop-shadow(0 -8px 28px rgba(107, 33, 168, 0.55));
+      animation: subaruIdle 3.8s ease-in-out infinite;
+    }
+
+    @keyframes subaruIdle {
       0%, 100% { transform: translateY(0px); }
       50%      { transform: translateY(-4px); }
     }
 
-    .subaru-head {
-      position: relative;
-      width: 86px;
-      height: 92px;
-      background: #07050a;
-      border-radius: 42% 42% 48% 48%;
-      border-top: 2px solid rgba(255, 85, 0, 0.45);
-      z-index: 3;
-      clip-path: polygon(
-        12% 35%, 4% 16%, 22% 22%, 28% 4%, 45% 16%, 56% 0%, 66% 16%,
-        84% 6%, 80% 24%, 96% 18%, 88% 38%, 92% 62%, 78% 88%, 50% 100%,
-        22% 88%, 8% 62%
-      );
+    #subaruArmGroup {
+      transform-origin: 255px 310px;
     }
 
-    .subaru-eyes {
-      position: absolute;
-      top: 50px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 52px;
-      display: flex;
-      justify-content: space-between;
+    .subaru-art-wrap.flicking #subaruArmGroup {
+      animation: subaruArmToss 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .eye {
-      width: 14px;
-      height: 5px;
-      background: #fff;
-      box-shadow: 0 0 10px #ff5500, 0 0 16px #ff1a40;
-      border-radius: 2px;
-      position: relative;
-      animation: eyeTwitch 4s infinite;
+    @keyframes subaruArmToss {
+      0%   { transform: rotate(0deg) translateY(0); }
+      35%  { transform: rotate(-14deg) translateY(-14px); }
+      72%  { transform: rotate(4deg) translateY(3px); }
+      100% { transform: rotate(0deg) translateY(0); }
     }
 
-    .eye.left { transform: rotate(9deg); }
-    .eye.right { transform: rotate(-9deg); }
-
-    .eye::after {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: 5px;
-      width: 3px;
-      height: 3px;
-      background: #ff1a40;
-      border-radius: 50%;
+    .pupil-glow {
+      animation: wrathEyePulse 2.6s ease-in-out infinite alternate;
     }
 
-    @keyframes eyeTwitch {
-      0%, 92%, 96%, 100% { transform: scaleY(1); }
-      94% { transform: scaleY(0.15); }
-    }
-
-    .subaru-coat {
-      position: relative;
-      width: 240px;
-      height: 185px;
-      margin-top: -12px;
-      background: linear-gradient(180deg, #09060e 0%, #030205 100%);
-      clip-path: polygon(
-        26% 0%, 36% 14%, 50% 24%, 64% 14%, 74% 0%,
-        96% 24%, 100% 100%, 0% 100%, 4% 24%
-      );
-      border-top: 2px solid rgba(255, 26, 64, 0.4);
-      z-index: 2;
-    }
-
-    .subaru-coat::before {
-      content: "";
-      position: absolute;
-      top: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 84px;
-      height: 44px;
-      border-bottom: 2px solid var(--wrath-orange);
-      border-left: 2px solid var(--wrath-red);
-      border-right: 2px solid var(--wrath-red);
-      clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
-      opacity: 0.75;
-    }
-
-    .flip-hand {
-      position: absolute;
-      top: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 44px;
-      height: 48px;
-      z-index: 6;
-      transform-origin: bottom center;
-    }
-
-    .flip-hand.flicking {
-      animation: handFlick 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes handFlick {
-      0%   { transform: translateX(-50%) translateY(0) rotate(0deg); }
-      35%  { transform: translateX(-50%) translateY(-24px) rotate(-14deg); }
-      70%  { transform: translateX(-50%) translateY(4px) rotate(6deg); }
-      100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
-    }
-
-    .hand-palm {
-      position: absolute;
-      bottom: 0;
-      left: 8px;
-      width: 28px;
-      height: 26px;
-      background: #0d0914;
-      border: 1.5px solid rgba(255, 85, 0, 0.5);
-      border-radius: 8px 8px 12px 12px;
-    }
-
-    .hand-thumb {
-      position: absolute;
-      bottom: 16px;
-      left: 2px;
-      width: 12px;
-      height: 18px;
-      background: #120c1c;
-      border: 1.5px solid var(--wrath-orange);
-      border-radius: 6px;
-      transform: rotate(-28deg);
-      transform-origin: bottom right;
-    }
-
-    .flip-hand.flicking .hand-thumb {
-      animation: thumbSnap 0.35s ease-out;
-    }
-
-    @keyframes thumbSnap {
-      0%   { transform: rotate(-28deg); }
-      40%  { transform: rotate(24deg) translateY(-6px); }
-      100% { transform: rotate(-28deg); }
+    @keyframes wrathEyePulse {
+      0%   { filter: drop-shadow(0 0 4px #ff5500); }
+      100% { filter: drop-shadow(0 0 12px #ff1a40); }
     }
   </style>
 </head>
+
 <body>
   <div class="miasma-fog"></div>
 
   <div class="embers" aria-hidden="true">
-    <span class="ember"></span>
-    <span class="ember"></span>
     <span class="ember"></span>
     <span class="ember"></span>
     <span class="ember"></span>
@@ -449,20 +321,101 @@
       </div>
     </div>
 
-    <div class="subaru-silhouette" aria-hidden="true">
-      <div class="flip-hand" id="flipHand">
-        <div class="hand-thumb"></div>
-        <div class="hand-palm"></div>
-      </div>
-      <div class="subaru-head">
-        <div class="subaru-eyes">
-          <span class="eye left"></span>
-          <span class="eye right"></span>
-        </div>
-      </div>
-      <div class="subaru-coat"></div>
+    <!-- Detailed Anime Vector Art: Subaru Natsuki (Wrath IF) -->
+    <div class="subaru-art-wrap" id="subaruArtWrap" aria-hidden="true">
+      <svg viewBox="0 0 420 410" width="100%" height="100%" xmlns="http://w3.org">
+        <defs>
+          <linearGradient id="coatGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#14101d"/>
+            <stop offset="100%" stop-color="#050308"/>
+          </linearGradient>
+          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8cbb8"/>
+            <stop offset="100%" stop-color="#bfa08e"/>
+          </linearGradient>
+          <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1c1826"/>
+            <stop offset="100%" stop-color="#09070d"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Back Spiky Hair Silhouette -->
+        <path d="M132,145 L112,115 L136,120 L125,84 L154,96 L158,56 L182,82 L202,46 L216,80 L244,58 L242,94 L272,82 L258,118 L284,114 L264,148 Z"
+              fill="url(#hairGrad)" stroke="#ff5500" stroke-opacity="0.35" stroke-width="1.5"/>
+
+        <!-- Dark Long Coat & Broad Shoulders -->
+        <path d="M58,410 L76,265 Q92,232 145,218 L176,210 L224,210 L255,218 Q308,232 324,265 L342,410 Z"
+              fill="url(#coatGrad)" stroke="#2b213d" stroke-width="2"/>
+
+        <!-- Iconic Black & Orange Tracksuit Collar Underneath -->
+        <path d="M156,212 L174,252 L200,285 L226,252 L244,212 L226,204 L200,224 L174,204 Z"
+              fill="#110e17" stroke="#ff5500" stroke-width="2.5"/>
+        <!-- White & Orange Tracksuit Stripes -->
+        <path d="M164,214 L182,256 M236,214 L218,256" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+        <path d="M169,216 L186,256 M231,216 L214,256" stroke="#ff5500" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- High-Collared Wrath Coat Lapels -->
+        <path d="M142,218 L166,192 L182,258 L200,315 L155,285 Z" fill="#0c0912" stroke="#ff1a40" stroke-opacity="0.45" stroke-width="1.5"/>
+        <path d="M258,218 L234,192 L218,258 L200,315 L245,285 Z" fill="#0c0912" stroke="#ff1a40" stroke-opacity="0.45" stroke-width="1.5"/>
+
+        <!-- Neck & Collarbone Shadows -->
+        <path d="M178,176 L176,216 L200,232 L224,216 L222,176 Z" fill="url(#skinGrad)"/>
+        <path d="M178,176 Q200,192 222,176 L222,190 Q200,202 178,190 Z" fill="#8f7265"/>
+
+        <!-- Anime Jawline & Face Structure -->
+        <path d="M148,118 L148,154 Q150,174 172,188 L200,202 L228,188 Q250,174 252,154 L252,118 Z"
+              fill="url(#skinGrad)" stroke="#3d2c26" stroke-width="1.5"/>
+
+        <!-- Dark Sleep-Deprived Under-Eye Shadows -->
+        <path d="M158,148 Q172,156 186,149" fill="none" stroke="#6b4c5e" stroke-width="2.5" opacity="0.75"/>
+        <path d="M214,149 Q228,156 242,148" fill="none" stroke="#6b4c5e" stroke-width="2.5" opacity="0.75"/>
+
+        <!-- Sharp Furrowed Wrath Eyebrows -->
+        <path d="M156,130 L188,139" stroke="#09070d" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M244,130 L212,139" stroke="#09070d" stroke-width="3.2" stroke-linecap="round"/>
+
+        <!-- Left Eye (Viewer's Left): Intense Sanpaku Gaze with Glowing Amber/Red Iris -->
+        <path d="M158,142 Q173,136 187,143 Q173,150 158,142 Z" fill="#f8fafc" stroke="#09070d" stroke-width="2"/>
+        <circle class="pupil-glow" cx="173" cy="142" r="4.2" fill="#ff3b00"/>
+        <circle cx="173" cy="142" r="1.8" fill="#050308"/>
+
+        <!-- Right Eye (Viewer's Right): Partially Bandaged / Shadowed Wrath IF Eye -->
+        <path d="M213,143 Q227,136 242,142 Q227,150 213,143 Z" fill="#cbd5e1" stroke="#09070d" stroke-width="2"/>
+        <circle class="pupil-glow" cx="227" cy="142" r="3.8" fill="#ff1a40"/>
+        <!-- White Surgical Bandage Strip Over Right Temple/Eye -->
+        <path d="M216,122 L252,138 L248,156 L210,138 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+        <path d="M222,128 L246,140" stroke="#94a3b8" stroke-width="1"/>
+
+        <!-- Subtle Nose & Grim Straight Mouth -->
+        <path d="M199,152 L197,164 L202,166" fill="none" stroke="#7c5d52" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M185,179 Q200,176 215,180" fill="none" stroke="#3d2622" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Front Swept-Back Spiky Hair Bangs (Subaru's Signature Hairline) -->
+        <path d="M145,132 Q144,92 172,78 L166,108 L184,74 L188,112 L204,72 L212,110 L228,76 L232,108 L248,86 Q256,108 254,134 L244,114 L236,124 L222,102 L210,122 L198,98 L186,120 L172,100 L158,122 Z"
+              fill="url(#hairGrad)" stroke="#050308" stroke-width="1.5"/>
+
+        <!-- Articulated Right Forearm & Hand Flicking the Coin -->
+        <g id="subaruArmGroup">
+          <!-- Coat Sleeve Raising Up -->
+          <path d="M255,410 L264,295 L298,255 L334,272 L318,410 Z"
+                fill="#0b0811" stroke="#ff5500" stroke-opacity="0.45" stroke-width="1.8"/>
+          <!-- Tracksuit Orange Cuff -->
+          <path d="M266,292 L298,254 L310,262 L278,300 Z" fill="#ff5500"/>
+
+          <!-- Hand & Curled Fingers -->
+          <path d="M282,256 Q276,232 292,222 Q308,216 320,232 Q328,248 314,264 Z"
+                fill="url(#skinGrad)" stroke="#3d2c26" stroke-width="1.8"/>
+          <!-- Curled Finger Knuckles -->
+          <path d="M294,234 Q306,232 312,240 M296,243 Q308,241 314,249 M296,252 Q306,250 312,257"
+                fill="none" stroke="#7c5d52" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Thumb Cocked Upward Ready to Flick Coin -->
+          <path d="M284,246 Q272,226 282,212 Q290,206 294,220 L292,242 Z"
+                fill="url(#skinGrad)" stroke="#ff5500" stroke-width="1.6"/>
+        </g>
+      </svg>
     </div>
   </main>
+
   <script>
     let audioCtx = null;
     function initAudio() {
@@ -511,7 +464,7 @@
     const coinTrigger = document.getElementById("coinTrigger");
     const coinArc = document.getElementById("coinArc");
     const cyberCoin = document.getElementById("cyberCoin");
-    const flipHand = document.getElementById("flipHand");
+    const subaruArtWrap = document.getElementById("subaruArtWrap");
     const resultText = document.getElementById("resultText");
 
     const WRATH_PROMPTS = new Array(
@@ -533,10 +486,10 @@
       resultText.textContent = WRATH_PROMPTS[Math.floor(Math.random() * WRATH_PROMPTS.length)];
       resultText.className = "result-text";
 
-      flipHand.classList.remove("flicking");
+      subaruArtWrap.classList.remove("flicking");
       coinArc.classList.remove("tossing");
-      void flipHand.offsetWidth;
-      flipHand.classList.add("flicking");
+      void subaruArtWrap.offsetWidth;
+      subaruArtWrap.classList.add("flicking");
       coinArc.classList.add("tossing");
 
       const isHeads = Math.random() < 0.5;
