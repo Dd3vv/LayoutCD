@@ -2,7 +2,9 @@ export async function onRequestGet({ env }) {
   try {
     const raw = await env.LEADERBOARD_KV.get("top100");
     const players = raw ? JSON.parse(raw) : [];
-    return new Response(JSON.stringify(players), {
+    // Strip secret owner tokens before sending public leaderboard
+    const publicList = players.map(({ name, score }) => ({ name, score }));
+    return new Response(JSON.stringify(publicList), {
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "no-store"
@@ -20,9 +22,10 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     const rawName = String(body.name || "").trim().toUpperCase().slice(0, 12);
     const rawScore = Math.max(0, Math.floor(Number(body.score) || 0));
+    const token = String(body.token || "").trim().slice(0, 64);
 
-    if (!rawName || rawName === "DD3VV") {
-      return new Response(JSON.stringify({ ok: false }), { status: 400 });
+    if (!rawName || rawName === "DD3VV" || !token) {
+      return new Response(JSON.stringify({ ok: false, error: "INVALID_CALLSIGN" }), { status: 400 });
     }
 
     const existingRaw = await env.LEADERBOARD_KV.get("top100");
@@ -31,9 +34,17 @@ export async function onRequestPost({ request, env }) {
 
     const existing = players.find((p) => p.name === rawName);
     if (existing) {
+      // Block anyone who doesn't match the original creator's secret token
+      if (existing.token && existing.token !== token) {
+        return new Response(
+          JSON.stringify({ ok: false, error: "CALLSIGN_TAKEN" }),
+          { status: 403, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      existing.token = token;
       existing.score = Math.max(existing.score, rawScore);
     } else {
-      players.push({ name: rawName, score: rawScore });
+      players.push({ name: rawName, score: rawScore, token });
     }
 
     players = players
@@ -42,13 +53,14 @@ export async function onRequestPost({ request, env }) {
 
     await env.LEADERBOARD_KV.put("top100", JSON.stringify(players));
 
-    return new Response(JSON.stringify(players), {
+    const publicList = players.map(({ name, score }) => ({ name, score }));
+    return new Response(JSON.stringify(publicList), {
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "no-store"
       }
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: "Failed to save score" }), { status: 500 });
+    return new Response(JSON.stringify({ error: "SERVER_ERROR" }), { status: 500 });
   }
 }
