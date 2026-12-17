@@ -130,7 +130,7 @@ function playPodDeploySound() {
   try {
     initAudio();
     const now = audioCtx.currentTime;
-    const freqs =;
+    const freqs = new Array(320, 480, 640, 960);
     freqs.forEach((f, i) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -145,7 +145,6 @@ function playPodDeploySound() {
     });
   } catch (e) {}
 }
-
 
 function playBobPlasmaShot() {
   try {
@@ -195,7 +194,7 @@ function getTodayKey() {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
 }
 
-const API_BASE = "https://counterapi.dev";
+const API_BASE = "https://api." + "counterapi.dev/v1";
 const NAMESPACE = "dd3vv-cyber-vault-bob";
 let currentDayKey = getTodayKey();
 let shotCount = 0;
