@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBORERU // WRATH COIN</title>
+  <title>OBORERU // WRATH_IF COIN</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -25,7 +25,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 42%, #7d8b90 0%, #3d464a 48%, #0a0c0e 100%);
+      background: radial-gradient(circle at 50% 40%, #8b989e 0%, #465055 46%, #0b0d10 100%);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
       min-height: 100vh;
@@ -37,36 +37,34 @@
       position: relative;
     }
 
-    /* Subtle CRT & Vignette Overlay */
     body::after {
       content: "";
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.78) 100%),
+        radial-gradient(circle at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.84) 100%),
         repeating-linear-gradient(
           to bottom,
-          rgba(0, 0, 0, 0.08) 0px,
-          rgba(0, 0, 0, 0.08) 1px,
+          rgba(0, 0, 0, 0.06) 0px,
+          rgba(0, 0, 0, 0.06) 1px,
           transparent 1px,
           transparent 3px
         );
       pointer-events: none;
       z-index: 30;
     }
-
     .back-link {
       position: fixed;
       top: 1.25rem;
       left: 1.25rem;
       z-index: 40;
-      color: #cbd5e1;
+      color: #e2e8f0;
       text-decoration: none;
       font-size: 0.8rem;
       letter-spacing: 0.12em;
       padding: 0.45rem 0.9rem;
-      border: 1px solid rgba(255, 30, 56, 0.45);
-      background: rgba(10, 12, 14, 0.82);
+      border: 1px solid rgba(255, 30, 56, 0.5);
+      background: rgba(10, 12, 16, 0.85);
       clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
       transition: all 0.2s ease;
     }
@@ -74,7 +72,7 @@
     .back-link:hover {
       color: #ffffff;
       border-color: var(--crimson);
-      box-shadow: 0 0 16px rgba(255, 30, 56, 0.45);
+      box-shadow: 0 0 16px rgba(255, 30, 56, 0.5);
     }
 
     .wrath-stage {
@@ -91,7 +89,7 @@
 
     .wrath-prompt {
       position: absolute;
-      top: 6.5vh;
+      top: 5.5vh;
       text-align: center;
       padding: 0 1rem;
       z-index: 20;
@@ -100,9 +98,9 @@
     .wrath-tag {
       font-size: 0.72rem;
       letter-spacing: 0.24em;
-      color: #0f172a;
-      background: rgba(226, 232, 240, 0.75);
-      padding: 0.2rem 0.65rem;
+      color: #090b0e;
+      background: rgba(241, 245, 249, 0.82);
+      padding: 0.22rem 0.7rem;
       display: inline-block;
       font-weight: 700;
       margin-bottom: 0.45rem;
@@ -114,30 +112,29 @@
       font-weight: 900;
       letter-spacing: 0.2em;
       color: #090b0e;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.75);
       min-height: 2rem;
     }
 
     .result-text.heads {
-      color: #f8fafc;
-      text-shadow: 0 0 16px rgba(255, 255, 255, 0.9), 0 2px 4px #000;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.95), 0 2px 5px #000;
     }
 
     .result-text.tails {
       color: var(--crimson);
-      text-shadow: 0 0 18px rgba(255, 30, 56, 0.9), 0 2px 4px #000;
+      text-shadow: 0 0 20px rgba(255, 30, 56, 0.95), 0 2px 5px #000;
     }
 
     #wrathPixelCanvas {
-      width: min(520px, 98vw);
+      width: min(560px, 98vw);
       height: auto;
-      max-height: 88vh;
+      max-height: 90vh;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
   </style>
 </head>
-
 <body>
   <a href="./index.html" class="back-link">← RETURN</a>
 
@@ -147,8 +144,8 @@
       <div class="result-text" id="resultText">HEADS... OR TAILS?</div>
     </div>
 
-    <!-- 96x96 Crisp 16-Bit Pixel Grid scaled 5x -->
-    <canvas id="wrathPixelCanvas" width="480" height="480"></canvas>
+    <!-- High-Density 240x240 Pixel Grid scaled 3x -> 720x720 -->
+    <canvas id="wrathPixelCanvas" width="720" height="720"></canvas>
   </main>
 
   <script>
@@ -157,10 +154,30 @@
     const resultText = document.getElementById("resultText");
     const coinTrigger = document.getElementById("coinTrigger");
 
-    const P = 5; // 1 pixel = 5x5 canvas px -> 96x96 pixel-art canvas
+    const P = 3; // 1 pixel = 3x3 canvas px -> 240x240 high-detail grid
     function px(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x) * P, Math.round(y) * P, Math.round(w) * P, Math.round(h) * P);
+    }
+
+    function pxLine(x0, y0, x1, y1, thickness, color) {
+      const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = Math.round(x0 + (x1 - x0) * t);
+        const y = Math.round(y0 + (y1 - y0) * t);
+        px(x, y, thickness, thickness, color);
+      }
+    }
+
+    function pxCircle(cx, cy, r, color) {
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (dx * dx + dy * dy <= r * r) {
+            px(cx + dx, cy + dy, 1, 1, color);
+          }
+        }
+      }
     }
 
     let audioCtx = null;
@@ -206,14 +223,13 @@
         osc.stop(now + 0.17);
       } catch (e) {}
     }
-
-    // Floating dark ink/miasma orbs matching the reference background
-    const darkOrbs = Array.from({ length: 34 }, () => ({
-      x: 4 + Math.random() * 88,
-      y: 4 + Math.random() * 88,
-      size: Math.random() > 0.7 ? 3 : Math.random() > 0.4 ? 2 : 1,
-      vy: 0.08 + Math.random() * 0.18,
-      alpha: 0.35 + Math.random() * 0.55
+    // High-detail floating dark bokeh/miasma orbs matching the reference background
+    const darkOrbs = Array.from({ length: 46 }, () => ({
+      x: 8 + Math.random() * 224,
+      y: 8 + Math.random() * 224,
+      r: Math.random() > 0.78 ? 4 : Math.random() > 0.45 ? 2 : 1,
+      vy: 0.14 + Math.random() * 0.32,
+      alpha: 0.32 + Math.random() * 0.62
     }));
 
     let tick = 0;
@@ -226,136 +242,199 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       tick++;
 
-      // 1. Floating Dark Ink / Miasma Dots in Background
+      // 1. Background Dark Ink & Miasma Bokeh Orbs
       darkOrbs.forEach((orb) => {
         orb.y -= orb.vy;
-        const drift = Math.round(Math.sin(tick * 0.03 + orb.x) * 1);
-        if (orb.y < 2) {
-          orb.y = 94;
-          orb.x = 6 + Math.random() * 84;
+        const drift = Math.round(Math.sin(tick * 0.025 + orb.x * 0.1) * 2);
+        if (orb.y < 4) {
+          orb.y = 236;
+          orb.x = 10 + Math.random() * 220;
         }
-        px(orb.x + drift, orb.y, orb.size, orb.size, `rgba(10, 12, 16, ${orb.alpha})`);
+        pxCircle(orb.x + drift, orb.y, orb.r, `rgba(9, 11, 15, ${orb.alpha})`);
+        if (orb.r >= 3) {
+          pxCircle(orb.x + drift, orb.y, orb.r - 1, `rgba(5, 7, 10, ${Math.min(1, orb.alpha + 0.2)})`);
+        }
       });
 
-      const swayY = Math.round(Math.sin(tick * 0.05) * 1);
-      const wave1 = Math.round(Math.sin(tick * 0.09) * 2);
-      const wave2 = Math.round(Math.cos(tick * 0.08) * 2);
+      const swayY = Math.round(Math.sin(tick * 0.045) * 2);
+      const wave1 = Math.round(Math.sin(tick * 0.085) * 4);
+      const wave2 = Math.round(Math.cos(tick * 0.075) * 4);
 
-      // 2. Dark Billowing Black Cloak & Wide Sleeves (Matching Reference Silhouette)
-      // Left wide billowing sleeve
-      px(10, 44 + swayY, 22, 12, "#0d1015");
-      px(8,  48 + swayY, 18, 12, "#161b22");
-      px(12, 56 + swayY, 22, 14, "#090b0e");
-
-      // Main torso cloak & right sweeping cape edge
-      px(28, 38 + swayY, 36, 58, "#090b0e");
-      px(24, 58 + swayY, 44, 38, "#06080a");
-      px(64, 42 + swayY, 8,  54, "#0d1015");
-      px(68, 62 + swayY, 8,  34, "#090b0e");
-      px(72, 78 + swayY, 6,  18, "#06080a");
-      // Subtle cool rim-light highlights on cloak folds
-      px(10, 46 + swayY, 2, 10, "#2d3748");
-      px(30, 56 + swayY, 2, 26, "#1e293b");
-      px(63, 44 + swayY, 2, 34, "#1e293b");
-
-      // 3. Subaru's Shadowed Head & Spiky Black Hair (No Bandage!)
-      const hx = 39;
-      const hy = 13 + swayY;
-
-      // Spiky black hair silhouette
-      px(hx + 4,  hy + 0,  2, 3, "#090b0e");
-      px(hx + 8,  hy - 2,  3, 4, "#090b0e");
-      px(hx + 12, hy - 1,  3, 4, "#090b0e");
-      px(hx + 2,  hy + 3,  15, 7, "#090b0e");
-      px(hx + 0,  hy + 6,  3, 6, "#090b0e");
-      px(hx + 16, hy + 5,  3, 7, "#090b0e");
-
-      // Shadowed face (left half dimly lit grey, right half deep shadow)
-      px(hx + 3,  hy + 9,  12, 9, "#11141a");
-      px(hx + 3,  hy + 10, 6,  6, "#3b424c"); // Dim rim light on left cheek/brow
-      px(hx + 5,  hy + 17, 8,  2, "#090b0e");
-
-      // Jagged black bangs over forehead
-      px(hx + 3,  hy + 8,  2, 4, "#090b0e");
-      px(hx + 7,  hy + 8,  2, 4, "#090b0e");
-      px(hx + 11, hy + 8,  3, 7, "#090b0e"); // Right eye shrouded in hair shadow
-
-      // Glowing Crimson Left Eye & Jagged Red Energy Streak (Exact Reference Match!)
-      px(hx + 4,  hy + 12, 4, 2, "#f8fafc");
-      px(hx + 5,  hy + 12, 2, 2, "#ff1e38");
-      // Red energy trail streaking right across hair
-      px(hx + 7,  hy + 12, 4, 1, "#ff1e38");
-      px(hx + 11, hy + 11, 5, 1, "#ff1e38");
-      px(hx + 16, hy + 10, 5, 1, "#ff1e38");
-      px(hx + 21, hy + 11, 4, 1, "rgba(255, 30, 56, 0.65)");
-
-      // 4. Long Billowing Tan/Ochre Scarf (With Horizontal Glitch Slice!)
-      const scY = 31 + swayY;
-      // Neck wrap
-      px(34, scY,     26, 4, "#a66c33");
-      px(36, scY + 4, 24, 4, "#7c4d20");
-      px(38, scY + 1, 18, 2, "#c88a4b");
-
-      // Left flowing scarf tail (whipping up on the left like the image)
-      px(16, scY + 2,          18, 3, "#a66c33");
-      px(6,  scY + 1 + wave1,  12, 3, "#b87a3d");
-      px(4,  scY - 6 + wave1,  4,  8, "#a66c33");
-      px(6,  scY - 12 + wave1, 4,  7, "#8c5826");
-      px(10, scY - 16 + wave1, 3,  5, "#a66c33");
-
-      // Right flowing scarf tail (extending out to the right)
-      px(60, scY + 2,          16, 3, "#965f2b");
-      px(76, scY + wave2,      12, 4, "#b87a3d");
-      px(86, scY - 3 + wave2,  7,  5, "#965f2b");
-
-      // Horizontal VHS/Scanline Glitch Shift across the scarf line (from reference!)
-      const glitchShift = Math.sin(tick * 0.14) > 0.65 ? 2 : 1;
-      px(4 + glitchShift, scY + 2, 88, 1, "rgba(226, 232, 240, 0.35)");
-
-      // 5. Center Foreground Hand Extended Toward Viewer (Pale Rim-Lit Knuckles & Thumb)
-      const handLift = isFlipping && flipFrame < 14
-        ? -Math.round(Math.sin((flipFrame / 14) * Math.PI) * 3)
-        : 0;
-      const fx = 42;
-      const fy = 45 + swayY + handLift;
-
-      // Dark palm shadow & pale rim-lit fingers curled forward
-      px(fx - 1, fy + 2,  11, 14, "#090b0e");
-      // Curled fingers facing viewer (pale cyan-grey highlights + crimson shadow creases)
-      px(fx,     fy + 3,  4,  3, "#cbd5e1");
-      px(fx,     fy + 7,  4,  3, "#cbd5e1");
-      px(fx,     fy + 11, 4,  3, "#94a3b8");
-      px(fx + 4, fy + 4,  4,  3, "#64748b");
-      px(fx + 4, fy + 8,  4,  3, "#475569");
-      px(fx + 1, fy + 6,  6,  1, "#4c0519"); // Crease shadow
-      px(fx + 1, fy + 10, 6,  1, "#4c0519");
-
-      // Thumb poised on top ready to flick the coin upward
-      if (isFlipping && flipFrame < 12) {
-        px(fx + 2, fy - 3, 5, 4, "#e2e8f0"); // Thumb snapped up!
-      } else {
-        px(fx + 2, fy - 1, 5, 3, "#cbd5e1"); // Thumb cocked under coin
+      // 2. High-Detail Billowing Black Cloak & Wide Sleeves
+      // Left wide billowing sleeve (curved pixel taper)
+      for (let i = 0; i < 34; i++) {
+        const yPos = 108 + i + swayY;
+        const leftEdge = 24 - Math.round(Math.sin((i / 34) * Math.PI) * 8);
+        const width = 46 + Math.round(Math.sin((i / 34) * Math.PI) * 14);
+        px(leftEdge, yPos, width, 1, "#0d1015");
+        px(leftEdge, yPos, 3, 1, "#2c3540"); // Cool slate rim-light on sleeve edge
+        px(leftEdge + 12, yPos, 8, 1, "#181e26"); // Inner fabric fold
       }
 
-      // 6. Metallic Silver/Crimson Pixel Coin Perched on His Thumb
-      const coinX = fx + 1;
-      let coinY = fy - 7;
-      let coinH = 5;
+      // Main torso cloak & sweeping right cape flare
+      for (let i = 0; i < 146; i++) {
+        const yPos = 94 + i + swayY;
+        const leftX = 68 - Math.round(i * 0.06);
+        const rightX = 160 + Math.round(i * 0.24);
+        px(leftX, yPos, rightX - leftX, 1, "#080a0d");
+
+        // Dramatic slate/blue-grey anime shading folds on cloak
+        if (i > 20 && i < 120) {
+          px(leftX + 10, yPos, 6, 1, "#151a22");
+          px(rightX - 18, yPos, 8, 1, "#131820");
+          px(rightX - 3, yPos, 3, 1, "#2a333e"); // Right cape rim light
+        }
+      }
+      // 3. Detailed Shadowed Head & Tapered Spiky Hair (Exact Reference Silhouette)
+      const hx = 96;
+      const hy = 30 + swayY;
+
+      // Tapered spiky hair crown & side tufts
+      const spikes = new Array(
+        { x0: 14, y0: 14, x1: 6,  y1: 6,  w: 4 },
+        { x0: 18, y0: 10, x1: 14, y1: 0,  w: 5 },
+        { x0: 24, y0: 8,  x1: 23, y1: -4, w: 5 },
+        { x0: 30, y0: 9,  x1: 33, y1: -2, w: 5 },
+        { x0: 35, y0: 12, x1: 42, y1: 4,  w: 4 },
+        { x0: 10, y0: 20, x1: 0,  y1: 18, w: 4 },
+        { x0: 10, y0: 26, x1: -2, y1: 28, w: 4 },
+        { x0: 12, y0: 32, x1: 2,  y1: 36, w: 4 },
+        { x0: 38, y0: 20, x1: 48, y1: 18, w: 4 },
+        { x0: 39, y0: 27, x1: 49, y1: 29, w: 4 }
+      );
+      spikes.forEach((sp) => pxLine(hx + sp.x0, hy + sp.y0, hx + sp.x1, hy + sp.y1, sp.w, "#090b0e"));
+
+      // Main hair volume
+      px(hx + 10, hy + 8,  29, 18, "#090b0e");
+      px(hx + 8,  hy + 14, 33, 16, "#090b0e");
+      // Subtle slate highlights on hair crown
+      pxLine(hx + 16, hy + 8, hx + 14, hy + 3, 2, "#262d37");
+      pxLine(hx + 25, hy + 7, hx + 24, hy + 1, 2, "#262d37");
+
+      // Shadowed Anime Face & Jawline (No Bandage!)
+      for (let row = 0; row < 26; row++) {
+        const y = hy + 22 + row;
+        const inset = row > 14 ? Math.round((row - 14) * 0.9) : 0;
+        const w = 30 - inset * 2;
+        if (w > 0) {
+          px(hx + 10 + inset, y, w, 1, "#0d1015");
+          // Dim grey rim-lighting on left half of face (matching reference!)
+          if (w > 8) {
+            px(hx + 10 + inset, y, Math.max(2, Math.round(w * 0.42)), 1, "#39414a");
+          }
+        }
+      }
+
+      // Signature White Anime Forehead Light Reflections (3 vertical streaks between bangs!)
+      px(hx + 14, hy + 19, 3, 6, "#cbd5e1");
+      px(hx + 19, hy + 18, 3, 7, "#e2e8f0");
+      px(hx + 24, hy + 19, 2, 6, "#94a3b8");
+
+      // Jagged Black Hair Bangs Over Forehead & Shrouding Right Eye
+      pxLine(hx + 12, hy + 16, hx + 10, hy + 27, 3, "#090b0e");
+      pxLine(hx + 17, hy + 16, hx + 17, hy + 26, 2, "#090b0e");
+      pxLine(hx + 22, hy + 16, hx + 22, hy + 26, 2, "#090b0e");
+      pxLine(hx + 27, hy + 15, hx + 29, hy + 38, 11, "#090b0e"); // Deep shadow over right half
+
+      // Glowing Crimson Left Eye & Jagged Red Lightning Energy Trail!
+      px(hx + 13, hy + 29, 8, 4, "#f8fafc");
+      px(hx + 15, hy + 29, 4, 4, "#ff1e38");
+      px(hx + 16, hy + 30, 2, 2, "#ffffff"); // Hot white eye core
+
+      // Jagged Red Energy Streak slicing right across his hair (exact match to image!)
+      pxLine(hx + 19, hy + 30, hx + 31, hy + 27, 2, "#ff1e38");
+      pxLine(hx + 31, hy + 27, hx + 39, hy + 29, 2, "#ff1e38");
+      pxLine(hx + 39, hy + 29, hx + 53, hy + 25, 2, "#ff1e38");
+      pxLine(hx + 53, hy + 25, hx + 64, hy + 28, 1, "rgba(255, 30, 56, 0.7)");
+      pxLine(hx + 64, hy + 28, hx + 74, hy + 32, 1, "rgba(255, 30, 56, 0.35)");
+      // 4. Multi-Layered Billowing Tan/Ochre Scarf (With VHS Glitch Slice!)
+      const scY = 76 + swayY;
+
+      // Neck wrap folds with warm ochre highlights & deep brown shadows
+      px(84, scY,      68, 5, "#b87a3d");
+      px(82, scY + 5,  72, 6, "#965f2b");
+      px(86, scY + 11, 64, 5, "#6e4219");
+      // Draped highlight folds
+      pxLine(88, scY + 3, 144, scY + 6,  2, "#d19352");
+      pxLine(90, scY + 9, 140, scY + 12, 2, "#4f2e10");
+
+      // Left Flowing Scarf Tail (Whipping dramatically upward on the left)
+      for (let i = 0; i < 42; i++) {
+        const segX = 84 - i * 1.6;
+        const segY = scY + 4 + Math.sin(i * 0.14 + tick * 0.08) * 3 - (i > 22 ? (i - 22) * 1.35 : 0);
+        const thick = i > 32 ? 5 : 9;
+        px(segX, segY, 4, thick, i % 3 === 0 ? "#c88a4b" : "#9e6630");
+      }
+
+      // Right Flowing Scarf Tail (Sweeping wide out to the right edge)
+      for (let i = 0; i < 46; i++) {
+        const segX = 152 + i * 1.8;
+        const segY = scY + 6 + Math.cos(i * 0.11 + tick * 0.07) * 4 - (i > 18 ? (i - 18) * 0.75 : 0);
+        const thick = i > 34 ? 11 : 8;
+        px(segX, segY, 4, thick, i % 4 === 0 ? "#b87a3d" : "#875323");
+      }
+
+      // Signature Horizontal VHS Glitch Tear Slicing Across the Scarf!
+      const glitchAlpha = Math.sin(tick * 0.15) > 0.5 ? 0.52 : 0.28;
+      px(8, scY + 3, 224, 2, `rgba(226, 232, 240, ${glitchAlpha})`);
+      px(14, scY + 5, 212, 1, "rgba(15, 23, 42, 0.55)");
+
+      // 5. High-Detail Center Foreground Hand Extended Toward Viewer
+      const handLift = isFlipping && flipFrame < 15
+        ? -Math.round(Math.sin((flipFrame / 15) * Math.PI) * 7)
+        : 0;
+      const fx = 104;
+      const fy = 110 + swayY + handLift;
+
+      // Deep shadow backing of hand & wrist
+      px(fx - 2, fy + 4, 28, 36, "#080a0d");
+
+      // Detailed 4 Curled Fingers Facing Viewer (Pale cyan-white rim light + crimson shadow creases)
+      const fingerRows = new Array(0, 9, 18, 27);
+      fingerRows.forEach((offY, idx) => {
+        const w = 22 - idx * 2;
+        // Bright pale rim-light on left side of each curled finger
+        px(fx,      fy + 5 + offY, 10, 6, "#e2e8f0");
+        px(fx + 2,  fy + 6 + offY, 8,  4, "#cbd5e1");
+        // Mid-tone grey shading
+        px(fx + 10, fy + 6 + offY, 7,  5, "#64748b");
+        // Deep crimson/black shadow crease between fingers
+        px(fx + 1,  fy + 11 + offY, w, 2, "#3b0712");
+        px(fx + 14, fy + 6 + offY,  6, 6, "#0d1015");
+      });
+
+      // Detailed Thumb Poised on Top Ready to Flick the Coin
+      if (isFlipping && flipFrame < 13) {
+        // Thumb snapped upward!
+        px(fx + 4, fy - 7, 13, 10, "#080a0d");
+        px(fx + 5, fy - 6, 10, 8,  "#f1f5f9");
+        px(fx + 7, fy - 5, 6,  4,  "#cbd5e1");
+      } else {
+        // Thumb cocked horizontally right under the coin
+        px(fx + 4, fy - 2, 14, 7, "#080a0d");
+        px(fx + 5, fy - 1, 11, 5, "#e2e8f0");
+        px(fx + 7, fy,     7,  3, "#94a3b8");
+      }
+      // 6. High-Detail Metallic Silver/Crimson Pixel Coin
+      const coinX = fx + 3;
+      let coinY = fy - 15;
+      let coinH = 12;
       let showHeads = currentOutcome === "heads";
 
       if (isFlipping) {
         flipFrame++;
         const progress = flipFrame / FLIP_DURATION;
-        // Coin launches high up in front of him
-        const arcHeight = Math.sin(progress * Math.PI) * 30;
-        coinY = (fy - 7) - arcHeight;
+        // Dramatic parabolic launch high into the grey sky
+        const arcHeight = Math.sin(progress * Math.PI) * 74;
+        coinY = (fy - 15) - arcHeight;
 
         const spinWave = Math.cos(progress * Math.PI * 12);
-        coinH = Math.max(2, Math.round(Math.abs(spinWave) * 6));
+        coinH = Math.max(3, Math.round(Math.abs(spinWave) * 12));
         showHeads = spinWave >= 0;
 
-        if (flipFrame % 3 === 0) {
-          px(coinX + 3, coinY + coinH + 1, 1, 1, showHeads ? "#f8fafc" : "#ff1e38");
+        // Motion sparkle trail while coin is spinning in air
+        if (flipFrame % 2 === 0) {
+          px(coinX + 7, coinY + coinH + 2, 2, 2, showHeads ? "#ffffff" : "#ff1e38");
         }
 
         if (flipFrame >= FLIP_DURATION) {
@@ -369,22 +448,26 @@
         }
       }
 
-      const drawY = Math.round(coinY + (5 - coinH) * 0.5);
+      const drawY = Math.round(coinY + (12 - coinH) * 0.5);
       const rimCol = showHeads ? "#f8fafc" : "#ff1e38";
-      const fillCol = showHeads ? "#64748b" : "#881337";
+      const midCol = showHeads ? "#94a3b8" : "#9f1239";
+      const coreCol = showHeads ? "#475569" : "#4c0519";
 
-      px(coinX + 1, drawY - 1, 5, coinH + 2, "#090b0e");
-      px(coinX,     drawY,     7, coinH,     "#090b0e");
-      px(coinX + 1, drawY,     5, coinH,     rimCol);
-      if (coinH >= 4) {
-        px(coinX + 2, drawY + 1, 3, coinH - 2, fillCol);
+      // Crisp 16-pixel-wide coin with metallic specular highlights
+      px(coinX + 3, drawY - 1, 10, coinH + 2, "#080a0d");
+      px(coinX + 1, drawY,     14, coinH,     "#080a0d");
+      px(coinX + 2, drawY,     12, coinH,     rimCol);
+      if (coinH >= 6) {
+        px(coinX + 3, drawY + 1, 10, coinH - 2, midCol);
+        px(coinX + 5, drawY + 2, 6,  coinH - 4, coreCol);
+        // Specular glint on top-left edge of coin
+        px(coinX + 3, drawY + 1, 3, 2, "#ffffff");
       }
 
       requestAnimationFrame(drawOboreruSubaru);
     }
 
     drawOboreruSubaru();
-
     const WRATH_PROMPTS = new Array(
       "THE COIN DECIDES...",
       "AGAIN...",
@@ -406,4 +489,3 @@
   </script>
 </body>
 </html>
-
