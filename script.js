@@ -2194,8 +2194,42 @@ if (unflipPageBtn && mainVaultContainer && vaultBackside) {
   });
 }
 // ==========================================
-// 8. LORE OF BOB // PIXEL MEMORY ARCHIVE
+// 8. LORE OF BOB // PIXEL MEMORY ARCHIVE & ZOONUS DEBT
 // ==========================================
+const INITIAL_MARS_DEBT = 2000000;
+let bobMarsDebt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt"), 10);
+if (Number.isNaN(bobMarsDebt) || bobMarsDebt < 0) {
+  bobMarsDebt = INITIAL_MARS_DEBT;
+}
+
+function payDownBobDebt(amount) {
+  bobMarsDebt = Math.max(0, bobMarsDebt - amount);
+  localStorage.setItem("dd3vv_bob_zoonus_debt", String(bobMarsDebt));
+  refreshBobDebtUI();
+}
+
+function refreshBobDebtUI() {
+  const debtBox = document.getElementById("bobDebtBox");
+  const debtAmountEl = document.getElementById("bobDebtAmount");
+  const debtFillEl = document.getElementById("bobDebtFill");
+  const debtHintEl = document.getElementById("bobDebtHint");
+  if (!debtAmountEl || !debtFillEl) return;
+
+  const paid = INITIAL_MARS_DEBT - bobMarsDebt;
+  const pct = Math.min(100, Math.round((paid / INITIAL_MARS_DEBT) * 100));
+  debtFillEl.style.width = pct + "%";
+
+  if (bobMarsDebt === 0) {
+    debtAmountEl.textContent = "0 ZN [PAID IN FULL]";
+    if (debtBox) debtBox.classList.add("cleared");
+    if (debtHintEl) debtHintEl.textContent = "MARS DEBT CLEARED! BOB'S FAMILY IS SAFE!";
+  } else {
+    debtAmountEl.textContent = bobMarsDebt.toLocaleString() + " ZN";
+    if (debtBox) debtBox.classList.remove("cleared");
+    if (debtHintEl) debtHintEl.textContent = "LET BOB STEAL VAULT CARDS (-125K ZN) OR RUSTED DRONES (-250K ZN)";
+  }
+}
+
 const bobLoreBtn = document.getElementById("bobLoreBtn");
 const bobLoreModal = document.getElementById("bobLoreModal");
 const bobLoreClose = document.getElementById("bobLoreClose");
@@ -2207,7 +2241,6 @@ const bobLoreText = document.getElementById("bobLoreText");
 const bobLoreDots = document.getElementById("bobLoreDots");
 const bobLoreCanvas = document.getElementById("bobLoreCanvas");
 const lCtx = bobLoreCanvas ? bobLoreCanvas.getContext("2d") : null;
-
 const BOB_LORE_CHAPTERS = new Array(
   {
     tag: "LOG 01 // MARS COLONY",
@@ -2232,7 +2265,7 @@ const BOB_LORE_CHAPTERS = new Array(
   {
     tag: "LOG 05 // THE SALVAGE MISSION",
     title: "WHY HE STEALS PAGES & SCRAP",
-    html: "Though his radio is dead, Bob's mini-saucer cargo chute can still warp physical matter back to Mars. Every <strong>vault page</strong> he shrinks and every <strong>rusted drone</strong> he steals is sent home to pay down his <strong>2,000,000 Zoonus</strong> debt—one piece closer to seeing his family again."
+    html: "Though his radio is dead, Bob's mini-saucer cargo chute can still warp physical matter back to Mars. Every <strong>vault page</strong> he shrinks (-125,000 ZN) and every <strong>rusted drone</strong> he steals (-250,000 ZN) is sent home to pay down his <strong>2,000,000 Zoonus</strong> debt."
   }
 );
 
@@ -2284,9 +2317,9 @@ function updateLoreChapter() {
     bobLoreNext.textContent = loreIndex === BOB_LORE_CHAPTERS.length - 1 ? "DONE" : "NEXT >";
   }
   renderLoreDots();
+  refreshBobDebtUI();
   playLoreChime(loreIndex);
 }
-
 function lpx(x, y, w, h, color) {
   if (!lCtx) return;
   lCtx.fillStyle = color;
@@ -2298,7 +2331,6 @@ function drawBobLoreScene() {
   lCtx.clearRect(0, 0, 320, 140);
   loreTick++;
 
-  // Starfield backdrop (160x70 logical pixel grid)
   lpx(0, 0, 160, 70, "#04060d");
   for (let s = 0; s < 18; s++) {
     const sx = (s * 29 + 11) % 156;
@@ -2308,44 +2340,38 @@ function drawBobLoreScene() {
   }
 
   if (loreIndex === 0) {
-    // SCENE 1: Peaceful Mars family under twin moons
     lpx(122, 10, 10, 10, "#fde047");
     lpx(138, 16, 5, 5, "#94a3b8");
     lpx(0, 48, 160, 22, "#9a3412");
     lpx(0, 52, 160, 18, "#7c2d12");
 
-    // Martian dome house
     lpx(18, 34, 28, 14, "rgba(0, 240, 255, 0.25)");
     lpx(22, 30, 20, 4, "rgba(0, 240, 255, 0.38)");
     lpx(16, 47, 32, 2, "#475569");
 
-    // Bob, Wife & Son holding hands
     const bobWave = Math.floor(loreTick / 18) % 2;
-    // Bob
     lpx(66, 36, 6, 5, "#00ff9d");
     lpx(67, 38, 1, 1, "#04060b");
     lpx(70, 38, 1, 1, "#04060b");
     lpx(66, 41, 6, 7, "#1e293b");
     lpx(64, 41 - bobWave, 2, 3, "#00ff9d");
-    // Wife
+
     lpx(78, 37, 6, 5, "#34d399");
     lpx(77, 36, 8, 2, "#ff2a85");
     lpx(78, 42, 6, 6, "#be185d");
-    // Son with intact starship toy
+
     lpx(89, 41, 4, 4, "#00ff9d");
     lpx(89, 45, 4, 3, "#0284c7");
     lpx(94, 42 - bobWave, 4, 2, "#facc15");
 
-    // Floating pixel heart
     const hy = 26 - Math.round(Math.sin(loreTick * 0.08) * 2);
     lpx(76, hy, 2, 2, "#ff2a85");
     lpx(80, hy, 2, 2, "#ff2a85");
     lpx(75, hy + 1, 8, 2, "#ff2a85");
     lpx(77, hy + 3, 4, 2, "#ff2a85");
-  } else if (loreIndex === 1) {
-    // SCENE 2: 2,000,000 Zoonus debt & leaving Mars
+  }
+  else if (loreIndex === 1) {
     lpx(0, 54, 160, 16, "#7c2d12");
-    // Red Debt Hologram Banner
     lpx(14, 12, 64, 22, "rgba(255, 42, 85, 0.16)");
     lpx(14, 12, 64, 1, "#ff2a55");
     lpx(14, 33, 64, 1, "#ff2a55");
@@ -2353,28 +2379,22 @@ function drawBobLoreScene() {
     lCtx.font = "bold 13px monospace";
     lCtx.fillText("DEBT: 2,000,000 ZN", 36, 52);
 
-    // Bob's UFO lifting off into space
     const liftY = 26 + Math.round(Math.sin(loreTick * 0.1) * 3);
     lpx(108, liftY - 6, 12, 6, "rgba(0, 240, 255, 0.35)");
     lpx(111, liftY - 4, 6, 4, "#00ff9d");
     lpx(102, liftY, 24, 4, "#94a3b8");
-    lpx(110, liftY + 4, 8, 3, tick % 4 < 2 ? "#00f0ff" : "#ff2a85");
+    lpx(110, liftY + 4, 8, 3, loreTick % 4 < 2 ? "#00f0ff" : "#ff2a85");
 
-    // Wife & son waving from surface
     lpx(42, 44, 5, 10, "#34d399");
     lpx(50, 47, 4, 7, "#00ff9d");
   } else if (loreIndex === 2) {
-    // SCENE 3: System glitch rift & fried comm device
     const glitchX = Math.round((Math.random() - 0.5) * 6);
-    // Cyan/Magenta glitch portal
     for (let r = 0; r < 6; r++) {
       lpx(72 + glitchX + (r % 2 === 0 ? -3 : 3), 10 + r * 8, 18, 4, r % 2 === 0 ? "#00f0ff" : "#ff2a85");
     }
-    // Bob spinning inside rift
     lpx(76 + glitchX, 28, 10, 8, "#00ff9d");
     lpx(72 + glitchX, 34, 18, 3, "#64748b");
 
-    // Broken comm-link icon with red X
     lpx(22, 24, 14, 20, "#1e293b");
     lpx(28, 18, 2, 6, "#94a3b8");
     lpx(24, 27, 10, 8, "#04060b");
@@ -2386,27 +2406,22 @@ function drawBobLoreScene() {
     lCtx.fillText("COMM LOST", 34, 104);
   }
   else if (loreIndex === 3) {
-    // SCENE 4: Drone crashing into Bob & shattering his son's starship toy
     const clash = Math.round(Math.sin(loreTick * 0.14) * 3);
-    // Bob's cracked UFO on left
     lpx(34 - clash, 22, 14, 7, "rgba(148, 163, 184, 0.25)");
     lpx(38 - clash, 24, 6, 5, "#00ff9d");
     lpx(39 - clash, 26, 2, 2, "#ff2a55");
     lpx(42 - clash, 26, 2, 2, "#ff2a55");
     lpx(29 - clash, 29, 24, 4, "#64748b");
 
-    // Drone ramming from right
     lpx(96 + clash, 24, 26, 3, "#94a3b8");
     lpx(102 + clash, 22, 14, 6, "#475569");
     lpx(107 + clash, 24, 4, 3, "#ff2a55");
     lpx(92 + clash, 20, 10, 2, "#e2e8f0");
     lpx(116 + clash, 20, 10, 2, "#e2e8f0");
 
-    // Impact sparks
     lpx(74, 24 + (loreTick % 4), 4, 4, "#ffdd00");
     lpx(70, 29 - (loreTick % 3), 3, 3, "#ff2a55");
 
-    // Shattered starship toy falling in pieces
     const fallY = 44 + (loreTick % 16);
     lpx(66, fallY, 5, 3, "#facc15");
     lpx(76, fallY + 3, 4, 2, "#facc15");
@@ -2415,26 +2430,19 @@ function drawBobLoreScene() {
     lCtx.font = "bold 12px monospace";
     lCtx.fillText("SON'S TOY: SHATTERED", 92, 128);
   } else if (loreIndex === 4) {
-    // SCENE 5: Mini-saucer beaming rusted drone & card back toward Mars
-    // Mars in top-right corner
     lpx(126, 8, 22, 22, "#c2410c");
     lpx(130, 12, 14, 14, "#9a3412");
 
-    // Mini-saucer hovering
     const hover = Math.round(Math.sin(loreTick * 0.1) * 2);
     lpx(46, 16 + hover, 14, 6, "rgba(0, 240, 255, 0.35)");
     lpx(50, 18 + hover, 6, 4, "#00ff9d");
     lpx(40, 22 + hover, 26, 5, "#ff2a85");
 
-    // Tractor beam lifting rusted drone & vault card
     lpx(46, 27 + hover, 14, 28, "rgba(0, 255, 157, 0.25)");
     const cargoY = 46 - (loreTick % 18);
-    // Shrunken rusted drone
     lpx(48, cargoY, 10, 4, "#7c3f26");
-    // Shrunken vault card
     lpx(50, cargoY + 7, 6, 5, "#00f0ff");
 
-    // Dotted warp trail to Mars
     for (let d = 0; d < 5; d++) {
       if ((loreTick + d * 4) % 20 < 12) {
         lpx(72 + d * 10, 20 - d * 2, 4, 2, "#00ff9d");
@@ -2444,13 +2452,13 @@ function drawBobLoreScene() {
 
   loreRaf = requestAnimationFrame(drawBobLoreScene);
 }
-
 function openBobLoreModal() {
   if (!bobLoreModal) return;
   loreIndex = 0;
   bobLoreModal.classList.add("open");
   bobLoreModal.setAttribute("aria-hidden", "false");
   updateLoreChapter();
+  refreshBobDebtUI();
   cancelAnimationFrame(loreRaf);
   drawBobLoreScene();
 }
@@ -2507,3 +2515,5 @@ window.addEventListener("keydown", (e) => {
     closeBobLoreModal();
   }
 });
+
+refreshBobDebtUI();
