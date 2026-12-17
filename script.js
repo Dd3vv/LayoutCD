@@ -108,7 +108,7 @@ function play8BitHeal() {
   try {
     initAudio();
     const now = audioCtx.currentTime;
-    const notes = [440, 554.37, 659.25, 880, 1108.73];
+    const notes = new Array(440, 554.37, 659.25, 880, 1108.73);
     notes.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -173,10 +173,10 @@ const ufoCounterText = document.getElementById("ufoCounterText");
 const bobCountEl = document.getElementById("bobCount");
 const bobSpeechEl = document.getElementById("bobSpeech");
 
-const BOB_HURT_QUOTES = [
+const BOB_HURT_QUOTES = new Array(
   "OUCH!", "YOUCH!", "OW!", "HEY!!", "STOP THAT!",
   "MY DOME!", "ZAP?!", "OOF!", "NOT COOL!", "BZZZT!"
-];
+);
 let speechTimer = null;
 
 function bobSay(text, mood = "hurt", duration = 950) {
@@ -291,42 +291,103 @@ let healBeamTimer = 0;
 let explosionParticles = [];
 let healParticles = [];
 
-// 50-Hit Mini-Saucer & Card Abduction State
+// 50-Hit Flying Mini-Saucer & Card Shrink Abduction State
 let miniPodHitsRemaining = 0;
-let miniPodTimer = 0;
 let abductedCard = null;
 let podLaunchProgress = 0;
+let podActive = false;
+let podPhase = "idle"; // "flying_to_card" | "shrinking" | "returning"
+let podX = 0;
+let podY = 0;
+let podVx = 0;
+let podVy = 0;
+let podScaleProgress = 0;
+let podHitFlash = 0;
+
+function clearAbductedCardStyles(card) {
+  if (!card) return;
+  card.classList.remove("bob-abducted");
+  card.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease";
+  card.style.transform = "";
+  card.style.boxShadow = "";
+  card.style.borderColor = "";
+  card.style.zIndex = "";
+  card.style.opacity = "";
+  setTimeout(() => {
+    if (card) card.style.transition = "";
+  }, 500);
+}
 
 function startMiniPodAbduction() {
   ufoState = "mini_pod";
   miniPodHitsRemaining = 5;
-  miniPodTimer = 320;
   podLaunchProgress = 0;
+  podScaleProgress = 0;
+  podHitFlash = 0;
   playPodDeploySound();
   bobSay("ENOUGH!! ESCAPE POD!", "hurt", 1600);
 
+  if (ufoCanvas) {
+    const uRect = ufoCanvas.getBoundingClientRect();
+    podX = uRect.left + uRect.width * 0.5;
+    podY = uRect.top + 22;
+  } else {
+    podX = window.innerWidth * 0.7;
+    podY = 60;
+  }
+  podVx = 0;
+  podVy = 0;
+
   const cards = Array.from(document.querySelectorAll(".card"));
   if (cards.length > 0) {
-    if (abductedCard) abductedCard.classList.remove("bob-abducted");
-    abductedCard = cards[Math.floor(Math.random() * cards.length)];
+    if (abductedCard) clearAbductedCardStyles(abductedCard);
+
+    const visibleCards = cards.filter((c) => {
+      const r = c.getBoundingClientRect();
+      return r.bottom > 80 && r.top < window.innerHeight - 40;
+    });
+    const pool = visibleCards.length > 0 ? visibleCards : cards;
+    abductedCard = pool[Math.floor(Math.random() * pool.length)];
     abductedCard.classList.add("bob-abducted");
+    abductedCard.style.position = "relative";
+    abductedCard.style.zIndex = "50";
+    abductedCard.style.transition = "none";
+    abductedCard.style.borderColor = "#00ff9d";
+    abductedCard.style.boxShadow = "0 20px 42px rgba(0, 255, 157, 0.35), 0 0 26px rgba(0, 240, 255, 0.45)";
   }
+
+  podActive = true;
+  podPhase = "flying_to_card";
 }
 
 function endMiniPodAbduction(wasDefeated) {
   if (abductedCard) {
-    abductedCard.classList.remove("bob-abducted");
+    clearAbductedCardStyles(abductedCard);
     abductedCard = null;
   }
+  podActive = false;
+  podPhase = "idle";
   ufoState = "hover";
   miniPodHitsRemaining = 0;
-  miniPodTimer = 0;
+  podScaleProgress = 0;
+
   if (wasDefeated) {
     play8BitHeal();
     bobSay("POD OVERLOADED!!", "hurt", 1400);
     spawnExplosion(30, 14);
+    if (typeof droneShockwaves !== "undefined") {
+      droneShockwaves.push({
+        x: podX,
+        y: podY,
+        radius: 8,
+        speed: 5.5,
+        alpha: 0.95,
+        color: "#ff2a85",
+        width: 3
+      });
+    }
   } else {
-    bobSay("HEHE... NEXT TIME!", "heal", 1300);
+    bobSay("HEHE... NICE VAULT!", "heal", 1500);
   }
 }
 
@@ -336,7 +397,7 @@ function px(x, y, w, h, color) {
 }
 
 function spawnExplosion(cx, cy) {
-  const colors = ["#ff1a40", "#ff7700", "#ffdd00", "#ffffff", "#00ff9d"];
+  const colors = new Array("#ff1a40", "#ff7700", "#ffdd00", "#ffffff", "#00ff9d");
   for (let i = 0; i < 46; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 0.8 + Math.random() * 3.2;
@@ -353,7 +414,7 @@ function spawnExplosion(cx, cy) {
 }
 
 function spawnHealSparkles(cx, cy) {
-  const colors = ["#00f0ff", "#38bdf8", "#ffffff", "#7dd3fc"];
+  const colors = new Array("#00f0ff", "#38bdf8", "#ffffff", "#7dd3fc");
   for (let i = 0; i < 36; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 0.5 + Math.random() * 2.2;
@@ -376,9 +437,11 @@ function triggerLaser(isMega) {
 
   if (isMega) {
     if (abductedCard) {
-      abductedCard.classList.remove("bob-abducted");
+      clearAbductedCardStyles(abductedCard);
       abductedCard = null;
     }
+    podActive = false;
+    podPhase = "idle";
     ufoWidget.classList.add("mega-flash");
     setTimeout(() => ufoWidget.classList.remove("mega-flash"), 450);
     ufoState = "crashing";
@@ -389,7 +452,7 @@ function triggerLaser(isMega) {
   for (let i = 0; i < sparkCount; i++) {
     sparks.push({
       x: laserTargetX + (isMega ? (Math.random() - 0.5) * 8 : 0),
-      y: (ufoState === "mini_pod" ? 10 : 22) + Math.round(ufoOffsetY),
+      y: 22 + Math.round(ufoOffsetY),
       vx: (Math.random() - 0.5) * (isMega ? 4.2 : 2.8),
       vy: (Math.random() - 0.8) * (isMega ? 3.8 : 2.5),
       life: 14 + Math.floor(Math.random() * 10)
@@ -407,10 +470,6 @@ function drawBobUFO() {
 
   if (ufoState === "mini_pod") {
     podLaunchProgress = Math.min(1, podLaunchProgress + 0.06);
-    miniPodTimer--;
-    if (miniPodTimer <= 0) {
-      endMiniPodAbduction(false);
-    }
   } else if (ufoState === "crashing") {
     ufoOffsetY += 1.25;
     ufoTilt = Math.round(Math.sin(tick * 0.5) * 4);
@@ -481,7 +540,7 @@ function drawBobUFO() {
     const shakeX = hitTimer > 0 && ufoState !== "mini_pod" ? (hitTimer % 2 === 0 ? -2 : 2) : 0;
     const shakeY = hitTimer > 0 && ufoState !== "mini_pod" ? -1 : 0;
 
-    const mothershipDrop = ufoState === "mini_pod" ? Math.round(podLaunchProgress * 11) : 0;
+    const mothershipDrop = ufoState === "mini_pod" ? Math.round(podLaunchProgress * 10) : 0;
     const ox = 18 + shakeX + ufoTilt;
     const oy = 7 + hoverY + shakeY + Math.round(ufoOffsetY) + mothershipDrop;
 
@@ -589,36 +648,6 @@ function drawBobUFO() {
       px(ox + 19, oy + 14, 2, 1, lp === 3 ? "#00f0ff" : "#00ff9d");
     }
 
-    // Mini Escape Pod Saucer (50-Hit Boss Mode)
-    if (ufoState === "mini_pod") {
-      const podShake = hitTimer > 0 ? (hitTimer % 2 === 0 ? -2 : 2) : 0;
-      const podHoverX = Math.round(Math.sin(tick * 0.14) * 5) + podShake;
-      const podHoverY = Math.round(Math.cos(tick * 0.18) * 1.5);
-      const px0 = 23 + podHoverX;
-      const py0 = 3 + podHoverY;
-
-      px(px0 + 4, py0 + 0, 6, 1, "rgba(255, 42, 133, 0.75)");
-      px(px0 + 3, py0 + 1, 8, 4, "rgba(255, 42, 133, 0.32)");
-      px(px0 + 4, py0 + 1, 2, 1, "#ffffff");
-
-      px(px0 + 5, py0 + 2, 4, 2, "#00ff9d");
-      px(px0 + 5, py0 + 3, 1, 1, "#ff2a55");
-      px(px0 + 8, py0 + 3, 1, 1, "#ff2a55");
-
-      const podHull = hitTimer > 0 ? "#ffffff" : "#ff2a85";
-      px(px0 + 2, py0 + 5, 10, 1, "#fda4af");
-      px(px0 + 0, py0 + 6, 14, 2, podHull);
-      px(px0 + 2, py0 + 8, 10, 1, "#881337");
-
-      px(px0 + 2, py0 + 7, 1, 1, tick % 6 < 3 ? "#00ff9d" : "#00f0ff");
-      px(px0 + 6, py0 + 7, 2, 1, "#ffffff");
-      px(px0 + 11, py0 + 7, 1, 1, tick % 6 < 3 ? "#00f0ff" : "#00ff9d");
-
-      const beamPulse = 0.25 + Math.abs(Math.sin(tick * 0.2)) * 0.35;
-      px(px0 + 5, py0 + 9, 4, 2, `rgba(0, 255, 157, ${beamPulse})`);
-      px(px0 + 4, py0 + 11, 6, 3, `rgba(0, 255, 157, ${beamPulse * 0.7})`);
-    }
-
     // Blue Healing Ray
     if (ufoState === "healing" && healBeamTimer > 0) {
       const beamAlpha = Math.min(0.68, healBeamTimer / 28);
@@ -629,12 +658,12 @@ function drawBobUFO() {
     }
   }
 
-  // Red Laser Beam
-  if (laserTimer > 0) {
+  // Red Laser Beam (only on mothership when not in mini_pod flight)
+  if (laserTimer > 0 && ufoState !== "mini_pod") {
     const startX = 30;
     const startY = 47;
     const endX = laserTargetX;
-    const endY = ufoState === "mini_pod" ? 10 : Math.min(40, 22 + Math.round(ufoOffsetY));
+    const endY = Math.min(40, 22 + Math.round(ufoOffsetY));
     const steps = Math.max(1, startY - endY);
 
     for (let s = 0; s <= steps; s++) {
@@ -705,8 +734,8 @@ function registerBobHit(fromDroneRam = false) {
     triggerLaser(true);
   } else if (ufoState === "mini_pod") {
     miniPodHitsRemaining--;
+    podHitFlash = 8;
     play8BitLaser(false);
-    triggerLaser(false);
     if (miniPodHitsRemaining <= 0) {
       endMiniPodAbduction(true);
     } else {
@@ -770,13 +799,14 @@ async function trackVaultVisitor() {
 
 trackVaultVisitor();
 // ==========================================
-// 6. QUADCOPTER DRONE, DOGFIGHT & TRACTOR BEAM
+// 6. QUADCOPTER DRONE, DOGFIGHT & FLYING HEIST
 // ==========================================
 const droneBar = document.getElementById("droneBar");
 const dronePowerBtn = document.getElementById("dronePowerBtn");
 const droneHullInput = document.getElementById("droneHullColor");
 const droneLedInput = document.getElementById("droneLedColor");
 const droneLedToggle = document.getElementById("droneLedToggle");
+const bobFireToggle = document.getElementById("bobFireToggle");
 
 const dCanvas = document.createElement("canvas");
 dCanvas.id = "droneOverlayCanvas";
@@ -799,6 +829,7 @@ resizeDroneCanvas();
 
 let droneOn = false;
 let droneLedOn = true;
+let bobCanShootDrone = false;
 let hullColor = droneHullInput ? droneHullInput.value : "#94a3b8";
 let ledColor = droneLedInput ? droneLedInput.value : "#ff2a55";
 
@@ -881,7 +912,7 @@ function triggerDroneBlast(x, y) {
   droneShockwaves.push({ x, y, radius: 8, speed: 6.5, alpha: 1.0, color: "#ffffff", width: 4 });
   droneShockwaves.push({ x, y, radius: 4, speed: 4.8, alpha: 0.9, color: "#ff2a55", width: 2.5 });
 
-  const parts = [
+  const parts = new Array(
     { w: 18, h: 4, color: hullColor },
     { w: 16, h: 4, color: hullColor },
     { w: 22, h: 2, color: "#e2e8f0" },
@@ -889,7 +920,7 @@ function triggerDroneBlast(x, y) {
     { w: 10, h: 8, color: hullColor },
     { w: 12, h: 3, color: "#334155" },
     { w: 6, h: 6, color: ledColor }
-  ];
+  );
 
   parts.forEach((pt) => {
     const angle = Math.random() * Math.PI * 2;
@@ -909,7 +940,7 @@ function triggerDroneBlast(x, y) {
     });
   });
 
-  const fireColors = ["#ffffff", "#ffea00", "#ff7700", "#ff2a55", "#00f0ff"];
+  const fireColors = new Array("#ffffff", "#ffea00", "#ff7700", "#ff2a55", "#00f0ff");
   for (let i = 0; i < 65; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 1.5 + Math.random() * 9.5;
@@ -963,6 +994,17 @@ window.addEventListener("touchmove", (e) => {
   }
 }, { passive: true });
 
+// Click/tap anywhere on the flying mini-saucer to shoot it
+window.addEventListener("pointerdown", (e) => {
+  if (podActive && ufoState === "mini_pod") {
+    const dist = Math.hypot(e.clientX - podX, e.clientY - podY);
+    if (dist <= 52) {
+      e.stopPropagation();
+      registerBobHit(false);
+    }
+  }
+});
+
 if (dronePowerBtn) {
   dronePowerBtn.addEventListener("click", () => {
     droneOn = !droneOn;
@@ -991,6 +1033,17 @@ if (droneLedToggle) {
   });
 }
 
+if (bobFireToggle) {
+  bobFireToggle.addEventListener("click", () => {
+    bobCanShootDrone = !bobCanShootDrone;
+    bobFireToggle.textContent = bobCanShootDrone ? "BOB FIRE: ON" : "BOB FIRE: OFF";
+    bobFireToggle.classList.toggle("active", bobCanShootDrone);
+    if (!bobCanShootDrone) {
+      bobPlasmaBolts = [];
+    }
+  });
+}
+
 function shadeHex(hex, percent) {
   const num = parseInt(hex.replace("#", ""), 16);
   const amt = Math.round(2.55 * percent);
@@ -1002,42 +1055,159 @@ function shadeHex(hex, percent) {
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
-  // 1. Full-Screen Tractor Beam from Bob's Mini-Saucer to Abducted Card
-  if (ufoState === "mini_pod" && abductedCard && ufoCanvas) {
-    const uRect = ufoCanvas.getBoundingClientRect();
+  // 1. FLYING MINI-SAUCER HEIST & CARD SHRINK ABDUCTION
+  if (podActive && ufoState === "mini_pod" && abductedCard) {
+    const uRect = ufoCanvas ? ufoCanvas.getBoundingClientRect() : { left: window.innerWidth * 0.7, top: 30, width: 120 };
+    const homeX = uRect.left + uRect.width * 0.5;
+    const homeY = uRect.top + 22;
+
     const cRect = abductedCard.getBoundingClientRect();
-    const startX = uRect.left + uRect.width * 0.5;
-    const startY = uRect.top + 28;
-    const cardCenterX = cRect.left + cRect.width * 0.5;
-    const cardTopY = cRect.top + 8;
+    const cardNaturalX = cRect.left + cRect.width * 0.5;
+    const cardNaturalY = cRect.top + cRect.height * 0.5;
 
-    const pulse = 0.16 + Math.abs(Math.sin(rotorTick * 0.12)) * 0.14;
-    const grad = dCtx.createLinearGradient(startX, startY, cardCenterX, cardTopY);
-    grad.addColorStop(0, `rgba(0, 255, 157, ${pulse + 0.25})`);
-    grad.addColorStop(1, `rgba(0, 240, 255, ${pulse * 0.4})`);
+    if (podPhase === "flying_to_card") {
+      const destX = cardNaturalX;
+      const destY = Math.max(70, cRect.top - 52);
+      const dx = destX - podX;
+      const dy = destY - podY;
+      podVx = podVx * 0.85 + dx * 0.025;
+      podVy = podVy * 0.85 + dy * 0.025;
+      podX += podVx;
+      podY += podVy;
 
-    dCtx.save();
-    dCtx.fillStyle = grad;
-    dCtx.beginPath();
-    dCtx.moveTo(startX - 8, startY);
-    dCtx.lineTo(startX + 8, startY);
-    dCtx.lineTo(cRect.right - 16, cardTopY);
-    dCtx.lineTo(cRect.left + 16, cardTopY);
-    dCtx.closePath();
-    dCtx.fill();
+      if (Math.hypot(dx, dy) < 26) {
+        podPhase = "shrinking";
+        bobSay("SHRINK BEAM ACTIVATED!", "hurt", 1300);
+      }
+    } else if (podPhase === "shrinking") {
+      const hoverX = cardNaturalX + Math.sin(rotorTick * 0.14) * 8;
+      const hoverY = Math.max(70, cRect.top - 52) + Math.cos(rotorTick * 0.16) * 3;
+      podX += (hoverX - podX) * 0.15;
+      podY += (hoverY - podY) * 0.15;
+      podVx = (hoverX - podX) * 0.2;
 
-    for (let r = 0; r < 4; r++) {
-      const t = ((rotorTick * 0.02 + r * 0.25) % 1);
-      const rx = startX + (cardCenterX - startX) * t;
-      const ry = startY + (cardTopY - startY) * t;
-      const rw = 10 + t * (cRect.width * 0.42);
-      dCtx.strokeStyle = `rgba(0, 255, 157, ${(1 - t) * 0.65})`;
+      podScaleProgress = Math.min(1, podScaleProgress + 0.0075);
+
+      const currentScale = 1 - podScaleProgress * 0.84;
+      const pullY = -podScaleProgress * 65;
+      const wobble = Math.sin(rotorTick * 0.25) * (2.5 * (1 - podScaleProgress));
+      abductedCard.style.transform = `translate(0px, ${pullY}px) scale(${currentScale}) rotate(${wobble}deg)`;
+
+      const beamHalfW = (cRect.width * 0.48) * currentScale + 12;
+      const beamBottomY = cRect.top + 10;
+      const beamPulse = 0.22 + Math.abs(Math.sin(rotorTick * 0.18)) * 0.18;
+
+      const grad = dCtx.createLinearGradient(podX, podY + 12, podX, beamBottomY);
+      grad.addColorStop(0, `rgba(0, 255, 157, ${beamPulse + 0.35})`);
+      grad.addColorStop(1, `rgba(0, 240, 255, ${beamPulse * 0.5})`);
+
+      dCtx.save();
+      dCtx.fillStyle = grad;
+      dCtx.beginPath();
+      dCtx.moveTo(podX - 10, podY + 12);
+      dCtx.lineTo(podX + 10, podY + 12);
+      dCtx.lineTo(podX + beamHalfW, beamBottomY);
+      dCtx.lineTo(podX - beamHalfW, beamBottomY);
+      dCtx.closePath();
+      dCtx.fill();
+
+      for (let r = 0; r < 3; r++) {
+        const t = 1 - ((rotorTick * 0.03 + r * 0.33) % 1);
+        const ry = podY + 14 + (beamBottomY - (podY + 14)) * t;
+        const rw = 10 + t * (beamHalfW - 8);
+        dCtx.strokeStyle = `rgba(0, 255, 157, ${(1 - t) * 0.8})`;
+        dCtx.lineWidth = 2;
+        dCtx.beginPath();
+        dCtx.ellipse(podX, ry, Math.max(4, rw), 4, 0, 0, Math.PI * 2);
+        dCtx.stroke();
+      }
+      dCtx.restore();
+
+      if (podScaleProgress >= 1) {
+        podPhase = "returning";
+        bobSay("GOT IT!! TO THE SHIP!", "heal", 1500);
+      }
+    } else if (podPhase === "returning") {
+      const dx = homeX - podX;
+      const dy = homeY - podY;
+      podVx = podVx * 0.86 + dx * 0.022;
+      podVy = podVy * 0.86 + dy * 0.022;
+      podX += podVx;
+      podY += podVy;
+
+      const offsetX = podX - cardNaturalX;
+      const offsetY = (podY + 34) - cardNaturalY;
+      const prevTransform = abductedCard.style.transform;
+      const match = prevTransform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+      const curTx = match ? parseFloat(match[1]) : 0;
+      const curTy = match ? parseFloat(match[2]) : 0;
+      abductedCard.style.transform = `translate(${curTx + offsetX}px, ${curTy + offsetY}px) scale(0.16) rotate(${Math.sin(rotorTick * 0.2) * 6}deg)`;
+
+      dCtx.save();
+      dCtx.fillStyle = "rgba(0, 255, 157, 0.35)";
+      dCtx.beginPath();
+      dCtx.moveTo(podX - 8, podY + 12);
+      dCtx.lineTo(podX + 8, podY + 12);
+      dCtx.lineTo(podX + 22, podY + 34);
+      dCtx.lineTo(podX - 22, podY + 34);
+      dCtx.closePath();
+      dCtx.fill();
+      dCtx.restore();
+
+      if (Math.hypot(dx, dy) < 28) {
+        endMiniPodAbduction(false);
+      }
+    }
+
+    // Draw Flying Mini-Saucer & Bob
+    if (podActive) {
+      if (podHitFlash > 0) podHitFlash--;
+      const tilt = Math.max(-0.35, Math.min(0.35, podVx * 0.04));
+
+      dCtx.save();
+      dCtx.translate(podX, podY);
+      dCtx.rotate(tilt);
+
+      dCtx.shadowColor = podHitFlash > 0 ? "#ffffff" : "#ff2a85";
+      dCtx.shadowBlur = 16;
+
+      dCtx.fillStyle = "rgba(0, 240, 255, 0.32)";
+      dCtx.strokeStyle = "#00f0ff";
       dCtx.lineWidth = 2;
       dCtx.beginPath();
-      dCtx.ellipse(rx, ry, rw, 5, 0, 0, Math.PI * 2);
+      dCtx.arc(0, -4, 15, Math.PI, 0);
+      dCtx.fill();
       dCtx.stroke();
+
+      dCtx.fillStyle = "#00ff9d";
+      dCtx.fillRect(-7, -12, 14, 9);
+      dCtx.fillStyle = "#ff2a55";
+      dCtx.fillRect(-5, -9, 3, 3);
+      dCtx.fillRect(2, -9, 3, 3);
+
+      dCtx.fillStyle = podHitFlash > 0 ? "#ffffff" : "#ff2a85";
+      dCtx.beginPath();
+      dCtx.ellipse(0, 2, 26, 8, 0, 0, Math.PI * 2);
+      dCtx.fill();
+
+      dCtx.strokeStyle = "#00ff9d";
+      dCtx.lineWidth = 1.5;
+      dCtx.stroke();
+
+      for (let i = -2; i <= 2; i++) {
+        dCtx.fillStyle = (Math.floor(rotorTick / 6) + i) % 2 === 0 ? "#00ff9d" : "#00f0ff";
+        dCtx.fillRect(i * 9 - 2, 1, 4, 3);
+      }
+
+      dCtx.shadowBlur = 0;
+      const barW = 40;
+      dCtx.fillStyle = "rgba(4, 6, 11, 0.85)";
+      dCtx.fillRect(-barW / 2, -26, barW, 5);
+      dCtx.fillStyle = "#00ff9d";
+      dCtx.fillRect(-barW / 2 + 1, -25, (barW - 2) * (miniPodHitsRemaining / 5), 3);
+
+      dCtx.restore();
     }
-    dCtx.restore();
   }
 
   // Screen shake effect
@@ -1141,7 +1311,7 @@ function renderCyberDrone() {
     droneDebris = droneDebris.filter((p) => p.life > 0);
   }
 
-  // Update & draw Bob's Dogfight Plasma Bolts
+  // Bob's Dogfight Plasma Bolts
   if (bobPlasmaBolts.length > 0) {
     bobPlasmaBolts.forEach((b) => {
       b.x += b.vx;
@@ -1212,7 +1382,7 @@ function renderCyberDrone() {
         const bobCenterY = uRect.top + uRect.height * 0.45;
         const distToBob = Math.hypot(dX - bobCenterX, dY - bobCenterY);
 
-        if (distToBob < 270 && bobFireCooldown === 0) {
+        if (bobCanShootDrone && distToBob < 270 && bobFireCooldown === 0) {
           bobFireCooldown = 68;
           const angle = Math.atan2(dY - bobCenterY, dX - bobCenterX);
           const speed = 6.2;
