@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBORERU // WRATH_IF</title>
+  <title>OBORERU // WRATH_IF [2056]</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -124,7 +124,7 @@
     }
 
     #wrathCanvas {
-      width: min(620px, 98vw);
+      width: min(640px, 98vw);
       height: auto;
       max-height: 92vh;
     }
@@ -139,8 +139,8 @@
       <div class="result-text" id="resultText">HEADS... OR TAILS?</div>
     </div>
 
-    <!-- High-Resolution 512x512 Smooth-Shaded Canvas -->
-    <canvas id="wrathCanvas" width="512" height="512"></canvas>
+    <!-- Ultra-High-Resolution 2056x2056 Backing Buffer -->
+    <canvas id="wrathCanvas" width="2056" height="2056"></canvas>
   </main>
 
   <script>
@@ -148,6 +148,8 @@
     const ctx = canvas.getContext("2d");
     const resultText = document.getElementById("resultText");
     const coinTrigger = document.getElementById("coinTrigger");
+
+    const SCALE = 2056 / 512; // 4.015625x supersampling over 512 coordinate space
 
     let audioCtx = null;
     function initAudio() {
@@ -193,13 +195,12 @@
       } catch (e) {}
     }
 
-    // Soft-blurred floating dark ink/miasma bokeh orbs (matching reference image)
-    const bokehOrbs = Array.from({ length: 42 }, () => ({
-      x: 20 + Math.random() * 472,
-      y: 20 + Math.random() * 472,
-      r: 2 + Math.random() * 7.5,
+    const bokehOrbs = Array.from({ length: 54 }, () => ({
+      x: 16 + Math.random() * 480,
+      y: 16 + Math.random() * 480,
+      r: 1.5 + Math.random() * 8.5,
       vy: 0.25 + Math.random() * 0.55,
-      alpha: 0.25 + Math.random() * 0.65,
+      alpha: 0.22 + Math.random() * 0.68,
       blur: Math.random() > 0.55 ? 3 : 0
     }));
     let tick = 0;
@@ -209,7 +210,9 @@
     let currentOutcome = "heads";
 
     function drawWrathIllustration() {
+      ctx.save();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(SCALE, SCALE);
       tick++;
 
       // 1. Soft Bokeh Ink Orbs in Background
@@ -218,7 +221,7 @@
         const drift = Math.sin(tick * 0.02 + orb.x * 0.05) * 4;
         if (orb.y < -15) {
           orb.y = 525;
-          orb.x = 20 + Math.random() * 472;
+          orb.x = 16 + Math.random() * 480;
         }
         ctx.save();
         if (orb.blur > 0) ctx.filter = `blur(${orb.blur}px)`;
@@ -234,9 +237,6 @@
       const scarfWaveR = Math.cos(tick * 0.065) * 6;
 
       // 2. SLIM GAUNT CLOAK, BILLOWING SLEEVE & SWEEPING CAPE
-      ctx.save();
-
-      // Trailing cape flare on viewer's right (matching reference silhouette)
       const capeGrad = ctx.createLinearGradient(290, 200, 410, 512);
       capeGrad.addColorStop(0, "#121720");
       capeGrad.addColorStop(0.5, "#090c11");
@@ -250,9 +250,8 @@
       ctx.closePath();
       ctx.fill();
 
-      // Subtle cool rim-light along right cape edge
       ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(312, 212 + swayY);
       ctx.quadraticCurveTo(354, 275 + swayY, 415, 478 + swayY);
@@ -272,15 +271,14 @@
       ctx.closePath();
       ctx.fill();
 
-      // Sleeve inner drapery fold shadow
       ctx.strokeStyle = "#1e2733";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(64, 256 + swayY);
       ctx.quadraticCurveTo(125, 245 + swayY, 188, 260 + swayY);
       ctx.stroke();
 
-      // Slim, lean torso & narrow waist (gaunt anime proportions)
+      // Slim, lean torso & narrow waist
       const torsoGrad = ctx.createLinearGradient(195, 200, 310, 512);
       torsoGrad.addColorStop(0, "#171e29");
       torsoGrad.addColorStop(0.25, "#0b0e14");
@@ -295,30 +293,28 @@
       ctx.closePath();
       ctx.fill();
 
-      // Left torso rim highlight & diagonal waist cloth folds
       ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(200, 210 + swayY);
       ctx.quadraticCurveTo(206, 350 + swayY, 195, 512);
       ctx.stroke();
 
       ctx.strokeStyle = "#18202c";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.moveTo(202, 336 + swayY);
       ctx.quadraticCurveTo(252, 354 + swayY, 296, 368 + swayY);
       ctx.stroke();
 
-      // 3. SCULPTED SPIKY SUBARU HAIR & SHADOWED FACE (Exact Reference Match)
+      // 3. SCULPTED SPIKY SUBARU HAIR & SHADOWED FACE
       const hx = 254;
       const hy = 104 + swayY;
 
-      // Shadowed face & sharp anime chin (no bandage!)
       const faceGrad = ctx.createLinearGradient(hx - 34, hy, hx + 28, hy + 20);
-      faceGrad.addColorStop(0, "#46505a"); // Dim slate rim light on left cheek
+      faceGrad.addColorStop(0, "#46505a");
       faceGrad.addColorStop(0.42, "#141820");
-      faceGrad.addColorStop(0.65, "#06080b"); // Deep shadow over right half
+      faceGrad.addColorStop(0.65, "#06080b");
       ctx.fillStyle = faceGrad;
       ctx.beginPath();
       ctx.moveTo(hx - 32, hy - 14);
@@ -329,7 +325,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // Normal sculpted spiky anime hair silhouette (outward swept tufts, zero dreads!)
+      // Normal sculpted spiky anime hair silhouette
       ctx.fillStyle = "#080a0e";
       ctx.beginPath();
       ctx.moveTo(hx - 32, hy + 10);
@@ -359,7 +355,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // Signature 3 white forehead light glints between his bangs (from reference!)
+      // Signature 3 white forehead light glints
       ctx.fillStyle = "rgba(226, 232, 240, 0.85)";
       ctx.fillRect(hx - 24, hy - 18, 6, 13);
       ctx.fillStyle = "rgba(248, 250, 252, 0.95)";
@@ -367,12 +363,11 @@
       ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
       ctx.fillRect(hx - 4,  hy - 18, 5, 12);
 
-      // Glowing Crimson Left Eye & Jagged Red Lightning Streak!
+      // Glowing Crimson Left Eye & Jagged Red Lightning Streak
       ctx.save();
       ctx.shadowColor = "#ff1e38";
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 16;
 
-      // Almond anime eye white & crimson iris
       ctx.fillStyle = "#f8fafc";
       ctx.beginPath();
       ctx.ellipse(hx - 18, hy + 7, 8, 4.5, 0.08, 0, Math.PI * 2);
@@ -388,14 +383,13 @@
       ctx.arc(hx - 17, hy + 7, 1.6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Jagged crimson lightning streak trailing across his hair
       const trailGrad = ctx.createLinearGradient(hx - 14, hy + 7, hx + 86, hy + 10);
       trailGrad.addColorStop(0, "#ff1e38");
       trailGrad.addColorStop(0.65, "rgba(255, 30, 56, 0.85)");
       trailGrad.addColorStop(1, "rgba(255, 30, 56, 0)");
 
       ctx.strokeStyle = trailGrad;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.6;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
@@ -409,7 +403,6 @@
       // 4. SMOOTH BILLOWING TAN SCARF & VHS HORIZONTAL GLITCH SLICE
       const scY = 166 + swayY;
 
-      // Left flowing scarf ribbon (whipping upward on the left)
       const leftScarfGrad = ctx.createLinearGradient(30, scY - 50, 200, scY + 20);
       leftScarfGrad.addColorStop(0, "#9e6630");
       leftScarfGrad.addColorStop(0.6, "#b87a3d");
@@ -425,7 +418,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Right flowing scarf ribbon (sweeping wide to the right)
       const rightScarfGrad = ctx.createLinearGradient(305, scY, 505, scY - 10);
       rightScarfGrad.addColorStop(0, "#855222");
       rightScarfGrad.addColorStop(0.5, "#ad7137");
@@ -439,7 +431,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Neck wrap folds
       const neckGrad = ctx.createLinearGradient(196, scY - 6, 312, scY + 28);
       neckGrad.addColorStop(0, "#c48547");
       neckGrad.addColorStop(0.55, "#9c632c");
@@ -449,20 +440,18 @@
       ctx.roundRect(196, scY - 4, 116, 30, 12);
       ctx.fill();
 
-      // Subtle fold crease on scarf wrap
       ctx.strokeStyle = "rgba(62, 35, 10, 0.65)";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(206, scY + 11);
       ctx.quadraticCurveTo(256, scY + 16, 302, scY + 9);
       ctx.stroke();
 
-      // Signature Horizontal VHS Glitch Tear across the scarf
       const tearShift = Math.sin(tick * 0.14) > 0.6 ? 4 : 0;
       ctx.fillStyle = "rgba(226, 232, 240, 0.28)";
-      ctx.fillRect(18 + tearShift, scY + 6, 476, 3);
+      ctx.fillRect(18 + tearShift, scY + 6, 476, 2.5);
       ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
-      ctx.fillRect(24 - tearShift, scY + 9, 464, 2);
+      ctx.fillRect(24 - tearShift, scY + 8.5, 464, 1.5);
 
       // 5. HIGH-DETAIL FOREGROUND HAND EXTENDED TOWARD VIEWER
       const handLift = isFlipping && flipFrame < 16
@@ -473,7 +462,6 @@
 
       ctx.save();
 
-      // Dark foreshortened forearm & cuff leading into the hand
       const armGrad = ctx.createLinearGradient(fx - 12, fy + 68, fx + 62, fy + 115);
       armGrad.addColorStop(0, "#1c2430");
       armGrad.addColorStop(0.4, "#0b0e14");
@@ -487,13 +475,11 @@
       ctx.closePath();
       ctx.fill();
 
-      // Shadowed palm & outer hand silhouette
       ctx.fillStyle = "#07090d";
       ctx.beginPath();
       ctx.roundRect(fx - 4, fy + 6, 58, 70, 18);
       ctx.fill();
 
-      // Right-side heel of palm with subtle cool rim light
       const palmGrad = ctx.createLinearGradient(fx + 32, fy + 14, fx + 54, fy + 72);
       palmGrad.addColorStop(0, "#334155");
       palmGrad.addColorStop(0.45, "#151b24");
@@ -503,7 +489,6 @@
       ctx.ellipse(fx + 42, fy + 44, 12, 28, -0.08, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4 Anatomically Shaded Curled Fingers Facing Viewer (Knuckles, Rim Lights & Crimson Creases)
       const fingerSpecs = new Array(
         { y: 8,  w: 46, h: 15 },
         { y: 24, w: 48, h: 15 },
@@ -513,10 +498,10 @@
 
       fingerSpecs.forEach((f) => {
         const fGrad = ctx.createLinearGradient(fx, fy + f.y, fx + f.w, fy + f.y);
-        fGrad.addColorStop(0, "#f8fafc");    // Bright pale cyan-white rim light on knuckle
-        fGrad.addColorStop(0.28, "#cbd5e1"); // Lit skin highlight
-        fGrad.addColorStop(0.58, "#64748b"); // Mid-tone transition
-        fGrad.addColorStop(0.85, "#1e293b"); // Deep shadow curl
+        fGrad.addColorStop(0, "#f8fafc");
+        fGrad.addColorStop(0.28, "#cbd5e1");
+        fGrad.addColorStop(0.58, "#64748b");
+        fGrad.addColorStop(0.85, "#1e293b");
         fGrad.addColorStop(1, "#090b0f");
 
         ctx.fillStyle = fGrad;
@@ -524,22 +509,19 @@
         ctx.roundRect(fx, fy + f.y, f.w, f.h, 7);
         ctx.fill();
 
-        // Subtle fingernail glint on curled tip
         ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
         ctx.beginPath();
         ctx.roundRect(fx + 22, fy + f.y + 3, 7, f.h - 6, 3);
         ctx.fill();
 
-        // Deep crimson-black shadow crease separating fingers
         ctx.strokeStyle = "#3b0712";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(fx + 2, fy + f.y + f.h);
         ctx.lineTo(fx + f.w - 4, fy + f.y + f.h);
         ctx.stroke();
       });
 
-      // Detailed Thumb Cocked on Top Ready to Flick the Coin
       const thumbFlick = isFlipping && flipFrame < 14;
       ctx.save();
       if (thumbFlick) {
@@ -556,20 +538,19 @@
 
       ctx.fillStyle = thumbGrad;
       ctx.strokeStyle = "#07090d";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.roundRect(fx + 4, fy - 6, 34, 14, 7);
       ctx.fill();
       ctx.stroke();
 
-      // Thumbnail highlight
       ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
       ctx.beginPath();
       ctx.roundRect(fx + 7, fy - 3, 9, 6, 3);
       ctx.fill();
       ctx.restore();
       ctx.restore();
-      // 6. HIGH-RES METALLIC SILVER/CRIMSON COIN LAUNCH
+      // 6. ULTRA-HD METALLIC SILVER/CRIMSON COIN LAUNCH
       const coinCenterX = fx + 21;
       let coinCenterY = fy - 18;
       let coinRadiusY = 12;
@@ -579,7 +560,6 @@
       if (isFlipping) {
         flipFrame++;
         const progress = flipFrame / FLIP_DURATION;
-        // Smooth parabolic toss high into the desaturated sky
         const arcHeight = Math.sin(progress * Math.PI) * 155;
         coinCenterY = (fy - 18) - arcHeight;
 
@@ -587,11 +567,10 @@
         coinRadiusY = Math.max(2.5, Math.abs(spinWave) * 12);
         showHeads = spinWave >= 0;
 
-        // Luminous motion glint trail
         if (flipFrame % 2 === 0) {
-          ctx.fillStyle = showHeads ? "rgba(255, 255, 255, 0.65)" : "rgba(255, 30, 56, 0.75)";
+          ctx.fillStyle = showHeads ? "rgba(255, 255, 255, 0.7)" : "rgba(255, 30, 56, 0.8)";
           ctx.beginPath();
-          ctx.arc(coinCenterX, coinCenterY + coinRadiusY + 6, 2.5, 0, Math.PI * 2);
+          ctx.arc(coinCenterX, coinCenterY + coinRadiusY + 6, 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -606,13 +585,12 @@
         }
       }
 
-      // Draw smooth-shaded metallic coin
       ctx.save();
-      ctx.shadowColor = showHeads ? "rgba(255, 255, 255, 0.7)" : "rgba(255, 30, 56, 0.85)";
-      ctx.shadowBlur = 14;
+      ctx.shadowColor = showHeads ? "rgba(255, 255, 255, 0.75)" : "rgba(255, 30, 56, 0.9)";
+      ctx.shadowBlur = 16;
 
       const coinGrad = ctx.createRadialGradient(
-        coinCenterX - 5, coinCenterY - 3, 2,
+        coinCenterX - 5, coinCenterY - 3, 1.5,
         coinCenterX, coinCenterY, coinRadiusX
       );
       if (showHeads) {
@@ -627,22 +605,22 @@
 
       ctx.fillStyle = coinGrad;
       ctx.strokeStyle = "#080a0d";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.ellipse(coinCenterX, coinCenterY, coinRadiusX, coinRadiusY, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Inner engraved coin rim
       if (coinRadiusY >= 5) {
-        ctx.strokeStyle = showHeads ? "rgba(15, 23, 42, 0.5)" : "rgba(255, 255, 255, 0.5)";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = showHeads ? "rgba(15, 23, 42, 0.55)" : "rgba(255, 255, 255, 0.55)";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.ellipse(coinCenterX, coinCenterY, coinRadiusX * 0.7, coinRadiusY * 0.7, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
 
+      ctx.restore();
       requestAnimationFrame(drawWrathIllustration);
     }
 
