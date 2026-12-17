@@ -1089,7 +1089,6 @@ function playDroneCrash() {
   try {
     initAudio();
     const now = audioCtx.currentTime;
-
     const bufferSize = Math.floor(audioCtx.sampleRate * 0.75);
     const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const output = noiseBuffer.getChannelData(0);
@@ -1312,6 +1311,7 @@ function mixHexColors(hexA, hexB, t) {
   const B = Math.round(bA + (bB - bA) * clamped);
   return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
 }
+
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
@@ -1335,7 +1335,7 @@ function renderCyberDrone() {
 
       if (Math.hypot(dx, dy) < 24) {
         podPhase = "shrinking";
-        bobSay("SHRINK BEAM ACTIVATED!", "hurt", 1300);
+        bobSay("SHRINKING FOR MY MARS DEBT!", "hurt", 1300);
       }
     } else if (podPhase === "shrinking") {
       const hoverX = cardScreenX + Math.sin(rotorTick * 0.14) * 6;
@@ -1389,7 +1389,7 @@ function renderCyberDrone() {
 
       if (podScaleProgress >= 1) {
         podPhase = "returning";
-        bobSay("GOT IT!! TO THE SHIP!", "heal", 1500);
+        bobSay("SENDING THIS HOME TO MARS!", "heal", 1500);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } else if (podPhase === "returning") {
@@ -1608,7 +1608,6 @@ function renderCyberDrone() {
       dCtx.restore();
     }
   }
-
   const mainContainer = document.querySelector(".container:not(#vaultBackside)");
   if (screenShakeFrames > 0) {
     const mag = (screenShakeFrames / 22) * 10;
@@ -1705,6 +1704,7 @@ function renderCyberDrone() {
     });
     droneDebris = droneDebris.filter((p) => p.life > 0);
   }
+
   if (bobPlasmaBolts.length > 0) {
     bobPlasmaBolts.forEach((b) => {
       b.x += b.vx;
@@ -1727,7 +1727,7 @@ function renderCyberDrone() {
       if (droneOn && !droneCrashed && Math.hypot(b.x - dX, b.y - dY) < 24) {
         b.life = 0;
         triggerDroneBlast(dX, dY);
-        bobSay("DIRECT HIT!!", "heal", 1100);
+        bobSay("THAT'S FOR MY SON'S TOY!!", "heal", 1100);
       }
     });
     bobPlasmaBolts = bobPlasmaBolts.filter((b) => b.life > 0);
@@ -1867,7 +1867,7 @@ function renderCyberDrone() {
                 podLaunchProgress = 0;
                 podHitFlash = 0;
                 playPodDeploySound();
-                bobSay("FREE SALVAGE!!", "hurt", 1500);
+                bobSay("SALVAGE FOR MY ZOONUS DEBT!!", "hurt", 1500);
 
                 if (ufoCanvas) {
                   const uRect = ufoCanvas.getBoundingClientRect();
@@ -1981,6 +1981,7 @@ function renderCyberDrone() {
           }
         }
       }
+
       const tilt = isStalled
         ? (droneRustGrounded ? droneGroundAngle : Math.sin(droneGroundAngle) * 0.65)
         : Math.max(-0.35, Math.min(0.35, dVx * 0.032 + Math.sin(rotorTick * 0.25) * droneRustLevel * 0.14));
@@ -2133,6 +2134,7 @@ function renderCyberDrone() {
 }
 
 renderCyberDrone();
+
 // ==========================================
 // 7. HIDDEN "FLIP?" EASTER EGG (50/50 TWIST)
 // ==========================================
@@ -2174,39 +2176,6 @@ if (flipPageBtn && mainVaultContainer && vaultBackside) {
     if (Math.random() < 0.5) {
       mainVaultContainer.style.transition = "transform 0.45s ease, opacity 0.35s ease";
       mainVaultContainer.style.transform = "rotateY(180deg)";
-      mainVaultContainer.style.opacity = "0";
-      setTimeout(() => {
-        window.location.href = "./coin-flip.html";
-      }, 360);
-      return;
-    }
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    mainVaultContainer.style.transition = "transform 0.5s ease, opacity 0.35s ease";
-    mainVaultContainer.style.transform = "rotateY(180deg)";
-    mainVaultContainer.style.opacity = "0";
-
-    setTimeout(() => {
-      mainVaultContainer.style.display = "none";
-      vaultBackside.style.display = "flex";
-      vaultBackside.setAttribute("aria-hidden", "false");
-    }, 300);
-  });
-}
-
-if (unflipPageBtn && mainVaultContainer && vaultBackside) {
-  unflipPageBtn.addEventListener("click", () => {
-    playCyberFlipSound(false);
-    vaultBackside.style.display = "none";
-    vaultBackside.setAttribute("aria-hidden", "true");
-
-    mainVaultContainer.style.display = "";
-    requestAnimationFrame(() => {
-      mainVaultContainer.style.transform = "rotateY(0deg)";
-      mainVaultContainer.style.opacity = "1";
-    });
-  });
-}
 // ==========================================
 // 8. LORE OF BOB // PIXEL MEMORY ARCHIVE & ZOONUS DEBT
 // ==========================================
@@ -2216,10 +2185,98 @@ if (Number.isNaN(bobMarsDebt) || bobMarsDebt < 0) {
   bobMarsDebt = INITIAL_MARS_DEBT;
 }
 
+function playMarsVictoryFanfare() {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const notes = new Array(523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5);
+    const times = new Array(0, 0.11, 0.22, 0.34, 0.52, 0.66);
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + times[i]);
+      gain.gain.setValueAtTime(0.16, now + times[i]);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + times[i]);
+      osc.stop(now + times[i] + 0.3);
+    });
+  } catch (e) {}
+}
+
+function triggerGoldenMartianCelebration() {
+  playMarsVictoryFanfare();
+
+  if (ufoWidget) {
+    ufoWidget.classList.add("mars-celebration");
+  }
+
+  let originX = window.innerWidth * 0.7;
+  let originY = 60;
+  if (ufoCanvas) {
+    const rect = ufoCanvas.getBoundingClientRect();
+    originX = rect.left + rect.width * 0.5;
+    originY = rect.top + rect.height * 0.5;
+  }
+
+  if (typeof droneShockwaves !== "undefined") {
+    droneShockwaves.push({
+      x: originX,
+      y: originY,
+      radius: 10,
+      speed: 7.5,
+      alpha: 1.0,
+      color: "#ffd700",
+      width: 4
+    });
+    droneShockwaves.push({
+      x: originX,
+      y: originY,
+      radius: 4,
+      speed: 5.2,
+      alpha: 0.95,
+      color: "#ffaa00",
+      width: 2.5
+    });
+  }
+
+  if (typeof droneDebris !== "undefined") {
+    const goldPalette = new Array("#ffd700", "#ffea00", "#ff9d00", "#ffffff", "#00ff9d");
+    for (let i = 0; i < 95; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2.2 + Math.random() * 10.5;
+      droneDebris.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2.4,
+        w: 3 + Math.random() * 4,
+        h: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.35,
+        color: goldPalette[Math.floor(Math.random() * goldPalette.length)],
+        isWreckage: false,
+        life: 65 + Math.floor(Math.random() * 35)
+      });
+    }
+  }
+
+  if (typeof spawnHealSparkles === "function") {
+    spawnHealSparkles(30, 18);
+  }
+}
+
 function payDownBobDebt(amount) {
+  const wasAboveZero = bobMarsDebt > 0;
   bobMarsDebt = Math.max(0, bobMarsDebt - amount);
   localStorage.setItem("dd3vv_bob_zoonus_debt", String(bobMarsDebt));
   refreshBobDebtUI();
+
+  if (wasAboveZero && bobMarsDebt === 0) {
+    triggerGoldenMartianCelebration();
+  }
 }
 
 function refreshBobDebtUI() {
@@ -2237,13 +2294,13 @@ function refreshBobDebtUI() {
     debtAmountEl.textContent = "0 ZN [PAID IN FULL]";
     if (debtBox) debtBox.classList.add("cleared");
     if (debtHintEl) debtHintEl.textContent = "MARS DEBT CLEARED! BOB'S FAMILY IS SAFE!";
+    if (ufoWidget) ufoWidget.classList.add("mars-celebration");
   } else {
     debtAmountEl.textContent = bobMarsDebt.toLocaleString() + " ZN";
     if (debtBox) debtBox.classList.remove("cleared");
     if (debtHintEl) debtHintEl.textContent = "LET BOB STEAL VAULT CARDS (-125K ZN) OR RUSTED DRONES (-250K ZN)";
   }
 }
-
 const bobLoreBtn = document.getElementById("bobLoreBtn");
 const bobLoreModal = document.getElementById("bobLoreModal");
 const bobLoreClose = document.getElementById("bobLoreClose");
@@ -2255,6 +2312,7 @@ const bobLoreText = document.getElementById("bobLoreText");
 const bobLoreDots = document.getElementById("bobLoreDots");
 const bobLoreCanvas = document.getElementById("bobLoreCanvas");
 const lCtx = bobLoreCanvas ? bobLoreCanvas.getContext("2d") : null;
+
 const BOB_LORE_CHAPTERS = new Array(
   {
     tag: "LOG 01 // MARS COLONY",
@@ -2383,8 +2441,7 @@ function drawBobLoreScene() {
     lpx(80, hy, 2, 2, "#ff2a85");
     lpx(75, hy + 1, 8, 2, "#ff2a85");
     lpx(77, hy + 3, 4, 2, "#ff2a85");
-  }
-  else if (loreIndex === 1) {
+  } else if (loreIndex === 1) {
     lpx(0, 54, 160, 16, "#7c2d12");
     lpx(14, 12, 64, 22, "rgba(255, 42, 85, 0.16)");
     lpx(14, 12, 64, 1, "#ff2a55");
@@ -2401,7 +2458,8 @@ function drawBobLoreScene() {
 
     lpx(42, 44, 5, 10, "#34d399");
     lpx(50, 47, 4, 7, "#00ff9d");
-  } else if (loreIndex === 2) {
+  }
+  else if (loreIndex === 2) {
     const glitchX = Math.round((Math.random() - 0.5) * 6);
     for (let r = 0; r < 6; r++) {
       lpx(72 + glitchX + (r % 2 === 0 ? -3 : 3), 10 + r * 8, 18, 4, r % 2 === 0 ? "#00f0ff" : "#ff2a85");
@@ -2418,8 +2476,7 @@ function drawBobLoreScene() {
     lCtx.fillStyle = "#ff2a55";
     lCtx.font = "bold 12px monospace";
     lCtx.fillText("COMM LOST", 34, 104);
-  }
-  else if (loreIndex === 3) {
+  } else if (loreIndex === 3) {
     const clash = Math.round(Math.sin(loreTick * 0.14) * 3);
     lpx(34 - clash, 22, 14, 7, "rgba(148, 163, 184, 0.25)");
     lpx(38 - clash, 24, 6, 5, "#00ff9d");
