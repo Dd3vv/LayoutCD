@@ -763,29 +763,48 @@
       }
     }
 
+    function getPilotToken() {
+      let tok = localStorage.getItem("dd3vv_pilot_secret_token");
+      if (!tok) {
+        tok = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+        localStorage.setItem("dd3vv_pilot_secret_token", tok);
+      }
+      return tok;
+    }
+
     submitScoreBtn.addEventListener("click", async () => {
       const rawName = (callsignInput.value || "PILOT").trim().toUpperCase().slice(0, 12);
-      if (!rawName) return;
-      localStorage.setItem("dd3vv_last_callsign", rawName);
-
-      if (rawName !== "DD3VV") {
-        lbData.players = mergeAndTrimTop100(lbData.players, [{ name: rawName, score: score }]);
+      if (!rawName || rawName === "DD3VV") {
+        lbStatus.textContent = "RESERVED CALLSIGN // PICK ANOTHER";
+        return;
       }
 
-      submitBox.classList.add("hidden");
-      renderLeaderboard(rawName);
-      lbStatus.textContent = "SYNCING TO ORBITAL NET...";
+      lbStatus.textContent = "VERIFYING CALLSIGN...";
 
       try {
         const res = await fetch(CLOUD_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: rawName, score: score })
+          body: JSON.stringify({
+            name: rawName,
+            score: score,
+            token: getPilotToken()
+          })
         });
+
+        if (res.status === 403) {
+          lbStatus.textContent = "CALLSIGN TAKEN // CHOOSE NEW ID";
+          callsignInput.focus();
+          callsignInput.select();
+          return;
+        }
+
         if (res.ok) {
           const serverTop100 = await res.json();
           if (Array.isArray(serverTop100)) {
+            localStorage.setItem("dd3vv_last_callsign", rawName);
             lbData.players = mergeAndTrimTop100(serverTop100, []);
+            submitBox.classList.add("hidden");
             renderLeaderboard(rawName);
             lbStatus.textContent = "GLOBAL SYNC ✓ [" + lbData.players.length + "/100]";
             return;
@@ -793,7 +812,7 @@
         }
       } catch (e) {}
 
-      lbStatus.textContent = "SAVED LOCALLY ✓ [" + lbData.players.length + "/100]";
+      lbStatus.textContent = "NET OFFLINE // TRY AGAIN";
     });
 
     syncCloudLeaderboard();
