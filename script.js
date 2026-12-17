@@ -48,6 +48,7 @@ function initAudio() {
     audioCtx.resume();
   }
 }
+
 function play8BitLaser(isMega = false) {
   try {
     initAudio();
@@ -181,6 +182,7 @@ function playBobPlasmaShot() {
     osc.stop(now + 0.13);
   } catch (e) {}
 }
+
 // ==========================================
 // 3. DAILY COUNTER, SPEECH BUBBLE & MOBILE SYNC
 // ==========================================
@@ -295,6 +297,7 @@ document.addEventListener("visibilitychange", () => {
     syncBobCounter(false);
   }
 });
+
 const P = 2;
 let tick = 0;
 let laserTimer = 0;
@@ -502,6 +505,7 @@ function triggerLaser(isMega) {
     });
   }
 }
+
 // ==========================================
 // 4. PIXEL RENDER LOOP & VISITOR COUNTER
 // ==========================================
@@ -659,6 +663,7 @@ function drawBobUFO() {
         px(ox + 15, oy + 8, 1, 2, skinMain);
       }
     }
+
     if (isBroken) {
       px(ox + 3, oy + 11, 17, 1, "#64748b");
       px(ox + 1, oy + 12, 21, 1, "#475569");
@@ -875,6 +880,7 @@ window.addEventListener("pointercancel", cancelBobHold);
 ufoWidget.addEventListener("pointerleave", cancelBobHold);
 
 drawBobUFO();
+
 // ==========================================
 // 5. LIVE TOTAL VAULT VISITORS COUNTER
 // ==========================================
@@ -983,6 +989,7 @@ let droneHeistScale = 1;
 let droneHeistShrinkProgress = 0;
 let droneHeistAnchorX = 0;
 let droneHeistAnchorY = 0;
+
 function registerUserActivity() {
   lastUserActivityTime = performance.now();
   if (droneOn && !droneCrashed && !droneHeistActive && (droneRustLevel > 0.05 || droneRustGrounded)) {
@@ -1209,6 +1216,7 @@ function triggerDroneBlast(x, y) {
     });
   }
 }
+
 window.addEventListener("mousemove", (e) => {
   targetX = e.clientX;
   targetY = e.clientY;
@@ -1476,6 +1484,7 @@ function renderCyberDrone() {
       dCtx.restore();
     }
   }
+
   if (droneHeistActive) {
     const uRect = ufoCanvas ? ufoCanvas.getBoundingClientRect() : { left: window.innerWidth * 0.7, top: 30, width: 120 };
     const homeX = uRect.left + uRect.width * 0.5;
@@ -1608,6 +1617,7 @@ function renderCyberDrone() {
       dCtx.restore();
     }
   }
+
   const mainContainer = document.querySelector(".container:not(#vaultBackside)");
   if (screenShakeFrames > 0) {
     const mag = (screenShakeFrames / 22) * 10;
@@ -1884,6 +1894,7 @@ function renderCyberDrone() {
           }
         }
       }
+
       else if (!droneHeistActive) {
         const liftFactor = 1 - droneRustLevel * 0.65;
         const sputterDrop = isStruggling && Math.sin(rotorTick * 0.22) < -0.65 ? 2.4 : 0;
@@ -2176,6 +2187,40 @@ if (flipPageBtn && mainVaultContainer && vaultBackside) {
     if (Math.random() < 0.5) {
       mainVaultContainer.style.transition = "transform 0.45s ease, opacity 0.35s ease";
       mainVaultContainer.style.transform = "rotateY(180deg)";
+      mainVaultContainer.style.opacity = "0";
+      setTimeout(() => {
+        window.location.href = "./coin-flip.html";
+      }, 360);
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    mainVaultContainer.style.transition = "transform 0.5s ease, opacity 0.35s ease";
+    mainVaultContainer.style.transform = "rotateY(180deg)";
+    mainVaultContainer.style.opacity = "0";
+
+    setTimeout(() => {
+      mainVaultContainer.style.display = "none";
+      vaultBackside.style.display = "flex";
+      vaultBackside.setAttribute("aria-hidden", "false");
+    }, 300);
+  });
+}
+
+if (unflipPageBtn && mainVaultContainer && vaultBackside) {
+  unflipPageBtn.addEventListener("click", () => {
+    playCyberFlipSound(false);
+    vaultBackside.style.display = "none";
+    vaultBackside.setAttribute("aria-hidden", "true");
+
+    mainVaultContainer.style.display = "";
+    requestAnimationFrame(() => {
+      mainVaultContainer.style.transform = "rotateY(0deg)";
+      mainVaultContainer.style.opacity = "1";
+    });
+  });
+}
+
 // ==========================================
 // 8. LORE OF BOB // PIXEL MEMORY ARCHIVE & ZOONUS DEBT
 // ==========================================
@@ -2392,6 +2437,7 @@ function updateLoreChapter() {
   refreshBobDebtUI();
   playLoreChime(loreIndex);
 }
+
 function lpx(x, y, w, h, color) {
   if (!lCtx) return;
   lCtx.fillStyle = color;
@@ -2458,8 +2504,7 @@ function drawBobLoreScene() {
 
     lpx(42, 44, 5, 10, "#34d399");
     lpx(50, 47, 4, 7, "#00ff9d");
-  }
-  else if (loreIndex === 2) {
+  } else if (loreIndex === 2) {
     const glitchX = Math.round((Math.random() - 0.5) * 6);
     for (let r = 0; r < 6; r++) {
       lpx(72 + glitchX + (r % 2 === 0 ? -3 : 3), 10 + r * 8, 18, 4, r % 2 === 0 ? "#00f0ff" : "#ff2a85");
@@ -2476,7 +2521,8 @@ function drawBobLoreScene() {
     lCtx.fillStyle = "#ff2a55";
     lCtx.font = "bold 12px monospace";
     lCtx.fillText("COMM LOST", 34, 104);
-  } else if (loreIndex === 3) {
+  }
+  else if (loreIndex === 3) {
     const clash = Math.round(Math.sin(loreTick * 0.14) * 3);
     lpx(34 - clash, 22, 14, 7, "rgba(148, 163, 184, 0.25)");
     lpx(38 - clash, 24, 6, 5, "#00ff9d");
@@ -2523,6 +2569,7 @@ function drawBobLoreScene() {
 
   loreRaf = requestAnimationFrame(drawBobLoreScene);
 }
+
 function openBobLoreModal() {
   if (!bobLoreModal) return;
   loreIndex = 0;
