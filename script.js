@@ -146,6 +146,24 @@ function playPodDeploySound() {
   } catch (e) {}
 }
 
+function playChargeHum(progress) {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    const freq = 220 + progress * 520;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
+  } catch (e) {}
+}
+
 function playBobPlasmaShot() {
   try {
     initAudio();
@@ -291,7 +309,7 @@ let healBeamTimer = 0;
 let explosionParticles = [];
 let healParticles = [];
 
-// 50-Hit Flying Mini-Saucer & Card Shrink Abduction State
+// Flying Mini-Saucer & Card Shrink Abduction State
 let miniPodHitsRemaining = 0;
 let abductedCard = null;
 let podLaunchProgress = 0;
@@ -303,18 +321,26 @@ let podVx = 0;
 let podVy = 0;
 let podScaleProgress = 0;
 let podHitFlash = 0;
+let cardOriginX = 0;
+let cardOriginY = 0;
+let cardOriginW = 300;
 
 function clearAbductedCardStyles(card) {
   if (!card) return;
   card.classList.remove("bob-abducted");
-  card.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease";
-  card.style.transform = "";
-  card.style.boxShadow = "";
-  card.style.borderColor = "";
-  card.style.zIndex = "";
-  card.style.opacity = "";
+  card.style.setProperty("transition", "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease", "important");
+  card.style.removeProperty("transform");
+  card.style.removeProperty("opacity");
+  card.style.removeProperty("box-shadow");
+  card.style.removeProperty("border-color");
+  card.style.removeProperty("z-index");
+  card.style.removeProperty("animation");
+  card.style.removeProperty("transform-origin");
   setTimeout(() => {
-    if (card) card.style.transition = "";
+    if (card) {
+      card.style.removeProperty("transition");
+      card.style.removeProperty("position");
+    }
   }, 500);
 }
 
@@ -348,12 +374,19 @@ function startMiniPodAbduction() {
     });
     const pool = visibleCards.length > 0 ? visibleCards : cards;
     abductedCard = pool[Math.floor(Math.random() * pool.length)];
+
+    abductedCard.style.setProperty("transform", "none", "important");
+    const startRect = abductedCard.getBoundingClientRect();
+    cardOriginX = startRect.left + startRect.width * 0.5;
+    cardOriginY = startRect.top + startRect.height * 0.5;
+    cardOriginW = startRect.width;
+
     abductedCard.classList.add("bob-abducted");
-    abductedCard.style.position = "relative";
-    abductedCard.style.zIndex = "50";
-    abductedCard.style.transition = "none";
-    abductedCard.style.borderColor = "#00ff9d";
-    abductedCard.style.boxShadow = "0 20px 42px rgba(0, 255, 157, 0.35), 0 0 26px rgba(0, 240, 255, 0.45)";
+    abductedCard.style.setProperty("position", "relative", "important");
+    abductedCard.style.setProperty("z-index", "60", "important");
+    abductedCard.style.setProperty("transition", "none", "important");
+    abductedCard.style.setProperty("animation", "none", "important");
+    abductedCard.style.setProperty("transform-origin", "center center", "important");
   }
 
   podActive = true;
@@ -658,7 +691,7 @@ function drawBobUFO() {
     }
   }
 
-  // Red Laser Beam (only on mothership when not in mini_pod flight)
+  // Red Laser Beam
   if (laserTimer > 0 && ufoState !== "mini_pod") {
     const startX = 30;
     const startY = 47;
@@ -711,6 +744,19 @@ function drawBobUFO() {
   });
   healParticles = healParticles.filter((hp) => hp.life > 0);
 
+  // 2-Second Hold Charge Progress Bar
+  if (bobHoldProgress > 0 && ufoState === "hover") {
+    const barW = 46;
+    const barX = 7;
+    const barY = 44;
+    px(barX, barY, barW, 3, "rgba(15, 23, 42, 0.9)");
+    const fillW = Math.round((barW - 2) * bobHoldProgress);
+    const barColor = bobHoldProgress > 0.75 ? "#ff2a85" : "#00f0ff";
+    if (fillW > 0) {
+      px(barX + 1, barY + 1, fillW, 1, barColor);
+    }
+  }
+
   if (hitTimer > 0) hitTimer--;
   requestAnimationFrame(drawBobUFO);
 }
@@ -726,9 +772,9 @@ function registerBobHit(fromDroneRam = false) {
   showCounterTemporarily();
 
   const isMega = shotCount % 100 === 0;
-  const isMiniPodMilestone = !isMega && shotCount % 50 === 0;
 
   if (isMega) {
+    cancelBobHold();
     bobSay("NOOOOOO!!", "hurt", 1600);
     play8BitLaser(true);
     triggerLaser(true);
@@ -741,10 +787,6 @@ function registerBobHit(fromDroneRam = false) {
     } else {
       bobSay(`POD HP: ${miniPodHitsRemaining}!`, "hurt", 850);
     }
-  } else if (isMiniPodMilestone) {
-    play8BitLaser(false);
-    triggerLaser(false);
-    startMiniPodAbduction();
   } else {
     const quote = fromDroneRam
       ? "HEY! WATCH THE PAINT!"
@@ -757,7 +799,67 @@ function registerBobHit(fromDroneRam = false) {
   syncBobCounter(true);
 }
 
-ufoWidget.addEventListener("click", () => registerBobHit(false));
+// 2-Second Press-and-Hold Controller for Mini-Saucer Card Abduction
+let bobHoldTimer = null;
+let bobHoldRaf = null;
+let bobHoldStart = 0;
+let bobHoldProgress = 0;
+let lastChargeBeepStep = -1;
+
+function cancelBobHold() {
+  if (bobHoldTimer) {
+    clearTimeout(bobHoldTimer);
+    bobHoldTimer = null;
+  }
+  if (bobHoldRaf) {
+    cancelAnimationFrame(bobHoldRaf);
+    bobHoldRaf = null;
+  }
+  bobHoldProgress = 0;
+  lastChargeBeepStep = -1;
+}
+
+function updateBobHoldCharge() {
+  if (!bobHoldTimer) return;
+  const elapsed = performance.now() - bobHoldStart;
+  bobHoldProgress = Math.min(1, elapsed / 2000);
+
+  const step = Math.floor(bobHoldProgress * 4);
+  if (step > lastChargeBeepStep && step < 4) {
+    lastChargeBeepStep = step;
+    playChargeHum(bobHoldProgress);
+    if (step === 1) bobSay("STOP HOLDING THAT!!", "hurt", 900);
+    if (step === 3) bobSay("WARNING: OVERLOAD!!", "hurt", 800);
+  }
+
+  if (bobHoldProgress < 1 && ufoState === "hover") {
+    bobHoldRaf = requestAnimationFrame(updateBobHoldCharge);
+  }
+}
+
+ufoWidget.addEventListener("pointerdown", (e) => {
+  if (e.button !== undefined && e.button !== 0) return;
+  if (ufoState === "exploded" || ufoState === "healing") return;
+
+  registerBobHit(false);
+
+  if (ufoState === "hover") {
+    cancelBobHold();
+    bobHoldStart = performance.now();
+    bobHoldRaf = requestAnimationFrame(updateBobHoldCharge);
+
+    bobHoldTimer = setTimeout(() => {
+      cancelBobHold();
+      if (ufoState === "hover") {
+        startMiniPodAbduction();
+      }
+    }, 2000);
+  }
+});
+
+window.addEventListener("pointerup", cancelBobHold);
+window.addEventListener("pointercancel", cancelBobHold);
+ufoWidget.addEventListener("pointerleave", cancelBobHold);
 
 drawBobUFO();
 // ==========================================
@@ -994,7 +1096,6 @@ window.addEventListener("touchmove", (e) => {
   }
 }, { passive: true });
 
-// Click/tap anywhere on the flying mini-saucer to shoot it
 window.addEventListener("pointerdown", (e) => {
   if (podActive && ufoState === "mini_pod") {
     const dist = Math.hypot(e.clientX - podX, e.clientY - podY);
@@ -1061,61 +1162,63 @@ function renderCyberDrone() {
     const homeX = uRect.left + uRect.width * 0.5;
     const homeY = uRect.top + 22;
 
-    const cRect = abductedCard.getBoundingClientRect();
-    const cardNaturalX = cRect.left + cRect.width * 0.5;
-    const cardNaturalY = cRect.top + cRect.height * 0.5;
-
     if (podPhase === "flying_to_card") {
-      const destX = cardNaturalX;
-      const destY = Math.max(70, cRect.top - 52);
+      const destX = cardOriginX;
+      const destY = Math.max(70, cardOriginY - 120);
       const dx = destX - podX;
       const dy = destY - podY;
-      podVx = podVx * 0.85 + dx * 0.025;
-      podVy = podVy * 0.85 + dy * 0.025;
+      podVx = podVx * 0.85 + dx * 0.028;
+      podVy = podVy * 0.85 + dy * 0.028;
       podX += podVx;
       podY += podVy;
 
-      if (Math.hypot(dx, dy) < 26) {
+      if (Math.hypot(dx, dy) < 24) {
         podPhase = "shrinking";
         bobSay("SHRINK BEAM ACTIVATED!", "hurt", 1300);
       }
     } else if (podPhase === "shrinking") {
-      const hoverX = cardNaturalX + Math.sin(rotorTick * 0.14) * 8;
-      const hoverY = Math.max(70, cRect.top - 52) + Math.cos(rotorTick * 0.16) * 3;
-      podX += (hoverX - podX) * 0.15;
-      podY += (hoverY - podY) * 0.15;
+      const hoverX = cardOriginX + Math.sin(rotorTick * 0.14) * 6;
+      const hoverY = Math.max(70, cardOriginY - 120) + Math.cos(rotorTick * 0.16) * 2;
+      podX += (hoverX - podX) * 0.18;
+      podY += (hoverY - podY) * 0.18;
       podVx = (hoverX - podX) * 0.2;
 
-      podScaleProgress = Math.min(1, podScaleProgress + 0.0075);
+      podScaleProgress = Math.min(1, podScaleProgress + 0.0085);
 
-      const currentScale = 1 - podScaleProgress * 0.84;
-      const pullY = -podScaleProgress * 65;
-      const wobble = Math.sin(rotorTick * 0.25) * (2.5 * (1 - podScaleProgress));
-      abductedCard.style.transform = `translate(0px, ${pullY}px) scale(${currentScale}) rotate(${wobble}deg)`;
+      const currentScale = 1 - podScaleProgress * 0.88;
+      const targetPullY = (podY + 18) - cardOriginY;
+      const currentY = targetPullY * podScaleProgress;
+      const wobble = Math.sin(rotorTick * 0.28) * (3 * (1 - podScaleProgress));
 
-      const beamHalfW = (cRect.width * 0.48) * currentScale + 12;
-      const beamBottomY = cRect.top + 10;
-      const beamPulse = 0.22 + Math.abs(Math.sin(rotorTick * 0.18)) * 0.18;
+      abductedCard.style.setProperty(
+        "transform",
+        `translate(0px, ${currentY}px) scale(${currentScale}) rotate(${wobble}deg)`,
+        "important"
+      );
 
-      const grad = dCtx.createLinearGradient(podX, podY + 12, podX, beamBottomY);
+      const curCardCenterY = cardOriginY + currentY;
+      const beamHalfW = (cardOriginW * 0.46) * currentScale + 10;
+      const beamPulse = 0.25 + Math.abs(Math.sin(rotorTick * 0.18)) * 0.2;
+
+      const grad = dCtx.createLinearGradient(podX, podY + 10, podX, curCardCenterY);
       grad.addColorStop(0, `rgba(0, 255, 157, ${beamPulse + 0.35})`);
-      grad.addColorStop(1, `rgba(0, 240, 255, ${beamPulse * 0.5})`);
+      grad.addColorStop(1, `rgba(0, 240, 255, ${beamPulse * 0.55})`);
 
       dCtx.save();
       dCtx.fillStyle = grad;
       dCtx.beginPath();
-      dCtx.moveTo(podX - 10, podY + 12);
-      dCtx.lineTo(podX + 10, podY + 12);
-      dCtx.lineTo(podX + beamHalfW, beamBottomY);
-      dCtx.lineTo(podX - beamHalfW, beamBottomY);
+      dCtx.moveTo(podX - 10, podY + 10);
+      dCtx.lineTo(podX + 10, podY + 10);
+      dCtx.lineTo(podX + beamHalfW, curCardCenterY);
+      dCtx.lineTo(podX - beamHalfW, curCardCenterY);
       dCtx.closePath();
       dCtx.fill();
 
       for (let r = 0; r < 3; r++) {
         const t = 1 - ((rotorTick * 0.03 + r * 0.33) % 1);
-        const ry = podY + 14 + (beamBottomY - (podY + 14)) * t;
-        const rw = 10 + t * (beamHalfW - 8);
-        dCtx.strokeStyle = `rgba(0, 255, 157, ${(1 - t) * 0.8})`;
+        const ry = podY + 12 + (curCardCenterY - (podY + 12)) * t;
+        const rw = 8 + t * (beamHalfW - 6);
+        dCtx.strokeStyle = `rgba(0, 255, 157, ${(1 - t) * 0.85})`;
         dCtx.lineWidth = 2;
         dCtx.beginPath();
         dCtx.ellipse(podX, ry, Math.max(4, rw), 4, 0, 0, Math.PI * 2);
@@ -1130,26 +1233,29 @@ function renderCyberDrone() {
     } else if (podPhase === "returning") {
       const dx = homeX - podX;
       const dy = homeY - podY;
-      podVx = podVx * 0.86 + dx * 0.022;
-      podVy = podVy * 0.86 + dy * 0.022;
+      podVx = podVx * 0.86 + dx * 0.024;
+      podVy = podVy * 0.86 + dy * 0.024;
       podX += podVx;
       podY += podVy;
 
-      const offsetX = podX - cardNaturalX;
-      const offsetY = (podY + 34) - cardNaturalY;
-      const prevTransform = abductedCard.style.transform;
-      const match = prevTransform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
-      const curTx = match ? parseFloat(match[1]) : 0;
-      const curTy = match ? parseFloat(match[2]) : 0;
-      abductedCard.style.transform = `translate(${curTx + offsetX}px, ${curTy + offsetY}px) scale(0.16) rotate(${Math.sin(rotorTick * 0.2) * 6}deg)`;
+      const offsetX = podX - cardOriginX;
+      const offsetY = (podY + 18) - cardOriginY;
+      const fadeOut = Math.hypot(dx, dy) < 55 ? Math.max(0.15, Math.hypot(dx, dy) / 55) : 1;
+
+      abductedCard.style.setProperty(
+        "transform",
+        `translate(${offsetX}px, ${offsetY}px) scale(0.12) rotate(${Math.sin(rotorTick * 0.2) * 5}deg)`,
+        "important"
+      );
+      abductedCard.style.setProperty("opacity", `${fadeOut}`, "important");
 
       dCtx.save();
-      dCtx.fillStyle = "rgba(0, 255, 157, 0.35)";
+      dCtx.fillStyle = "rgba(0, 255, 157, 0.38)";
       dCtx.beginPath();
-      dCtx.moveTo(podX - 8, podY + 12);
-      dCtx.lineTo(podX + 8, podY + 12);
-      dCtx.lineTo(podX + 22, podY + 34);
-      dCtx.lineTo(podX - 22, podY + 34);
+      dCtx.moveTo(podX - 8, podY + 10);
+      dCtx.lineTo(podX + 8, podY + 10);
+      dCtx.lineTo(podX + 18, podY + 24);
+      dCtx.lineTo(podX - 18, podY + 24);
       dCtx.closePath();
       dCtx.fill();
       dCtx.restore();
@@ -1159,7 +1265,6 @@ function renderCyberDrone() {
       }
     }
 
-    // Draw Flying Mini-Saucer & Bob
     if (podActive) {
       if (podHitFlash > 0) podHitFlash--;
       const tilt = Math.max(-0.35, Math.min(0.35, podVx * 0.04));
