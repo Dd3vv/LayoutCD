@@ -309,7 +309,7 @@ let healBeamTimer = 0;
 let explosionParticles = [];
 let healParticles = [];
 
-// Flying Mini-Saucer & Card Shrink Abduction State
+// Flying Mini-Saucer & Card Shrink Abduction State (Scroll-Locked Page Coordinates)
 let miniPodHitsRemaining = 0;
 let abductedCard = null;
 let podLaunchProgress = 0;
@@ -321,8 +321,8 @@ let podVx = 0;
 let podVy = 0;
 let podScaleProgress = 0;
 let podHitFlash = 0;
-let cardOriginX = 0;
-let cardOriginY = 0;
+let cardDocX = 0;
+let cardDocY = 0;
 let cardOriginW = 300;
 
 function clearAbductedCardStyles(card) {
@@ -368,18 +368,26 @@ function startMiniPodAbduction() {
   if (cards.length > 0) {
     if (abductedCard) clearAbductedCardStyles(abductedCard);
 
-    const visibleCards = cards.filter((c) => {
-      const r = c.getBoundingClientRect();
-      return r.bottom > 80 && r.top < window.innerHeight - 40;
-    });
-    const pool = visibleCards.length > 0 ? visibleCards : cards;
-    abductedCard = pool[Math.floor(Math.random() * pool.length)];
+    // Pick randomly across ALL 6 cards in all rows
+    abductedCard = cards[Math.floor(Math.random() * cards.length)];
 
     abductedCard.style.setProperty("transform", "none", "important");
     const startRect = abductedCard.getBoundingClientRect();
-    cardOriginX = startRect.left + startRect.width * 0.5;
-    cardOriginY = startRect.top + startRect.height * 0.5;
+
+    // True page/document coordinates so scrolling keeps everything aligned
+    cardDocX = startRect.left + window.scrollX + startRect.width * 0.5;
+    cardDocY = startRect.top + window.scrollY + startRect.height * 0.5;
     cardOriginW = startRect.width;
+
+    // Smoothly scroll viewport if Bob targets a card lower down on the page
+    const viewTop = window.scrollY;
+    const viewBottom = viewTop + window.innerHeight;
+    if (cardDocY < viewTop + 120 || cardDocY > viewBottom - 100) {
+      window.scrollTo({
+        top: Math.max(0, cardDocY - window.innerHeight * 0.52),
+        behavior: "smooth"
+      });
+    }
 
     abductedCard.classList.add("bob-abducted");
     abductedCard.style.setProperty("position", "relative", "important");
@@ -1156,15 +1164,19 @@ function shadeHex(hex, percent) {
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
-  // 1. FLYING MINI-SAUCER HEIST & CARD SHRINK ABDUCTION
+  // 1. SCROLL-LOCKED FLYING MINI-SAUCER HEIST & CARD SHRINK ABDUCTION
   if (podActive && ufoState === "mini_pod" && abductedCard) {
     const uRect = ufoCanvas ? ufoCanvas.getBoundingClientRect() : { left: window.innerWidth * 0.7, top: 30, width: 120 };
     const homeX = uRect.left + uRect.width * 0.5;
     const homeY = uRect.top + 22;
 
+    // Live viewport coordinates of the targeted card (pinned in page space on scroll)
+    const cardScreenX = cardDocX - window.scrollX;
+    const cardScreenY = cardDocY - window.scrollY;
+
     if (podPhase === "flying_to_card") {
-      const destX = cardOriginX;
-      const destY = Math.max(70, cardOriginY - 120);
+      const destX = cardScreenX;
+      const destY = cardScreenY - 125;
       const dx = destX - podX;
       const dy = destY - podY;
       podVx = podVx * 0.85 + dx * 0.028;
@@ -1177,16 +1189,17 @@ function renderCyberDrone() {
         bobSay("SHRINK BEAM ACTIVATED!", "hurt", 1300);
       }
     } else if (podPhase === "shrinking") {
-      const hoverX = cardOriginX + Math.sin(rotorTick * 0.14) * 6;
-      const hoverY = Math.max(70, cardOriginY - 120) + Math.cos(rotorTick * 0.16) * 2;
-      podX += (hoverX - podX) * 0.18;
-      podY += (hoverY - podY) * 0.18;
-      podVx = (hoverX - podX) * 0.2;
+      // Lock mini-saucer directly above the card in page space (moves naturally with scroll)
+      const hoverX = cardScreenX + Math.sin(rotorTick * 0.14) * 6;
+      const hoverY = (cardScreenY - 125) + Math.cos(rotorTick * 0.16) * 2;
+      podX = hoverX;
+      podY = hoverY;
+      podVx = 0;
 
       podScaleProgress = Math.min(1, podScaleProgress + 0.0085);
 
       const currentScale = 1 - podScaleProgress * 0.88;
-      const targetPullY = (podY + 18) - cardOriginY;
+      const targetPullY = (podY + 18) - cardScreenY;
       const currentY = targetPullY * podScaleProgress;
       const wobble = Math.sin(rotorTick * 0.28) * (3 * (1 - podScaleProgress));
 
@@ -1196,7 +1209,7 @@ function renderCyberDrone() {
         "important"
       );
 
-      const curCardCenterY = cardOriginY + currentY;
+      const curCardCenterY = cardScreenY + currentY;
       const beamHalfW = (cardOriginW * 0.46) * currentScale + 10;
       const beamPulse = 0.25 + Math.abs(Math.sin(rotorTick * 0.18)) * 0.2;
 
@@ -1229,6 +1242,7 @@ function renderCyberDrone() {
       if (podScaleProgress >= 1) {
         podPhase = "returning";
         bobSay("GOT IT!! TO THE SHIP!", "heal", 1500);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } else if (podPhase === "returning") {
       const dx = homeX - podX;
@@ -1238,8 +1252,8 @@ function renderCyberDrone() {
       podX += podVx;
       podY += podVy;
 
-      const offsetX = podX - cardOriginX;
-      const offsetY = (podY + 18) - cardOriginY;
+      const offsetX = podX - cardScreenX;
+      const offsetY = (podY + 18) - cardScreenY;
       const fadeOut = Math.hypot(dx, dy) < 55 ? Math.max(0.15, Math.hypot(dx, dy) / 55) : 1;
 
       abductedCard.style.setProperty(
@@ -1254,6 +1268,7 @@ function renderCyberDrone() {
       dCtx.beginPath();
       dCtx.moveTo(podX - 8, podY + 10);
       dCtx.lineTo(podX + 8, podY + 10);
+      
       dCtx.lineTo(podX + 18, podY + 24);
       dCtx.lineTo(podX - 18, podY + 24);
       dCtx.closePath();
@@ -1337,7 +1352,6 @@ function renderCyberDrone() {
     requestAnimationFrame(renderCyberDrone);
     return;
   }
-
   // Smoke clouds
   if (droneSmoke.length > 0) {
     droneSmoke.forEach((sm) => {
@@ -1564,7 +1578,6 @@ function renderCyberDrone() {
           }
         }
       }
-
       const tilt = Math.max(-0.35, Math.min(0.35, dVx * 0.032));
 
       dCtx.save();
