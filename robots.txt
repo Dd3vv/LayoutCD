@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pages.dev
+Sitemap: https://cyber-vault-9ts.pages.dev
