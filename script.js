@@ -410,7 +410,7 @@ function endMiniPodAbduction(wasDefeated) {
 
   if (wasDefeated) {
     play8BitHeal();
-    bobSay("POD OVERLOADED!!", "hurt", 1400);
+    bobSay("MY FAMILY NEEDED THAT!!", "hurt", 1500);
     spawnExplosion(30, 14);
     if (typeof droneShockwaves !== "undefined") {
       droneShockwaves.push({
@@ -424,7 +424,13 @@ function endMiniPodAbduction(wasDefeated) {
       });
     }
   } else {
-    bobSay("HEHE... NICE VAULT!", "heal", 1500);
+    if (typeof payDownBobDebt === "function") {
+      payDownBobDebt(125000);
+    }
+    const msg = typeof bobMarsDebt !== "undefined" && bobMarsDebt === 0
+      ? "DEBT PAID!! MARS HERE I COME!"
+      : "-125,000 ZN SENT TO MARS!";
+    bobSay(msg, "heal", 1700);
   }
 }
 
@@ -783,7 +789,7 @@ function registerBobHit(fromDroneRam = false) {
 
   if (isMega) {
     cancelBobHold();
-    bobSay("NOOOOOO!!", "hurt", 1600);
+    bobSay("I JUST WANTED TO GO HOME!!", "hurt", 1700);
     play8BitLaser(true);
     triggerLaser(true);
   } else if (ufoState === "mini_pod" && podActive) {
@@ -797,9 +803,9 @@ function registerBobHit(fromDroneRam = false) {
     }
   } else {
     const quote = fromDroneRam
-      ? "HEY! WATCH THE PAINT!"
+      ? "MY SON'S TOY!! YOU MONSTER!"
       : BOB_HURT_QUOTES[Math.floor(Math.random() * BOB_HURT_QUOTES.length)];
-    bobSay(quote, "hurt", 900);
+    bobSay(quote, "hurt", 950);
     play8BitLaser(false);
     triggerLaser(false);
   }
@@ -1487,7 +1493,7 @@ function renderCyberDrone() {
 
       if (Math.hypot(dx, dy) < 22) {
         droneHeistPhase = "shrinking";
-        bobSay("SHRINKING FREE LOOT!!", "hurt", 1300);
+        bobSay("SCRAP FOR MY ZOONUS DEBT!!", "hurt", 1400);
       }
     } else if (droneHeistPhase === "shrinking") {
       podX = droneHeistAnchorX + Math.sin(rotorTick * 0.16) * 5;
@@ -1518,7 +1524,7 @@ function renderCyberDrone() {
 
       if (droneHeistShrinkProgress >= 1) {
         droneHeistPhase = "returning";
-        bobSay("YOINK!! TO THE MOTHERSHIP!", "heal", 1500);
+        bobSay("SENDING THIS BACK TO MARS!!", "heal", 1500);
       }
     } else if (droneHeistPhase === "returning") {
       const dx = homeX - podX;
@@ -1553,7 +1559,14 @@ function renderCyberDrone() {
         droneRustLevel = 0;
         droneRustGrounded = false;
         droneCrashDecided = false;
-        bobSay("HEHE... MY DRONE NOW!", "heal", 1500);
+
+        if (typeof payDownBobDebt === "function") {
+          payDownBobDebt(250000);
+        }
+        const msg = typeof bobMarsDebt !== "undefined" && bobMarsDebt === 0
+          ? "DEBT CLEARED!! I CAN SEE MY SON!!"
+          : "-250,000 ZN! FOR MY FAMILY!";
+        bobSay(msg, "heal", 1800);
       }
     }
 
@@ -1595,6 +1608,7 @@ function renderCyberDrone() {
       dCtx.restore();
     }
   }
+
   const mainContainer = document.querySelector(".container:not(#vaultBackside)");
   if (screenShakeFrames > 0) {
     const mag = (screenShakeFrames / 22) * 10;
@@ -1810,7 +1824,7 @@ function renderCyberDrone() {
               if (Math.random() < 0.5) {
                 triggerDroneBlast(dX, floorY);
                 if (ufoState === "hover") {
-                  bobSay("HAHA! SCRAP METAL!", "heal", 1500);
+                  bobSay("JUSTICE FOR MY SON'S TOY!", "heal", 1600);
                 }
                 requestAnimationFrame(renderCyberDrone);
                 return;
@@ -1903,7 +1917,7 @@ function renderCyberDrone() {
             life: 85
           });
           playBobPlasmaShot();
-          if (Math.random() < 0.45) bobSay("BACK OFF, DRONE!", "hurt", 850);
+          if (Math.random() < 0.45) bobSay("THAT'S FOR MY SON'S TOY!!", "hurt", 950);
         }
 
         const impactSpeed = Math.hypot(dVx, dVy);
