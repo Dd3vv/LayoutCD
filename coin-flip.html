@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WRATH // 16-BIT COIN</title>
+  <title>WRATH // PIXEL COIN</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -84,7 +84,7 @@
       justify-content: space-between;
       height: 100vh;
       width: 100%;
-      padding-top: 9vh;
+      padding-top: 8vh;
       cursor: pointer;
     }
 
@@ -123,12 +123,12 @@
     }
 
     #wrathPixelCanvas {
-      width: min(460px, 96vw);
+      width: min(440px, 95vw);
       height: auto;
-      max-height: 76vh;
+      max-height: 78vh;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      filter: drop-shadow(0 0 26px rgba(107, 33, 168, 0.55));
+      filter: drop-shadow(0 0 24px rgba(107, 33, 168, 0.55));
     }
   </style>
 </head>
@@ -141,8 +141,8 @@
       <div class="result-text" id="resultText">HEADS... OR TAILS?</div>
     </div>
 
-    <!-- 96x112 16-Bit Pixel Grid scaled cleanly -->
-    <canvas id="wrathPixelCanvas" width="384" height="448"></canvas>
+    <!-- True 64x76 Pixel-Art Grid scaled 6x -->
+    <canvas id="wrathPixelCanvas" width="384" height="456"></canvas>
   </main>
 
   <script>
@@ -151,7 +151,7 @@
     const resultText = document.getElementById("resultText");
     const coinTrigger = document.getElementById("coinTrigger");
 
-    const P = 4; // 1 pixel = 4x4 canvas px -> 96x112 retro pixel grid
+    const P = 6; // Crisp 6x6 pixel blocks
     function px(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x) * P, Math.round(y) * P, Math.round(w) * P, Math.round(h) * P);
@@ -200,17 +200,80 @@
         osc.stop(now + 0.17);
       } catch (e) {}
     }
+
+    // 16-Bit Pixel Palette for Wrath Subaru
+    const PAL = {
+      ".": null,
+      "O": "#040207", // Dark Pixel Outline
+      "H": "#181424", // Spiky Black Hair
+      "h": "#2b243d", // Hair Highlight
+      "S": "#f1cfb8", // Anime Skin
+      "s": "#c79f8b", // Skin Shadow
+      "W": "#ffffff", // Eye White / Tracksuit White
+      "R": "#ff2a55", // Glowing Wrath Crimson Eye
+      "B": "#e2e8f0", // Surgical Bandage
+      "b": "#94a3b8", // Bandage Shadow
+      "C": "#120e1c", // Wrath Dark Coat
+      "c": "#261d38", // Coat Highlight Trim
+      "T": "#ff5500", // Signature Orange Tracksuit
+      "M": "#4a2525"  // Grim Mouth
+    };
+    // 32x42 Pixel-by-Pixel Sprite Map of Wrath Subaru
+    const SUBARU_SPRITE = new Array(
+      "..............OO..OO............",
+      "............OOHHOOHHOO..........",
+      "..........OOHHhHHHHhHHOO........",
+      "........OOHHhHHHHHHHHhHHOO......",
+      ".......OOHHHHHHHHHHHHHHHHOO.....",
+      "......OOHHHhHHHHHHHHHHhHHHOO....",
+      ".....OOHHHHHHHHHHHHHHHHHHHHOO...",
+      ".....OOHHOOHHOOHHHHOOHHOOHHOO...",
+      "....OOHHO.OSSOOHHHHOSSO.OOHHOO..",
+      "....OOHH..OSSSSSSSSSSSO..OHHOO..",
+      "....OOH...OSSSSSSSSSSSO...OHOO..",
+      ".....OO...OSSOOSSSSOOSSO...OO...",
+      "..........OSSWRO..OBBBBO........",
+      "..........OSSWRO..ObbbbO........",
+      "..........OssssO..OBBBBO........",
+      "...........OSSSSsSSSSSO.........",
+      "...........OSSSSSSSSSSO.........",
+      "............OSSMMMMSSO..........",
+      ".............OSSSSSSO...........",
+      "..............OssssO............",
+      "..........OOOOOSSSSOOOOO........",
+      "........OOCcOOOWTTWOOOcCOO......",
+      "......OOCCcOOWWTTTTWWOOcCCOO....",
+      ".....OCCCCcOWTTTTTTTTWOcCCCCO...",
+      "....OCCCCCcOWTTTOOTTTWOcCCCCCO..",
+      "...OCCCCCCcOWTTTOOTTTWOcCCCCCCO.",
+      "..OCCCCCCCcOWTTTOOTTTWOcCCCCCCCO",
+      ".OCCCCCCCCcOWTTTOOTTTWOcCCCCCCCO",
+      ".OCCCCCCCCcOOWTTOOTTWOcCCCCCCCCO",
+      "OCCCCCCCCCcOOWTTOOTTWOOcCCCCCCCO",
+      "OCCCCCCCCCCcOOWTTTTWOOcCCCCCCCCO",
+      "OCCCCCCCCCCcOOOWTTWOOOcCCCCCCCCO",
+      "OCCCCCCCCCCCcOOOTTOOOcCCCCCCCCCO",
+      "OCCCCCCCCCCCCcOOOOOOcCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCcOOOOcCCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCCcOOcCCCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCCCccCCCCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCO",
+      "OCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCO"
+    );
+
     let tick = 0;
     let isFlipping = false;
     let flipFrame = 0;
-    const FLIP_DURATION = 68; // frames (~1.13s at 60fps)
-    let currentOutcome = "heads"; // "heads" | "tails"
+    const FLIP_DURATION = 68;
+    let currentOutcome = "heads";
 
-    // Rising pixel embers
-    const embers = Array.from({ length: 24 }, () => ({
-      x: 10 + Math.random() * 76,
-      y: 20 + Math.random() * 92,
-      vy: 0.25 + Math.random() * 0.45,
+    const embers = Array.from({ length: 20 }, () => ({
+      x: 4 + Math.random() * 56,
+      y: 12 + Math.random() * 64,
+      vy: 0.18 + Math.random() * 0.3,
       color: Math.random() > 0.35 ? "#ff5500" : "#a855f7"
     }));
 
@@ -218,140 +281,78 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       tick++;
 
-      // 1. Background Witch's Miasma & Floating Pixel Embers
+      // 1. Floating Miasma & Wrath Embers
       embers.forEach((e) => {
         e.y -= e.vy;
         const sway = Math.round(Math.sin(tick * 0.05 + e.x) * 1);
-        if (e.y < 6) {
-          e.y = 111;
-          e.x = 12 + Math.random() * 72;
+        if (e.y < 4) {
+          e.y = 75;
+          e.x = 6 + Math.random() * 52;
         }
         px(e.x + sway, e.y, 1, 1, e.color);
       });
 
       const breathY = Math.round(Math.sin(tick * 0.06) * 1);
-      const sx = 24;
-      const sy = 38 + breathY;
+      const sx = 12;
+      const sy = 34 + breathY;
 
-      // 2. Dark High-Collared Wrath IF Coat & Shoulders
-      px(sx + 8,  sy + 34, 32, 3, "#14101d");
-      px(sx + 4,  sy + 37, 40, 5, "#110d19");
-      px(sx + 1,  sy + 42, 46, 32, "#0b0812");
-      // Coat Rim Highlights
-      px(sx + 1,  sy + 42, 1, 32, "#2b213d");
-      px(sx + 46, sy + 42, 1, 32, "#2b213d");
+      // 2. Render Pixel-by-Pixel Wrath Subaru Sprite
+      for (let row = 0; row < SUBARU_SPRITE.length; row++) {
+        const line = SUBARU_SPRITE[row];
+        for (let col = 0; col < line.length; col++) {
+          const ch = line[col];
+          const color = PAL[ch];
+          if (color) {
+            px(sx + col, sy + row, 1, 1, color);
+          }
+        }
+      }
 
-      // 3. Signature Black, White & Orange Tracksuit Collar Inside Coat
-      px(sx + 16, sy + 32, 16, 16, "#16121e");
-      px(sx + 17, sy + 33, 2, 14, "#f8fafc"); // White stripe left
-      px(sx + 29, sy + 33, 2, 14, "#f8fafc"); // White stripe right
-      px(sx + 19, sy + 34, 2, 13, "#ff5500"); // Orange stripe left
-      px(sx + 27, sy + 34, 2, 13, "#ff5500"); // Orange stripe right
-      px(sx + 23, sy + 36, 2, 12, "#ff5500"); // Center zipper
-
-      // Coat Lapels
-      px(sx + 12, sy + 31, 5, 16, "#09060f");
-      px(sx + 31, sy + 31, 5, 16, "#09060f");
-      px(sx + 12, sy + 31, 1, 15, "#ff1a40");
-      px(sx + 35, sy + 31, 1, 15, "#ff1a40");
-
-      // 4. Neck & Jaw Shadow
-      px(sx + 19, sy + 27, 10, 6, "#d9b8a3");
-      px(sx + 19, sy + 27, 10, 2, "#9c7b69");
-
-      // 5. Subaru's Face (Gaunt Anime Proportions)
-      px(sx + 14, sy + 11, 20, 12, "#eccbb8");
-      px(sx + 15, sy + 23, 18, 3,  "#eccbb8");
-      px(sx + 17, sy + 26, 14, 2,  "#d9b8a3");
-      px(sx + 20, sy + 28, 8,  1,  "#bfa08e");
-
-      // Tired Dark Under-Eye Circles
-      px(sx + 16, sy + 19, 5, 1, "#7c586c");
-      px(sx + 27, sy + 19, 5, 1, "#7c586c");
-
-      // Furrowed Wrath Eyebrows
-      px(sx + 15, sy + 14, 5, 1, "#09070d");
-      px(sx + 20, sy + 15, 2, 1, "#09070d");
-      px(sx + 28, sy + 14, 5, 1, "#09070d");
-      px(sx + 26, sy + 15, 2, 1, "#09070d");
-
-      // Left Eye: Intense Sanpaku Gaze with Glowing Crimson/Orange Pupil
-      px(sx + 16, sy + 16, 5, 3, "#ffffff");
-      px(sx + 18, sy + 16, 2, 2, "#ff3b00");
-      px(sx + 18, sy + 17, 1, 1, "#050308");
-
-      // Right Eye & Surgical Bandage Strip (Wrath IF Look)
-      px(sx + 27, sy + 16, 5, 3, "#cbd5e1");
-      px(sx + 28, sy + 16, 2, 2, "#ff1a40");
-      px(sx + 27, sy + 13, 7, 2, "#e2e8f0");
-      px(sx + 29, sy + 15, 5, 2, "#cbd5e1");
-
-      // Nose & Grim Mouth
-      px(sx + 23, sy + 19, 1, 3, "#9c7b69");
-      px(sx + 20, sy + 24, 8, 1, "#4a2e2b");
-
-      // 6. Iconic Swept-Back Spiky Black Hair
-      px(sx + 12, sy + 6,  24, 7, "#14111c");
-      px(sx + 11, sy + 9,  3,  9, "#14111c");
-      px(sx + 34, sy + 9,  3,  9, "#14111c");
-      // Spiky Hair Tufts on Top
-      px(sx + 14, sy + 3,  3,  3, "#1c1826");
-      px(sx + 19, sy + 1,  3,  5, "#1c1826");
-      px(sx + 24, sy + 0,  3,  6, "#1c1826");
-      px(sx + 29, sy + 2,  3,  4, "#1c1826");
-      px(sx + 33, sy + 5,  3,  3, "#14111c");
-      // Jagged Bangs Over Forehead
-      px(sx + 15, sy + 11, 2,  3, "#09070d");
-      px(sx + 19, sy + 11, 2,  2, "#09070d");
-      px(sx + 23, sy + 11, 2,  3, "#09070d");
-      px(sx + 27, sy + 11, 2,  2, "#09070d");
-      px(sx + 31, sy + 11, 2,  3, "#09070d");
-
-      // 7. Raised Right Arm, Tracksuit Cuff & Coin-Flipping Hand
+      // 3. Pixel-Art Coin-Flipping Arm, Tracksuit Cuff & Thumb
       const handLift = isFlipping && flipFrame < 14
-        ? -Math.round(Math.sin((flipFrame / 14) * Math.PI) * 5)
+        ? -Math.round(Math.sin((flipFrame / 14) * Math.PI) * 3)
         : 0;
-      const hx = sx + 38;
-      const hy = sy + 35 + handLift;
+      const hx = sx + 30;
+      const hy = sy + 20 + handLift;
 
-      // Coat Sleeve & Orange Tracksuit Cuff
-      px(hx - 1, hy + 10, 9, 28, "#0e0a17");
-      px(hx,     hy + 7,  7, 3,  "#ff5500");
-      px(hx,     hy + 6,  7, 1,  "#ffffff");
+      // Outlined Sleeve & Tracksuit Cuff
+      px(hx,     hy + 7, 7, 15, "#040207");
+      px(hx + 1, hy + 7, 5, 15, "#120e1c");
+      px(hx,     hy + 5, 7, 2,  "#ff5500"); // Orange tracksuit cuff
+      px(hx,     hy + 4, 7, 1,  "#ffffff"); // White stripe
 
-      // Hand & Curled Fingers
-      px(hx,     hy,      7, 6,  "#eccbb8");
-      px(hx + 4, hy + 1,  3, 1,  "#9c7b69");
-      px(hx + 4, hy + 3,  3, 1,  "#9c7b69");
+      // Outlined Pixel Hand
+      px(hx,     hy,     7, 4, "#040207");
+      px(hx + 1, hy + 1, 5, 3, "#f1cfb8");
+      px(hx + 4, hy + 1, 2, 1, "#c79f8b");
+      px(hx + 4, hy + 3, 2, 1, "#c79f8b");
 
       // Animated Thumb Flick
       if (isFlipping && flipFrame < 12) {
-        px(hx - 2, hy - 3, 2, 4, "#eccbb8"); // Thumb snapped upward!
+        px(hx - 2, hy - 3, 2, 4, "#040207");
+        px(hx - 1, hy - 2, 1, 3, "#f1cfb8");
       } else {
-        px(hx - 2, hy + 1, 2, 3, "#eccbb8"); // Thumb cocked ready
+        px(hx - 2, hy,     2, 3, "#040207");
+        px(hx - 1, hy + 1, 1, 2, "#f1cfb8");
       }
-
-      // 8. 16-Bit Spinning Pixel Coin
-      let coinX = hx - 2;
-      let coinY = hy - 9;
-      let coinHeight = 8;
+      // 4. Outlined 16-Bit Spinning Pixel Coin
+      const coinX = hx - 2;
+      let coinY = hy - 7;
+      let coinH = 6;
       let showHeads = currentOutcome === "heads";
 
       if (isFlipping) {
         flipFrame++;
         const progress = flipFrame / FLIP_DURATION;
-        // Parabolic toss arc high into the air
-        const arcHeight = Math.sin(progress * Math.PI) * 34;
-        coinY = (hy - 9) - arcHeight;
+        const arcHeight = Math.sin(progress * Math.PI) * 26;
+        coinY = (hy - 7) - arcHeight;
 
-        // Rapid vertical squash/stretch to simulate 3D pixel coin spin
         const spinWave = Math.cos(progress * Math.PI * 12);
-        coinHeight = Math.max(2, Math.round(Math.abs(spinWave) * 8));
+        coinH = Math.max(2, Math.round(Math.abs(spinWave) * 6));
         showHeads = spinWave >= 0;
 
-        // Sparkle trail while coin is airborne
         if (flipFrame % 3 === 0) {
-          px(coinX + 3, coinY + coinHeight + 2, 2, 2, showHeads ? "#fbbf24" : "#ff1a40");
+          px(coinX + 2, coinY + coinH + 1, 1, 1, showHeads ? "#fbbf24" : "#ff2a55");
         }
 
         if (flipFrame >= FLIP_DURATION) {
@@ -365,28 +366,22 @@
         }
       }
 
-      const drawY = Math.round(coinY + (8 - coinHeight) * 0.5);
-      const borderCol = showHeads ? "#fbbf24" : "#ff1a40";
-      const innerCol  = showHeads ? "#78350f" : "#4c0519";
-      const glyphCol  = showHeads ? "#fef08a" : "#fda4af";
+      const drawY = Math.round(coinY + (6 - coinH) * 0.5);
+      const rimCol = showHeads ? "#fbbf24" : "#ff2a55";
+      const fillCol = showHeads ? "#92400e" : "#881337";
 
-      // Draw Pixel Coin
-      px(coinX + 2, drawY, 4, coinHeight, borderCol);
-      px(coinX + 1, drawY + 1, 6, Math.max(1, coinHeight - 2), borderCol);
-      if (coinHeight >= 5) {
-        px(coinX + 2, drawY + 1, 4, coinHeight - 2, innerCol);
-        if (showHeads) {
-          px(coinX + 3, drawY + 2, 2, coinHeight - 4, glyphCol); // "I" for Heads
-        } else {
-          px(coinX + 2, drawY + 2, 1, coinHeight - 4, glyphCol); // "0" for Tails
-          px(coinX + 5, drawY + 2, 1, coinHeight - 4, glyphCol);
-        }
+      px(coinX + 1, drawY - 1, 4, coinH + 2, "#040207");
+      px(coinX,     drawY,     6, coinH,     "#040207");
+      px(coinX + 1, drawY,     4, coinH,     rimCol);
+      if (coinH >= 4) {
+        px(coinX + 2, drawY + 1, 2, coinH - 2, fillCol);
       }
 
       requestAnimationFrame(drawPixelSubaru);
     }
 
     drawPixelSubaru();
+
     const WRATH_PROMPTS = new Array(
       "THE COIN DECIDES...",
       "AGAIN...",
