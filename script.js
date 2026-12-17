@@ -909,7 +909,7 @@ async function trackVaultVisitor() {
 
 trackVaultVisitor();
 // ==========================================
-// 6. QUADCOPTER DRONE, DOGFIGHT & FLYING HEIST
+// 6. QUADCOPTER DRONE, IDLE RUST DECAY, DOGFIGHT & FLYING HEIST
 // ==========================================
 const droneBar = document.getElementById("droneBar");
 const dronePowerBtn = document.getElementById("dronePowerBtn");
@@ -964,6 +964,114 @@ let bobPlasmaBolts = [];
 let bobFireCooldown = 0;
 let droneRamCooldown = 0;
 
+// Idle Rust & Breakdown State
+let lastUserActivityTime = performance.now();
+let droneRustLevel = 0;
+let droneRustGrounded = false;
+let droneGroundAngle = 0;
+let droneRebootTimer = 0;
+
+function registerUserActivity() {
+  lastUserActivityTime = performance.now();
+  if (droneOn && !droneCrashed && (droneRustLevel > 0.05 || droneRustGrounded)) {
+    triggerDroneReboot();
+  }
+}
+
+function triggerDroneReboot() {
+  if (droneRebootTimer > 0) return;
+  droneRebootTimer = 36;
+  droneRustGrounded = false;
+  droneRustLevel = 0;
+  droneGroundAngle = 0;
+  dVy = -4.2;
+  playDroneRebootSound();
+
+  droneShockwaves.push({
+    x: dX,
+    y: dY,
+    radius: 6,
+    speed: 4.5,
+    alpha: 0.9,
+    color: "#00f0ff",
+    width: 2.5
+  });
+
+  for (let i = 0; i < 18; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.5 + Math.random() * 4.5;
+    droneDebris.push({
+      x: dX,
+      y: dY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      w: 2.5,
+      h: 2.5,
+      rot: Math.random() * Math.PI,
+      vRot: 0.2,
+      color: i % 2 === 0 ? "#00f0ff" : "#b45309",
+      isWreckage: false,
+      life: 22 + Math.floor(Math.random() * 12)
+    });
+  }
+}
+
+function playDroneSputterSound() {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(115 + Math.random() * 45, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  } catch (e) {}
+}
+
+function playDroneThudSound() {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 0.22);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  } catch (e) {}
+}
+
+function playDroneRebootSound() {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const freqs =;
+    freqs.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f, now + idx * 0.045);
+      gain.gain.setValueAtTime(0.08, now + idx * 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.045);
+      osc.stop(now + idx * 0.045 + 0.13);
+    });
+  } catch (e) {}
+}
+
 function playDroneCrash() {
   try {
     initAudio();
@@ -1007,13 +1115,14 @@ function playDroneCrash() {
     sub.stop(now + 0.68);
   } catch (e) {}
 }
-
 function triggerDroneBlast(x, y) {
   droneCrashed = true;
   droneRespawnTimer = 120;
   droneHitstop = 4;
   screenShakeFrames = 22;
   blastFlashAlpha = 0.55;
+  droneRustLevel = 0;
+  droneRustGrounded = false;
   dVx = 0;
   dVy = 0;
 
@@ -1022,7 +1131,7 @@ function triggerDroneBlast(x, y) {
   droneShockwaves.push({ x, y, radius: 8, speed: 6.5, alpha: 1.0, color: "#ffffff", width: 4 });
   droneShockwaves.push({ x, y, radius: 4, speed: 4.8, alpha: 0.9, color: "#ff2a55", width: 2.5 });
 
-  const parts = new Array(
+  const parts = [
     { w: 18, h: 4, color: hullColor },
     { w: 16, h: 4, color: hullColor },
     { w: 22, h: 2, color: "#e2e8f0" },
@@ -1030,7 +1139,7 @@ function triggerDroneBlast(x, y) {
     { w: 10, h: 8, color: hullColor },
     { w: 12, h: 3, color: "#334155" },
     { w: 6, h: 6, color: ledColor }
-  );
+  ];
 
   parts.forEach((pt) => {
     const angle = Math.random() * Math.PI * 2;
@@ -1050,7 +1159,7 @@ function triggerDroneBlast(x, y) {
     });
   });
 
-  const fireColors = new Array("#ffffff", "#ffea00", "#ff7700", "#ff2a55", "#00f0ff");
+  const fireColors = ["#ffffff", "#ffea00", "#ff7700", "#ff2a55", "#00f0ff"];
   for (let i = 0; i < 65; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 1.5 + Math.random() * 9.5;
@@ -1088,6 +1197,7 @@ function triggerDroneBlast(x, y) {
 window.addEventListener("mousemove", (e) => {
   targetX = e.clientX;
   targetY = e.clientY;
+  registerUserActivity();
 });
 
 window.addEventListener("touchstart", (e) => {
@@ -1095,6 +1205,7 @@ window.addEventListener("touchstart", (e) => {
     targetX = e.touches[0].clientX;
     targetY = e.touches[0].clientY;
   }
+  registerUserActivity();
 }, { passive: true });
 
 window.addEventListener("touchmove", (e) => {
@@ -1102,9 +1213,11 @@ window.addEventListener("touchmove", (e) => {
     targetX = e.touches[0].clientX;
     targetY = e.touches[0].clientY;
   }
+  registerUserActivity();
 }, { passive: true });
 
 window.addEventListener("pointerdown", (e) => {
+  registerUserActivity();
   if (podActive && ufoState === "mini_pod") {
     const dist = Math.hypot(e.clientX - podX, e.clientY - podY);
     if (dist <= 52) {
@@ -1121,6 +1234,9 @@ if (dronePowerBtn) {
     dronePowerBtn.classList.toggle("on", droneOn);
     if (droneBar) droneBar.classList.toggle("active", droneOn);
     if (droneOn) {
+      lastUserActivityTime = performance.now();
+      droneRustLevel = 0;
+      droneRustGrounded = false;
       droneCrashed = false;
       droneRespawnTimer = 0;
       dX = Math.min(dCanvas.width - 60, Math.max(60, targetX - 35));
@@ -1161,6 +1277,23 @@ function shadeHex(hex, percent) {
   const B = Math.min(255, Math.max(0, (num & 0x0000ff) + amt));
   return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
 }
+
+function mixHexColors(hexA, hexB, t) {
+  const clamped = Math.max(0, Math.min(1, t));
+  const numA = parseInt(hexA.replace("#", ""), 16);
+  const numB = parseInt(hexB.replace("#", ""), 16);
+  const rA = (numA >> 16) & 255;
+  const gA = (numA >> 8) & 255;
+  const bA = numA & 255;
+  const rB = (numB >> 16) & 255;
+  const gB = (numB >> 8) & 255;
+  const bB = numB & 255;
+  const R = Math.round(rA + (rB - rA) * clamped);
+  const G = Math.round(gA + (gB - gA) * clamped);
+  const B = Math.round(bA + (bB - bA) * clamped);
+  return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+}
+
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
@@ -1170,7 +1303,6 @@ function renderCyberDrone() {
     const homeX = uRect.left + uRect.width * 0.5;
     const homeY = uRect.top + 22;
 
-    // Live viewport coordinates of the targeted card (pinned in page space on scroll)
     const cardScreenX = cardDocX - window.scrollX;
     const cardScreenY = cardDocY - window.scrollY;
 
@@ -1189,7 +1321,6 @@ function renderCyberDrone() {
         bobSay("SHRINK BEAM ACTIVATED!", "hurt", 1300);
       }
     } else if (podPhase === "shrinking") {
-      // Lock mini-saucer directly above the card in page space (moves naturally with scroll)
       const hoverX = cardScreenX + Math.sin(rotorTick * 0.14) * 6;
       const hoverY = (cardScreenY - 125) + Math.cos(rotorTick * 0.16) * 2;
       podX = hoverX;
@@ -1268,7 +1399,6 @@ function renderCyberDrone() {
       dCtx.beginPath();
       dCtx.moveTo(podX - 8, podY + 10);
       dCtx.lineTo(podX + 8, podY + 10);
-      
       dCtx.lineTo(podX + 18, podY + 24);
       dCtx.lineTo(podX - 18, podY + 24);
       dCtx.closePath();
@@ -1288,61 +1418,19 @@ function renderCyberDrone() {
       dCtx.translate(podX, podY);
       dCtx.rotate(tilt);
 
-      dCtx.shadowColor = podHitFlash > 0 ? "#ffffff" : "#ff2a85";
-      dCtx.shadowBlur = 16;
-
-      dCtx.fillStyle = "rgba(0, 240, 255, 0.32)";
-      dCtx.strokeStyle = "#00f0ff";
-      dCtx.lineWidth = 2;
-      dCtx.beginPath();
-      dCtx.arc(0, -4, 15, Math.PI, 0);
-      dCtx.fill();
-      dCtx.stroke();
-
-      dCtx.fillStyle = "#00ff9d";
-      dCtx.fillRect(-7, -12, 14, 9);
-      dCtx.fillStyle = "#ff2a55";
-      dCtx.fillRect(-5, -9, 3, 3);
-      dCtx.fillRect(2, -9, 3, 3);
-
-      dCtx.fillStyle = podHitFlash > 0 ? "#ffffff" : "#ff2a85";
-      dCtx.beginPath();
-      dCtx.ellipse(0, 2, 26, 8, 0, 0, Math.PI * 2);
-      dCtx.fill();
-
-      dCtx.strokeStyle = "#00ff9d";
-      dCtx.lineWidth = 1.5;
-      dCtx.stroke();
-
-      for (let i = -2; i <= 2; i++) {
-        dCtx.fillStyle = (Math.floor(rotorTick / 6) + i) % 2 === 0 ? "#00ff9d" : "#00f0ff";
-        dCtx.fillRect(i * 9 - 2, 1, 4, 3);
-      }
-
-      dCtx.shadowBlur = 0;
-      const barW = 40;
-      dCtx.fillStyle = "rgba(4, 6, 11, 0.85)";
-      dCtx.fillRect(-barW / 2, -26, barW, 5);
-      dCtx.fillStyle = "#00ff9d";
-      dCtx.fillRect(-barW / 2 + 1, -25, (barW - 2) * (miniPodHitsRemaining / 5), 3);
-
-      dCtx.restore();
-    }
-  }
-
   // Screen shake effect
   const mainContainer = document.querySelector(".container:not(#vaultBackside)");
   if (screenShakeFrames > 0) {
     const mag = (screenShakeFrames / 22) * 10;
     const sx = (Math.random() - 0.5) * mag * 2;
     const sy = (Math.random() - 0.5) * mag * 2;
-    if (mainContainer) mainContainer.style.transform = `translate(${sx}px, ${sy}px)`;
+    if (mainContainer) mainContainer.style.transform = "translate(" + sx + "px, " + sy + "px)";
     screenShakeFrames--;
     if (screenShakeFrames === 0 && mainContainer) mainContainer.style.transform = "";
   }
 
   if (blastFlashAlpha > 0) {
-    dCtx.fillStyle = `rgba(255, 80, 110, ${blastFlashAlpha})`;
+    dCtx.fillStyle = "rgba(255, 80, 110, " + blastFlashAlpha + ")";
     dCtx.fillRect(0, 0, dCanvas.width, dCanvas.height);
     blastFlashAlpha = Math.max(0, blastFlashAlpha - 0.06);
   }
@@ -1352,6 +1440,7 @@ function renderCyberDrone() {
     requestAnimationFrame(renderCyberDrone);
     return;
   }
+
   // Smoke clouds
   if (droneSmoke.length > 0) {
     droneSmoke.forEach((sm) => {
@@ -1364,8 +1453,8 @@ function renderCyberDrone() {
         dCtx.beginPath();
         dCtx.arc(sm.x, sm.y, Math.max(0.1, sm.r), 0, Math.PI * 2);
         dCtx.fillStyle = sm.hot
-          ? `rgba(255, 115, 20, ${sm.alpha * 0.65})`
-          : `rgba(30, 41, 59, ${sm.alpha})`;
+          ? "rgba(255, 115, 20, " + (sm.alpha * 0.65) + ")"
+          : "rgba(30, 41, 59, " + sm.alpha + ")";
         dCtx.fill();
         dCtx.restore();
       }
@@ -1429,7 +1518,6 @@ function renderCyberDrone() {
     });
     droneDebris = droneDebris.filter((p) => p.life > 0);
   }
-
   // Bob's Dogfight Plasma Bolts
   if (bobPlasmaBolts.length > 0) {
     bobPlasmaBolts.forEach((b) => {
@@ -1462,11 +1550,16 @@ function renderCyberDrone() {
   rotorTick++;
   if (bobFireCooldown > 0) bobFireCooldown--;
   if (droneRamCooldown > 0) droneRamCooldown--;
+  if (droneRebootTimer > 0) droneRebootTimer--;
+
   if (droneOn) {
     if (droneCrashed) {
       droneRespawnTimer--;
       if (droneRespawnTimer <= 0) {
         droneCrashed = false;
+        lastUserActivityTime = performance.now();
+        droneRustLevel = 0;
+        droneRustGrounded = false;
         dX = dCanvas.width / 2;
         dY = dCanvas.height / 2;
         targetX = dX;
@@ -1485,17 +1578,107 @@ function renderCyberDrone() {
         });
       }
     } else {
-      const hoverOffset = Math.sin(rotorTick * 0.08) * 3;
-      const dx = targetX - dX;
-      const dy = (targetY - 26 + hoverOffset) - dY;
+      // Calculate Idle Oxidation & Rotor Degradation
+      const idleSeconds = (performance.now() - lastUserActivityTime) / 1000;
+      if (idleSeconds > 10) {
+        droneRustLevel = Math.min(1, (idleSeconds - 10) / 16);
+      } else {
+        droneRustLevel = Math.max(0, droneRustLevel - 0.05);
+      }
 
-      dVx = dVx * 0.84 + dx * 0.018;
-      dVy = dVy * 0.84 + dy * 0.018;
-      dX += dVx;
-      dY += dVy;
+      const isStalled = droneRustLevel >= 1;
+      const isStruggling = droneRustLevel >= 0.55 && !isStalled;
+
+      // Smoke & sputter sparks as rotors fail
+      if ((isStruggling || (isStalled && !droneRustGrounded)) && rotorTick % 9 === 0) {
+        const motorSide = Math.random() > 0.5 ? 24 : -24;
+        droneSmoke.push({
+          x: dX + motorSide,
+          y: dY - 6,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: -0.7 - Math.random() * 0.5,
+          r: 4 + Math.random() * 4,
+          grow: 0.18,
+          alpha: 0.55,
+          hot: droneRustLevel > 0.8
+        });
+
+        if (droneRustLevel > 0.75 && rotorTick % 27 === 0) {
+          playDroneSputterSound();
+          droneDebris.push({
+            x: dX + motorSide,
+            y: dY - 5,
+            vx: (Math.random() - 0.5) * 2.5,
+            vy: 0.5 + Math.random() * 2,
+            w: 2.5,
+            h: 2.5,
+            rot: 0,
+            vRot: 0.2,
+            color: "#ff7700",
+            isWreckage: false,
+            life: 16
+          });
+        }
+      }
+
+      if (isStalled) {
+        // Rotors dead: gravity pulls drone down to floor
+        const floorY = dCanvas.height - 18;
+        if (!droneRustGrounded) {
+          dVy += 0.34;
+          dVx *= 0.96;
+          dX += dVx;
+          dY += dVy;
+          droneGroundAngle += 0.045;
+
+          if (dY >= floorY) {
+            dY = floorY;
+            if (Math.abs(dVy) > 2.2) {
+              dVy = -dVy * 0.32;
+              playDroneThudSound();
+              for (let i = 0; i < 8; i++) {
+                droneDebris.push({
+                  x: dX + (Math.random() - 0.5) * 24,
+                  y: floorY + 12,
+                  vx: (Math.random() - 0.5) * 3.5,
+                  vy: -Math.random() * 2.8,
+                  w: 2.5,
+                  h: 2.5,
+                  rot: 0,
+                  vRot: 0.2,
+                  color: i % 2 === 0 ? "#b45309" : "#ffaa00",
+                  isWreckage: false,
+                  life: 18
+                });
+              }
+            } else {
+              dVy = 0;
+              dVx = 0;
+              droneRustGrounded = true;
+              droneGroundAngle = (Math.random() > 0.5 ? 1 : -1) * 0.24;
+              playDroneThudSound();
+            }
+          }
+        }
+      }
+      else {
+        // Normal or struggling flight physics
+        const liftFactor = 1 - droneRustLevel * 0.65;
+        const sputterDrop = isStruggling && Math.sin(rotorTick * 0.22) < -0.65 ? 2.4 : 0;
+        const sagOffset = droneRustLevel * 55;
+        const hoverOffset = Math.sin(rotorTick * (0.08 * liftFactor)) * (3 + droneRustLevel * 5);
+
+        const dx = targetX - dX;
+        const dy = (targetY - 26 + hoverOffset + sagOffset) - dY;
+
+        dVx = dVx * 0.84 + dx * (0.018 * liftFactor);
+        dVy = dVy * 0.84 + dy * (0.018 * liftFactor) + sputterDrop * 0.18;
+        dX += dVx;
+        dY += dVy;
+      }
 
       // Dogfight: Drone vs Bob's UFO
-      if (ufoCanvas && ufoState !== "exploded" && ufoState !== "healing") {
+      if (!isStalled && ufoCanvas && ufoState !== "exploded" && ufoState !== "healing") {
         const uRect = ufoCanvas.getBoundingClientRect();
         const bobCenterX = uRect.left + uRect.width * 0.5;
         const bobCenterY = uRect.top + uRect.height * 0.45;
@@ -1546,7 +1729,7 @@ function renderCyberDrone() {
       const hitTop = dY <= marginTop;
       const hitBottom = dY >= dCanvas.height - marginBottom;
 
-      if (hitLeft || hitRight || hitTop || hitBottom) {
+      if (!isStalled && (hitLeft || hitRight || hitTop || hitBottom)) {
         const impactSpeed = Math.hypot(dVx, dVy);
         const crashX = Math.min(dCanvas.width - marginX, Math.max(marginX, dX));
         const crashY = Math.min(dCanvas.height - marginBottom, Math.max(marginTop, dY));
@@ -1578,16 +1761,21 @@ function renderCyberDrone() {
           }
         }
       }
-      const tilt = Math.max(-0.35, Math.min(0.35, dVx * 0.032));
+      const tilt = isStalled
+        ? (droneRustGrounded ? droneGroundAngle : Math.sin(droneGroundAngle) * 0.65)
+        : Math.max(-0.35, Math.min(0.35, dVx * 0.032 + Math.sin(rotorTick * 0.25) * droneRustLevel * 0.14));
 
       dCtx.save();
       dCtx.translate(dX, dY);
       dCtx.rotate(tilt);
 
-      const hullDark = shadeHex(hullColor, -32);
-      const hullLight = shadeHex(hullColor, 26);
+      // Blend chassis colors toward oxidized rust
+      const activeHull = mixHexColors(hullColor, "#7c3f26", droneRustLevel * 0.88);
+      const hullDark = shadeHex(activeHull, -32);
+      const hullLight = shadeHex(activeHull, 26);
 
-      dCtx.strokeStyle = "#334155";
+      // Landing gear skids
+      dCtx.strokeStyle = mixHexColors("#334155", "#4a2518", droneRustLevel * 0.85);
       dCtx.lineWidth = 2.2;
       dCtx.beginPath();
       dCtx.moveTo(-10, 6);
@@ -1598,10 +1786,12 @@ function renderCyberDrone() {
       dCtx.lineTo(20, 15);
       dCtx.stroke();
 
+      // Main crossbar
       dCtx.fillStyle = hullDark;
       dCtx.fillRect(-26, -3, 52, 4);
 
-      dCtx.strokeStyle = hullColor;
+      // Angled arms
+      dCtx.strokeStyle = activeHull;
       dCtx.lineWidth = 2;
       dCtx.beginPath();
       dCtx.moveTo(-12, 2);
@@ -1610,6 +1800,7 @@ function renderCyberDrone() {
       dCtx.lineTo(23, -2);
       dCtx.stroke();
 
+      // Motor housings
       dCtx.fillStyle = "#1e293b";
       dCtx.fillRect(-27, -7, 6, 7);
       dCtx.fillRect(21, -7, 6, 7);
@@ -1617,8 +1808,16 @@ function renderCyberDrone() {
       dCtx.fillRect(-26, -6, 4, 2);
       dCtx.fillRect(22, -6, 4, 2);
 
-      const bladeSpan = 14 + Math.sin(rotorTick * 1.4) * 5;
-      dCtx.strokeStyle = "rgba(226, 232, 240, 0.75)";
+      // Rotor blades (slow down, stutter, and stop completely at 100% rust)
+      const rotorSpeed = Math.max(0, 1.4 * (1 - droneRustLevel * 0.92));
+      const bladeSpan = isStalled
+        ? 11
+        : 14 + Math.sin(rotorTick * rotorSpeed) * (5 * (1 - droneRustLevel * 0.5));
+
+      const bladeAlpha = 0.85 - droneRustLevel * 0.25;
+      dCtx.strokeStyle = droneRustLevel > 0.5
+        ? "rgba(180, 130, 100, " + bladeAlpha + ")"
+        : "rgba(226, 232, 240, 0.75)";
       dCtx.lineWidth = 2;
       dCtx.beginPath();
       dCtx.moveTo(-24 - bladeSpan, -8);
@@ -1627,11 +1826,16 @@ function renderCyberDrone() {
       dCtx.lineTo(24 + bladeSpan, -8);
       dCtx.stroke();
 
-      dCtx.fillStyle = "rgba(0, 240, 255, 0.12)";
-      dCtx.fillRect(-38, -9, 28, 3);
-      dCtx.fillRect(10, -9, 28, 3);
+      // Rotor downwash glow
+      if (droneRustLevel < 0.75) {
+        const washAlpha = 0.12 * (1 - droneRustLevel / 0.75);
+        dCtx.fillStyle = "rgba(0, 240, 255, " + washAlpha + ")";
+        dCtx.fillRect(-38, -9, 28, 3);
+        dCtx.fillRect(10, -9, 28, 3);
+      }
 
-      dCtx.fillStyle = hullColor;
+      // Main fuselage
+      dCtx.fillStyle = activeHull;
       dCtx.beginPath();
       dCtx.moveTo(-14, -5);
       dCtx.lineTo(14, -5);
@@ -1649,20 +1853,36 @@ function renderCyberDrone() {
       dCtx.lineWidth = 1;
       dCtx.strokeRect(-11, -3, 22, 7);
 
+      // Visible rust oxidation patches
+      if (droneRustLevel > 0.15) {
+        dCtx.fillStyle = "rgba(124, 45, 18, " + Math.min(0.85, droneRustLevel) + ")";
+        dCtx.fillRect(-13, -2, 5, 4);
+        dCtx.fillRect(7, 1, 6, 4);
+      }
+      if (droneRustLevel > 0.45) {
+        dCtx.fillStyle = "rgba(69, 26, 3, " + Math.min(0.9, droneRustLevel) + ")";
+        dCtx.fillRect(-5, -5, 4, 3);
+        dCtx.fillRect(18, -3, 5, 3);
+        dCtx.fillRect(-23, -3, 5, 3);
+      }
+
+      // Camera sensor gimbal
       dCtx.fillStyle = "#0f172a";
       dCtx.beginPath();
       dCtx.arc(0, 8, 5, 0, Math.PI * 2);
       dCtx.fill();
-      dCtx.fillStyle = "#00f0ff";
+      dCtx.fillStyle = isStalled ? "#334155" : (droneRustLevel > 0.5 ? "#f59e0b" : "#00f0ff");
       dCtx.beginPath();
       dCtx.arc(0, 8, 2.2, 0, Math.PI * 2);
       dCtx.fill();
 
-      const isBlinkOn = droneLedOn && Math.floor(rotorTick / 14) % 2 === 0;
+      // Status LEDs
+      const ledFlickerFail = droneRustLevel > 0.4 && Math.random() < droneRustLevel * 0.65;
+      const isBlinkOn = !isStalled && !ledFlickerFail && droneLedOn && Math.floor(rotorTick / 14) % 2 === 0;
       if (isBlinkOn) {
         dCtx.fillStyle = ledColor;
         dCtx.shadowColor = ledColor;
-        dCtx.shadowBlur = 14;
+        dCtx.shadowBlur = 14 * (1 - droneRustLevel * 0.7);
 
         dCtx.beginPath();
         dCtx.arc(0, 0, 3, 0, Math.PI * 2);
@@ -1679,6 +1899,24 @@ function renderCyberDrone() {
       }
 
       dCtx.restore();
+
+      // Floating status tag when oxidizing or crashed on floor
+      if (droneRustGrounded) {
+        dCtx.save();
+        dCtx.font = "700 10px 'Orbitron', sans-serif";
+        dCtx.textAlign = "center";
+        const pulse = 0.55 + Math.abs(Math.sin(rotorTick * 0.08)) * 0.45;
+        dCtx.fillStyle = "rgba(255, 119, 0, " + pulse + ")";
+        dCtx.fillText("[SYS: RUSTED // MOVE TO REBOOT]", dX, dY - 24);
+        dCtx.restore();
+      } else if (droneRustLevel > 0.35 && !isStalled) {
+        dCtx.save();
+        dCtx.font = "700 9px 'JetBrains Mono', monospace";
+        dCtx.textAlign = "center";
+        dCtx.fillStyle = "rgba(245, 158, 11, 0.85)";
+        dCtx.fillText("OXIDATION: " + Math.round(droneRustLevel * 100) + "%", dX, dY - 20);
+        dCtx.restore();
+      }
     }
   }
 
