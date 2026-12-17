@@ -986,6 +986,60 @@ header {
   font-weight: 700;
 }
 
+/* Live 2,000,000 Zoonus Debt Meter */
+.bob-debt-box {
+  margin-top: 0.9rem;
+  padding: 0.65rem 0.8rem;
+  background: rgba(4, 6, 11, 0.85);
+  border: 1px solid rgba(255, 42, 85, 0.45);
+}
+
+.bob-debt-box.cleared {
+  border-color: #00ff9d;
+  box-shadow: 0 0 14px rgba(0, 255, 157, 0.25);
+}
+
+.bob-debt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  letter-spacing: 1px;
+  color: #94a3b8;
+  margin-bottom: 0.4rem;
+}
+
+.bob-debt-row strong {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.78rem;
+  color: #ff2a55;
+}
+
+.bob-debt-box.cleared .bob-debt-row strong {
+  color: #00ff9d;
+}
+
+.bob-debt-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  overflow: hidden;
+  margin-bottom: 0.4rem;
+}
+
+.bob-debt-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff2a85, #00ff9d);
+  transition: width 0.35s ease;
+}
+
+.bob-debt-hint {
+  font-size: 0.6rem;
+  color: #64748b;
+  letter-spacing: 0.6px;
+}
+
 .bob-lore-footer {
   display: flex;
   align-items: center;
