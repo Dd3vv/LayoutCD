@@ -34,9 +34,8 @@ function drawRain() {
 window.addEventListener("resize", resizeRain);
 resizeRain();
 drawRain();
-
 // ==========================================
-// 2. RETRO 8-BIT LASER, EXPLOSION & HEAL AUDIO
+// 2. RETRO 8-BIT LASER, EXPLOSION, POD & DOGFIGHT AUDIO
 // ==========================================
 let audioCtx = null;
 
@@ -126,8 +125,46 @@ function play8BitHeal() {
     });
   } catch (e) {}
 }
+
+function playPodDeploySound() {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const freqs =;
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(f, now + i * 0.055);
+      gain.gain.setValueAtTime(0.12, now + i * 0.055);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.055);
+      osc.stop(now + i * 0.055 + 0.13);
+    });
+  } catch (e) {}
+}
+
+function playBobPlasmaShot() {
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(680, now);
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.12);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  } catch (e) {}
+}
 // ==========================================
-// 3. DAILY COUNTER, SPEECH BUBBLE & STATE LOGIC
+// 3. DAILY COUNTER, SPEECH BUBBLE & MOBILE SYNC
 // ==========================================
 const ufoCanvas = document.getElementById("ufoCanvas");
 const uCtx = ufoCanvas.getContext("2d");
@@ -221,7 +258,6 @@ async function syncBobCounter(increment = false) {
   }
 }
 
-// Initial load + mobile Back/Forward cache (bfcache) & tab return sync
 syncBobCounter(false);
 
 window.addEventListener("pageshow", () => {
@@ -238,7 +274,6 @@ document.addEventListener("visibilitychange", () => {
     syncBobCounter(false);
   }
 });
-
 const P = 2; // 120x96 canvas -> 60x48 pixel grid
 let tick = 0;
 let laserTimer = 0;
@@ -247,6 +282,7 @@ let hitTimer = 0;
 let laserTargetX = 30;
 let sparks = [];
 
+// States: "hover" | "mini_pod" | "crashing" | "exploded" | "rising_broken" | "healing"
 let ufoState = "hover";
 let stateStartTime = 0;
 let ufoOffsetY = 0;
@@ -254,6 +290,45 @@ let ufoTilt = 0;
 let healBeamTimer = 0;
 let explosionParticles = [];
 let healParticles = [];
+
+// 50-Hit Mini-Saucer & Card Abduction State
+let miniPodHitsRemaining = 0;
+let miniPodTimer = 0;
+let abductedCard = null;
+let podLaunchProgress = 0;
+
+function startMiniPodAbduction() {
+  ufoState = "mini_pod";
+  miniPodHitsRemaining = 5;
+  miniPodTimer = 320;
+  podLaunchProgress = 0;
+  playPodDeploySound();
+  bobSay("ENOUGH!! ESCAPE POD!", "hurt", 1600);
+
+  const cards = Array.from(document.querySelectorAll(".card"));
+  if (cards.length > 0) {
+    if (abductedCard) abductedCard.classList.remove("bob-abducted");
+    abductedCard = cards[Math.floor(Math.random() * cards.length)];
+    abductedCard.classList.add("bob-abducted");
+  }
+}
+
+function endMiniPodAbduction(wasDefeated) {
+  if (abductedCard) {
+    abductedCard.classList.remove("bob-abducted");
+    abductedCard = null;
+  }
+  ufoState = "hover";
+  miniPodHitsRemaining = 0;
+  miniPodTimer = 0;
+  if (wasDefeated) {
+    play8BitHeal();
+    bobSay("POD OVERLOADED!!", "hurt", 1400);
+    spawnExplosion(30, 14);
+  } else {
+    bobSay("HEHE... NEXT TIME!", "heal", 1300);
+  }
+}
 
 function px(x, y, w, h, color) {
   uCtx.fillStyle = color;
@@ -300,6 +375,10 @@ function triggerLaser(isMega) {
   laserTargetX = isMega ? 30 : 23 + Math.floor(Math.random() * 15);
 
   if (isMega) {
+    if (abductedCard) {
+      abductedCard.classList.remove("bob-abducted");
+      abductedCard = null;
+    }
     ufoWidget.classList.add("mega-flash");
     setTimeout(() => ufoWidget.classList.remove("mega-flash"), 450);
     ufoState = "crashing";
@@ -310,7 +389,7 @@ function triggerLaser(isMega) {
   for (let i = 0; i < sparkCount; i++) {
     sparks.push({
       x: laserTargetX + (isMega ? (Math.random() - 0.5) * 8 : 0),
-      y: 22 + Math.round(ufoOffsetY),
+      y: (ufoState === "mini_pod" ? 10 : 22) + Math.round(ufoOffsetY),
       vx: (Math.random() - 0.5) * (isMega ? 4.2 : 2.8),
       vy: (Math.random() - 0.8) * (isMega ? 3.8 : 2.5),
       life: 14 + Math.floor(Math.random() * 10)
@@ -326,7 +405,13 @@ function drawBobUFO() {
 
   const isBroken = ufoState === "crashing" || ufoState === "rising_broken";
 
-  if (ufoState === "crashing") {
+  if (ufoState === "mini_pod") {
+    podLaunchProgress = Math.min(1, podLaunchProgress + 0.06);
+    miniPodTimer--;
+    if (miniPodTimer <= 0) {
+      endMiniPodAbduction(false);
+    }
+  } else if (ufoState === "crashing") {
     ufoOffsetY += 1.25;
     ufoTilt = Math.round(Math.sin(tick * 0.5) * 4);
 
@@ -393,14 +478,18 @@ function drawBobUFO() {
 
   if (ufoState !== "exploded") {
     const hoverY = ufoState === "hover" ? Math.round(Math.sin(tick * 0.08) * 2) : 0;
-    const shakeX = hitTimer > 0 ? (hitTimer % 2 === 0 ? -2 : 2) : 0;
-    const shakeY = hitTimer > 0 ? -1 : 0;
+    const shakeX = hitTimer > 0 && ufoState !== "mini_pod" ? (hitTimer % 2 === 0 ? -2 : 2) : 0;
+    const shakeY = hitTimer > 0 && ufoState !== "mini_pod" ? -1 : 0;
 
+    const mothershipDrop = ufoState === "mini_pod" ? Math.round(podLaunchProgress * 11) : 0;
     const ox = 18 + shakeX + ufoTilt;
-    const oy = 7 + hoverY + shakeY + Math.round(ufoOffsetY);
+    const oy = 7 + hoverY + shakeY + Math.round(ufoOffsetY) + mothershipDrop;
 
-    // Glass Dome
-    if (isBroken) {
+    if (ufoState === "mini_pod") {
+      px(ox + 3, oy + 6, 4, 5, "rgba(0, 240, 255, 0.25)");
+      px(ox + 17, oy + 6, 4, 5, "rgba(0, 240, 255, 0.25)");
+      px(ox + 7, oy + 10, 10, 1, "#00f0ff");
+    } else if (isBroken) {
       px(ox + 8, oy + 0, 7, 1, "rgba(148, 163, 184, 0.35)");
       px(ox + 5, oy + 1, 13, 1, "rgba(148, 163, 184, 0.25)");
       px(ox + 4, oy + 2, 15, 2, "rgba(148, 163, 184, 0.2)");
@@ -419,55 +508,56 @@ function drawBobUFO() {
       px(ox + 5, oy + 3, 1, 3, "#ffffff");
     }
 
-    // Alien Bob
-    const bobJump = hitTimer > 0 || ufoState === "crashing" ? -1 : 0;
-    if (isBroken) {
-      px(ox + 11, oy + 2, 1, 1, "#00cc7a");
-      px(ox + 12, oy + 2, 2, 1, "#00cc7a");
-      px(ox + 14, oy + 3, 1, 1, "#64748b");
-    } else {
-      px(ox + 11, oy + 1 + bobJump, 2, 1, tick % 12 < 6 ? "#ff2a85" : "#00f0ff");
-      px(ox + 11, oy + 2 + bobJump, 1, 1, "#00ff9d");
+    if (ufoState !== "mini_pod") {
+      const bobJump = hitTimer > 0 || ufoState === "crashing" ? -1 : 0;
+      if (isBroken) {
+        px(ox + 11, oy + 2, 1, 1, "#00cc7a");
+        px(ox + 12, oy + 2, 2, 1, "#00cc7a");
+        px(ox + 14, oy + 3, 1, 1, "#64748b");
+      } else {
+        px(ox + 11, oy + 1 + bobJump, 2, 1, tick % 12 < 6 ? "#ff2a85" : "#00f0ff");
+        px(ox + 11, oy + 2 + bobJump, 1, 1, "#00ff9d");
+      }
+
+      const skinMain = isBroken ? "#4ade80" : "#00ff9d";
+      const skinShade = isBroken ? "#22c55e" : "#00cc7a";
+      px(ox + 9, oy + 3 + bobJump, 6, 3, skinMain);
+      px(ox + 10, oy + 6 + bobJump, 4, 1, skinShade);
+
+      if (hitTimer > 0 || isBroken) {
+        px(ox + 9, oy + 4 + bobJump, 2, 2, "#ff2a55");
+        px(ox + 13, oy + 4 + bobJump, 2, 2, "#ff2a55");
+        px(ox + 10, oy + 4 + bobJump, 1, 1, "#ffffff");
+        px(ox + 14, oy + 4 + bobJump, 1, 1, "#ffffff");
+      } else {
+        px(ox + 9, oy + 4 + bobJump, 2, 2, "#04060b");
+        px(ox + 13, oy + 4 + bobJump, 2, 2, "#04060b");
+        px(ox + 9, oy + 4 + bobJump, 1, 1, "#ffffff");
+        px(ox + 13, oy + 4 + bobJump, 1, 1, "#ffffff");
+      }
+
+      if (hitTimer > 0 || ufoState === "crashing") px(ox + 11, oy + 6 + bobJump, 2, 1, "#04060b");
+
+      px(ox + 9, oy + 7 + bobJump, 6, 1, "#00f0ff");
+      px(ox + 9, oy + 8 + bobJump, 6, 3, "#1e293b");
+      px(ox + 11, oy + 8 + bobJump, 2, 2, "#ff2a85");
+
+      if (hitTimer > 0 || ufoState === "crashing") {
+        px(ox + 7, oy + 4 + bobJump, 2, 1, skinMain);
+        px(ox + 8, oy + 5 + bobJump, 1, 3, skinMain);
+        px(ox + 15, oy + 4 + bobJump, 2, 1, skinMain);
+        px(ox + 15, oy + 5 + bobJump, 1, 3, skinMain);
+      } else if (ufoState === "rising_broken") {
+        px(ox + 8, oy + 8, 1, 3, skinShade);
+        px(ox + 15, oy + 8, 1, 3, skinShade);
+      } else {
+        const wave = Math.floor(tick / 14) % 2;
+        px(ox + 7, oy + 6 - wave, 1, 2, skinMain);
+        px(ox + 8, oy + 7, 1, 2, skinMain);
+        px(ox + 15, oy + 8, 1, 2, skinMain);
+      }
     }
-
-    const skinMain = isBroken ? "#4ade80" : "#00ff9d";
-    const skinShade = isBroken ? "#22c55e" : "#00cc7a";
-    px(ox + 9, oy + 3 + bobJump, 6, 3, skinMain);
-    px(ox + 10, oy + 6 + bobJump, 4, 1, skinShade);
-
-    if (hitTimer > 0 || isBroken) {
-      px(ox + 9, oy + 4 + bobJump, 2, 2, "#ff2a55");
-      px(ox + 13, oy + 4 + bobJump, 2, 2, "#ff2a55");
-      px(ox + 10, oy + 4 + bobJump, 1, 1, "#ffffff");
-      px(ox + 14, oy + 4 + bobJump, 1, 1, "#ffffff");
-    } else {
-      px(ox + 9, oy + 4 + bobJump, 2, 2, "#04060b");
-      px(ox + 13, oy + 4 + bobJump, 2, 2, "#04060b");
-      px(ox + 9, oy + 4 + bobJump, 1, 1, "#ffffff");
-      px(ox + 13, oy + 4 + bobJump, 1, 1, "#ffffff");
-    }
-
-    if (hitTimer > 0 || ufoState === "crashing") px(ox + 11, oy + 6 + bobJump, 2, 1, "#04060b");
-
-    px(ox + 9, oy + 7 + bobJump, 6, 1, "#00f0ff");
-    px(ox + 9, oy + 8 + bobJump, 6, 3, "#1e293b");
-    px(ox + 11, oy + 8 + bobJump, 2, 2, "#ff2a85");
-
-    if (hitTimer > 0 || ufoState === "crashing") {
-      px(ox + 7, oy + 4 + bobJump, 2, 1, skinMain);
-      px(ox + 8, oy + 5 + bobJump, 1, 3, skinMain);
-      px(ox + 15, oy + 4 + bobJump, 2, 1, skinMain);
-      px(ox + 15, oy + 5 + bobJump, 1, 3, skinMain);
-    } else if (ufoState === "rising_broken") {
-      px(ox + 8, oy + 8, 1, 3, skinShade);
-      px(ox + 15, oy + 8, 1, 3, skinShade);
-    } else {
-      const wave = Math.floor(tick / 14) % 2;
-      px(ox + 7, oy + 6 - wave, 1, 2, skinMain);
-      px(ox + 8, oy + 7, 1, 2, skinMain);
-      px(ox + 15, oy + 8, 1, 2, skinMain);
-    }
-    // UFO Saucer Hull
+    // Main UFO Saucer Hull
     if (isBroken) {
       px(ox + 3, oy + 11, 17, 1, "#64748b");
       px(ox + 1, oy + 12, 21, 1, "#475569");
@@ -482,9 +572,9 @@ function drawBobUFO() {
       }
       if (tick % 7 === 0) px(ox + 5, oy + 14, 2, 1, "#ff2a55");
     } else {
-      const hullTop = hitTimer > 0 ? "#fda4af" : ufoState === "healing" ? "#e0f2fe" : "#cbd5e1";
-      const hullMain = hitTimer > 0 ? "#ff6b8b" : ufoState === "healing" ? "#7dd3fc" : "#94a3b8";
-      const hullDark = hitTimer > 0 ? "#be123c" : ufoState === "healing" ? "#0284c7" : "#475569";
+      const hullTop = hitTimer > 0 && ufoState !== "mini_pod" ? "#fda4af" : ufoState === "healing" ? "#e0f2fe" : "#cbd5e1";
+      const hullMain = hitTimer > 0 && ufoState !== "mini_pod" ? "#ff6b8b" : ufoState === "healing" ? "#7dd3fc" : "#94a3b8";
+      const hullDark = hitTimer > 0 && ufoState !== "mini_pod" ? "#be123c" : ufoState === "healing" ? "#0284c7" : "#475569";
 
       px(ox + 3, oy + 11, 18, 1, hullTop);
       px(ox + 1, oy + 12, 22, 1, hullTop);
@@ -497,6 +587,36 @@ function drawBobUFO() {
       px(ox + 8, oy + 14, 2, 1, lp === 1 ? "#ff2a85" : "#00ff9d");
       px(ox + 14, oy + 14, 2, 1, lp === 2 ? "#00ff9d" : "#ff2a85");
       px(ox + 19, oy + 14, 2, 1, lp === 3 ? "#00f0ff" : "#00ff9d");
+    }
+
+    // Mini Escape Pod Saucer (50-Hit Boss Mode)
+    if (ufoState === "mini_pod") {
+      const podShake = hitTimer > 0 ? (hitTimer % 2 === 0 ? -2 : 2) : 0;
+      const podHoverX = Math.round(Math.sin(tick * 0.14) * 5) + podShake;
+      const podHoverY = Math.round(Math.cos(tick * 0.18) * 1.5);
+      const px0 = 23 + podHoverX;
+      const py0 = 3 + podHoverY;
+
+      px(px0 + 4, py0 + 0, 6, 1, "rgba(255, 42, 133, 0.75)");
+      px(px0 + 3, py0 + 1, 8, 4, "rgba(255, 42, 133, 0.32)");
+      px(px0 + 4, py0 + 1, 2, 1, "#ffffff");
+
+      px(px0 + 5, py0 + 2, 4, 2, "#00ff9d");
+      px(px0 + 5, py0 + 3, 1, 1, "#ff2a55");
+      px(px0 + 8, py0 + 3, 1, 1, "#ff2a55");
+
+      const podHull = hitTimer > 0 ? "#ffffff" : "#ff2a85";
+      px(px0 + 2, py0 + 5, 10, 1, "#fda4af");
+      px(px0 + 0, py0 + 6, 14, 2, podHull);
+      px(px0 + 2, py0 + 8, 10, 1, "#881337");
+
+      px(px0 + 2, py0 + 7, 1, 1, tick % 6 < 3 ? "#00ff9d" : "#00f0ff");
+      px(px0 + 6, py0 + 7, 2, 1, "#ffffff");
+      px(px0 + 11, py0 + 7, 1, 1, tick % 6 < 3 ? "#00f0ff" : "#00ff9d");
+
+      const beamPulse = 0.25 + Math.abs(Math.sin(tick * 0.2)) * 0.35;
+      px(px0 + 5, py0 + 9, 4, 2, `rgba(0, 255, 157, ${beamPulse})`);
+      px(px0 + 4, py0 + 11, 6, 3, `rgba(0, 255, 157, ${beamPulse * 0.7})`);
     }
 
     // Blue Healing Ray
@@ -514,7 +634,7 @@ function drawBobUFO() {
     const startX = 30;
     const startY = 47;
     const endX = laserTargetX;
-    const endY = Math.min(40, 22 + Math.round(ufoOffsetY));
+    const endY = ufoState === "mini_pod" ? 10 : Math.min(40, 22 + Math.round(ufoOffsetY));
     const steps = Math.max(1, startY - endY);
 
     for (let s = 0; s <= steps; s++) {
@@ -566,7 +686,7 @@ function drawBobUFO() {
   requestAnimationFrame(drawBobUFO);
 }
 
-ufoWidget.addEventListener("click", () => {
+function registerBobHit(fromDroneRam = false) {
   if (ufoState === "exploded" || ufoState === "healing") return;
 
   hydrateLocalBobCount();
@@ -577,20 +697,40 @@ ufoWidget.addEventListener("click", () => {
   showCounterTemporarily();
 
   const isMega = shotCount % 100 === 0;
+  const isMiniPodMilestone = !isMega && shotCount % 50 === 0;
+
   if (isMega) {
     bobSay("NOOOOOO!!", "hurt", 1600);
+    play8BitLaser(true);
+    triggerLaser(true);
+  } else if (ufoState === "mini_pod") {
+    miniPodHitsRemaining--;
+    play8BitLaser(false);
+    triggerLaser(false);
+    if (miniPodHitsRemaining <= 0) {
+      endMiniPodAbduction(true);
+    } else {
+      bobSay(`POD HP: ${miniPodHitsRemaining}!`, "hurt", 850);
+    }
+  } else if (isMiniPodMilestone) {
+    play8BitLaser(false);
+    triggerLaser(false);
+    startMiniPodAbduction();
   } else {
-    const quote = BOB_HURT_QUOTES[Math.floor(Math.random() * BOB_HURT_QUOTES.length)];
+    const quote = fromDroneRam
+      ? "HEY! WATCH THE PAINT!"
+      : BOB_HURT_QUOTES[Math.floor(Math.random() * BOB_HURT_QUOTES.length)];
     bobSay(quote, "hurt", 900);
+    play8BitLaser(false);
+    triggerLaser(false);
   }
 
-  play8BitLaser(isMega);
-  triggerLaser(isMega);
   syncBobCounter(true);
-});
+}
+
+ufoWidget.addEventListener("click", () => registerBobHit(false));
 
 drawBobUFO();
-
 // ==========================================
 // 5. LIVE TOTAL VAULT VISITORS COUNTER
 // ==========================================
@@ -630,7 +770,7 @@ async function trackVaultVisitor() {
 
 trackVaultVisitor();
 // ==========================================
-// 6. DETAILED QUADCOPTER CURSOR DRONE
+// 6. QUADCOPTER DRONE, DOGFIGHT & TRACTOR BEAM
 // ==========================================
 const droneBar = document.getElementById("droneBar");
 const dronePowerBtn = document.getElementById("dronePowerBtn");
@@ -679,18 +819,19 @@ let droneShockwaves = [];
 let droneDebris = [];
 let droneSmoke = [];
 
+let bobPlasmaBolts = [];
+let bobFireCooldown = 0;
+let droneRamCooldown = 0;
+
 function playDroneCrash() {
   try {
     initAudio();
     const now = audioCtx.currentTime;
 
-    // 1. Filtered White-Noise Explosion Roar
     const bufferSize = Math.floor(audioCtx.sampleRate * 0.75);
     const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const output = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      output[i] = Math.random() * 2 - 1;
-    }
+    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
 
     const noise = audioCtx.createBufferSource();
     noise.buffer = noiseBuffer;
@@ -710,7 +851,6 @@ function playDroneCrash() {
     noise.start(now);
     noise.stop(now + 0.75);
 
-    // 2. Deep Sub-Bass Drop
     const sub = audioCtx.createOscillator();
     const subGain = audioCtx.createGain();
     sub.type = "sawtooth";
@@ -724,40 +864,23 @@ function playDroneCrash() {
     subGain.connect(audioCtx.destination);
     sub.start(now);
     sub.stop(now + 0.68);
-
-    // 3. High-Tech Power-Down Chirp
-    const chirp = audioCtx.createOscillator();
-    const chirpGain = audioCtx.createGain();
-    chirp.type = "square";
-    chirp.frequency.setValueAtTime(980, now + 0.05);
-    chirp.frequency.exponentialRampToValueAtTime(110, now + 0.35);
-
-    chirpGain.gain.setValueAtTime(0.09, now + 0.05);
-    chirpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-
-    chirp.connect(chirpGain);
-    chirpGain.connect(audioCtx.destination);
-    chirp.start(now + 0.05);
-    chirp.stop(now + 0.36);
   } catch (e) {}
 }
 
 function triggerDroneBlast(x, y) {
   droneCrashed = true;
-  droneRespawnTimer = 120; // 2.0s dramatic pause before reboot
-  droneHitstop = 4;        // 4-frame cinematic impact freeze
-  screenShakeFrames = 22;  // Screen shake duration
-  blastFlashAlpha = 0.55;  // Bright thermal flash
+  droneRespawnTimer = 120;
+  droneHitstop = 4;
+  screenShakeFrames = 22;
+  blastFlashAlpha = 0.55;
   dVx = 0;
   dVy = 0;
 
   playDroneCrash();
 
-  // Double expanding shockwave rings
-  droneShockwaves.push({ x, y, radius: 8, maxR: 150, speed: 6.5, alpha: 1.0, color: "#ffffff", width: 4 });
-  droneShockwaves.push({ x, y, radius: 4, maxR: 210, speed: 4.8, alpha: 0.9, color: "#ff2a55", width: 2.5 });
+  droneShockwaves.push({ x, y, radius: 8, speed: 6.5, alpha: 1.0, color: "#ffffff", width: 4 });
+  droneShockwaves.push({ x, y, radius: 4, speed: 4.8, alpha: 0.9, color: "#ff2a55", width: 2.5 });
 
-  // Structural drone wreckage pieces (arms, skids, rotors, chassis plates)
   const parts = [
     { w: 18, h: 4, color: hullColor },
     { w: 16, h: 4, color: hullColor },
@@ -786,7 +909,6 @@ function triggerDroneBlast(x, y) {
     });
   });
 
-  // High-velocity fiery sparks & embers
   const fireColors = ["#ffffff", "#ffea00", "#ff7700", "#ff2a55", "#00f0ff"];
   for (let i = 0; i < 65; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -806,7 +928,6 @@ function triggerDroneBlast(x, y) {
     });
   }
 
-  // Billowing dark & orange smoke clouds
   for (let i = 0; i < 18; i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 0.6 + Math.random() * 2.8;
@@ -859,17 +980,8 @@ if (dronePowerBtn) {
   });
 }
 
-if (droneHullInput) {
-  droneHullInput.addEventListener("input", (e) => {
-    hullColor = e.target.value;
-  });
-}
-
-if (droneLedInput) {
-  droneLedInput.addEventListener("input", (e) => {
-    ledColor = e.target.value;
-  });
-}
+if (droneHullInput) droneHullInput.addEventListener("input", (e) => { hullColor = e.target.value; });
+if (droneLedInput) droneLedInput.addEventListener("input", (e) => { ledColor = e.target.value; });
 
 if (droneLedToggle) {
   droneLedToggle.addEventListener("click", () => {
@@ -890,43 +1002,74 @@ function shadeHex(hex, percent) {
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
-  // Screen shake effect on the main container
-  const mainContainer = document.querySelector(".container");
+  // 1. Full-Screen Tractor Beam from Bob's Mini-Saucer to Abducted Card
+  if (ufoState === "mini_pod" && abductedCard && ufoCanvas) {
+    const uRect = ufoCanvas.getBoundingClientRect();
+    const cRect = abductedCard.getBoundingClientRect();
+    const startX = uRect.left + uRect.width * 0.5;
+    const startY = uRect.top + 28;
+    const cardCenterX = cRect.left + cRect.width * 0.5;
+    const cardTopY = cRect.top + 8;
+
+    const pulse = 0.16 + Math.abs(Math.sin(rotorTick * 0.12)) * 0.14;
+    const grad = dCtx.createLinearGradient(startX, startY, cardCenterX, cardTopY);
+    grad.addColorStop(0, `rgba(0, 255, 157, ${pulse + 0.25})`);
+    grad.addColorStop(1, `rgba(0, 240, 255, ${pulse * 0.4})`);
+
+    dCtx.save();
+    dCtx.fillStyle = grad;
+    dCtx.beginPath();
+    dCtx.moveTo(startX - 8, startY);
+    dCtx.lineTo(startX + 8, startY);
+    dCtx.lineTo(cRect.right - 16, cardTopY);
+    dCtx.lineTo(cRect.left + 16, cardTopY);
+    dCtx.closePath();
+    dCtx.fill();
+
+    for (let r = 0; r < 4; r++) {
+      const t = ((rotorTick * 0.02 + r * 0.25) % 1);
+      const rx = startX + (cardCenterX - startX) * t;
+      const ry = startY + (cardTopY - startY) * t;
+      const rw = 10 + t * (cRect.width * 0.42);
+      dCtx.strokeStyle = `rgba(0, 255, 157, ${(1 - t) * 0.65})`;
+      dCtx.lineWidth = 2;
+      dCtx.beginPath();
+      dCtx.ellipse(rx, ry, rw, 5, 0, 0, Math.PI * 2);
+      dCtx.stroke();
+    }
+    dCtx.restore();
+  }
+
+  // Screen shake effect
+  const mainContainer = document.querySelector(".container:not(#vaultBackside)");
   if (screenShakeFrames > 0) {
     const mag = (screenShakeFrames / 22) * 10;
     const sx = (Math.random() - 0.5) * mag * 2;
     const sy = (Math.random() - 0.5) * mag * 2;
-    if (mainContainer) {
-      mainContainer.style.transform = `translate(${sx}px, ${sy}px)`;
-    }
+    if (mainContainer) mainContainer.style.transform = `translate(${sx}px, ${sy}px)`;
     screenShakeFrames--;
-    if (screenShakeFrames === 0 && mainContainer) {
-      mainContainer.style.transform = "";
-    }
+    if (screenShakeFrames === 0 && mainContainer) mainContainer.style.transform = "";
   }
 
-  // Full-screen thermal detonation flash
   if (blastFlashAlpha > 0) {
     dCtx.fillStyle = `rgba(255, 80, 110, ${blastFlashAlpha})`;
     dCtx.fillRect(0, 0, dCanvas.width, dCanvas.height);
     blastFlashAlpha = Math.max(0, blastFlashAlpha - 0.06);
   }
 
-  // Hitstop freeze frame for heavy impact feel
   if (droneHitstop > 0) {
     droneHitstop--;
     requestAnimationFrame(renderCyberDrone);
     return;
   }
 
-  // Render smoke clouds
+  // Smoke clouds
   if (droneSmoke.length > 0) {
     droneSmoke.forEach((sm) => {
       sm.x += sm.vx;
       sm.y += sm.vy;
       sm.r += sm.grow;
       sm.alpha -= 0.014;
-
       if (sm.alpha > 0) {
         dCtx.save();
         dCtx.beginPath();
@@ -941,7 +1084,7 @@ function renderCyberDrone() {
     droneSmoke = droneSmoke.filter((sm) => sm.alpha > 0);
   }
 
-  // Render expanding & imploding shockwaves safely
+  // Shockwaves
   if (droneShockwaves.length > 0) {
     droneShockwaves.forEach((sw) => {
       if (sw.radius > 0.5) {
@@ -954,14 +1097,13 @@ function renderCyberDrone() {
         dCtx.stroke();
         dCtx.restore();
       }
-
       sw.radius += sw.speed;
       sw.alpha -= 0.032;
     });
     droneShockwaves = droneShockwaves.filter((sw) => sw.alpha > 0 && sw.radius > 0.5);
   }
 
-  // Render spinning wreckage & glowing embers
+  // Debris & sparks
   if (droneDebris.length > 0) {
     droneDebris.forEach((p) => {
       p.x += p.vx;
@@ -999,6 +1141,38 @@ function renderCyberDrone() {
     droneDebris = droneDebris.filter((p) => p.life > 0);
   }
 
+  // Update & draw Bob's Dogfight Plasma Bolts
+  if (bobPlasmaBolts.length > 0) {
+    bobPlasmaBolts.forEach((b) => {
+      b.x += b.vx;
+      b.y += b.vy;
+      b.life--;
+
+      dCtx.save();
+      dCtx.fillStyle = "#00ff9d";
+      dCtx.shadowColor = "#00ff9d";
+      dCtx.shadowBlur = 10;
+      dCtx.beginPath();
+      dCtx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+      dCtx.fill();
+      dCtx.fillStyle = "#ffffff";
+      dCtx.beginPath();
+      dCtx.arc(b.x, b.y, 1.8, 0, Math.PI * 2);
+      dCtx.fill();
+      dCtx.restore();
+
+      if (droneOn && !droneCrashed && Math.hypot(b.x - dX, b.y - dY) < 24) {
+        b.life = 0;
+        triggerDroneBlast(dX, dY);
+        bobSay("DIRECT HIT!!", "heal", 1100);
+      }
+    });
+    bobPlasmaBolts = bobPlasmaBolts.filter((b) => b.life > 0);
+  }
+
+  rotorTick++;
+  if (bobFireCooldown > 0) bobFireCooldown--;
+  if (droneRamCooldown > 0) droneRamCooldown--;
   if (droneOn) {
     if (droneCrashed) {
       droneRespawnTimer--;
@@ -1015,7 +1189,6 @@ function renderCyberDrone() {
           x: dX,
           y: dY,
           radius: 44,
-          maxR: 0,
           speed: -2.0,
           alpha: 0.9,
           color: "#00f0ff",
@@ -1023,8 +1196,6 @@ function renderCyberDrone() {
         });
       }
     } else {
-      rotorTick++;
-
       const hoverOffset = Math.sin(rotorTick * 0.08) * 3;
       const dx = targetX - dX;
       const dy = (targetY - 26 + hoverOffset) - dY;
@@ -1034,7 +1205,50 @@ function renderCyberDrone() {
       dX += dVx;
       dY += dVy;
 
-      // Edge & Corner Collision Check (Velocity-Gated)
+      // Dogfight: Drone vs Bob's UFO
+      if (ufoCanvas && ufoState !== "exploded" && ufoState !== "healing") {
+        const uRect = ufoCanvas.getBoundingClientRect();
+        const bobCenterX = uRect.left + uRect.width * 0.5;
+        const bobCenterY = uRect.top + uRect.height * 0.45;
+        const distToBob = Math.hypot(dX - bobCenterX, dY - bobCenterY);
+
+        if (distToBob < 270 && bobFireCooldown === 0) {
+          bobFireCooldown = 68;
+          const angle = Math.atan2(dY - bobCenterY, dX - bobCenterX);
+          const speed = 6.2;
+          bobPlasmaBolts.push({
+            x: bobCenterX,
+            y: bobCenterY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 85
+          });
+          playBobPlasmaShot();
+          if (Math.random() < 0.45) bobSay("BACK OFF, DRONE!", "hurt", 850);
+        }
+
+        const impactSpeed = Math.hypot(dVx, dVy);
+        if (distToBob < 48 && droneRamCooldown === 0 && impactSpeed >= 4.2) {
+          droneRamCooldown = 45;
+          registerBobHit(true);
+
+          const pushAngle = Math.atan2(dY - bobCenterY, dX - bobCenterX);
+          dVx = Math.cos(pushAngle) * 8.5;
+          dVy = Math.sin(pushAngle) * 8.5;
+
+          droneShockwaves.push({
+            x: (dX + bobCenterX) * 0.5,
+            y: (dY + bobCenterY) * 0.5,
+            radius: 6,
+            speed: 5.0,
+            alpha: 0.95,
+            color: "#00ff9d",
+            width: 3
+          });
+        }
+      }
+
+      // Velocity-Gated Edge & Corner Collision Check
       const marginX = 28;
       const marginTop = 14;
       const marginBottom = 18;
@@ -1049,12 +1263,10 @@ function renderCyberDrone() {
         const crashY = Math.min(dCanvas.height - marginBottom, Math.max(marginTop, dY));
 
         if (impactSpeed >= 7.5) {
-          // High-speed slam -> Full cinematic explosion
           triggerDroneBlast(crashX, crashY);
           requestAnimationFrame(renderCyberDrone);
           return;
         } else {
-          // Gentle bump -> Clamp position, bounce softly & emit tiny spark
           dX = crashX;
           dY = crashY;
           if (hitLeft || hitRight) dVx *= -0.45;
@@ -1087,7 +1299,6 @@ function renderCyberDrone() {
       const hullDark = shadeHex(hullColor, -32);
       const hullLight = shadeHex(hullColor, 26);
 
-      // Landing Skids
       dCtx.strokeStyle = "#334155";
       dCtx.lineWidth = 2.2;
       dCtx.beginPath();
@@ -1099,7 +1310,6 @@ function renderCyberDrone() {
       dCtx.lineTo(20, 15);
       dCtx.stroke();
 
-      // Quadcopter Carbon Arms
       dCtx.fillStyle = hullDark;
       dCtx.fillRect(-26, -3, 52, 4);
 
@@ -1112,7 +1322,6 @@ function renderCyberDrone() {
       dCtx.lineTo(23, -2);
       dCtx.stroke();
 
-      // Motor Pods
       dCtx.fillStyle = "#1e293b";
       dCtx.fillRect(-27, -7, 6, 7);
       dCtx.fillRect(21, -7, 6, 7);
@@ -1120,7 +1329,6 @@ function renderCyberDrone() {
       dCtx.fillRect(-26, -6, 4, 2);
       dCtx.fillRect(22, -6, 4, 2);
 
-      // Spinning Rotor Blades
       const bladeSpan = 14 + Math.sin(rotorTick * 1.4) * 5;
       dCtx.strokeStyle = "rgba(226, 232, 240, 0.75)";
       dCtx.lineWidth = 2;
@@ -1135,7 +1343,6 @@ function renderCyberDrone() {
       dCtx.fillRect(-38, -9, 28, 3);
       dCtx.fillRect(10, -9, 28, 3);
 
-      // Main Chassis
       dCtx.fillStyle = hullColor;
       dCtx.beginPath();
       dCtx.moveTo(-14, -5);
@@ -1154,7 +1361,6 @@ function renderCyberDrone() {
       dCtx.lineWidth = 1;
       dCtx.strokeRect(-11, -3, 22, 7);
 
-      // Camera Gimbal
       dCtx.fillStyle = "#0f172a";
       dCtx.beginPath();
       dCtx.arc(0, 8, 5, 0, Math.PI * 2);
@@ -1164,7 +1370,6 @@ function renderCyberDrone() {
       dCtx.arc(0, 8, 2.2, 0, Math.PI * 2);
       dCtx.fill();
 
-      // Blinking Tactical LED Light
       const isBlinkOn = droneLedOn && Math.floor(rotorTick / 14) % 2 === 0;
       if (isBlinkOn) {
         dCtx.fillStyle = ledColor;
@@ -1193,6 +1398,7 @@ function renderCyberDrone() {
 }
 
 renderCyberDrone();
+
 // ==========================================
 // 7. HIDDEN "FLIP?" EASTER EGG (50/50 TWIST)
 // ==========================================
@@ -1231,7 +1437,6 @@ if (flipPageBtn && mainVaultContainer && vaultBackside) {
   flipPageBtn.addEventListener("click", () => {
     playCyberFlipSound(true);
 
-    // 50% chance -> warp to standalone Coin Flip page
     if (Math.random() < 0.5) {
       mainVaultContainer.style.transition = "transform 0.45s ease, opacity 0.35s ease";
       mainVaultContainer.style.transform = "rotateY(180deg)";
@@ -1242,7 +1447,6 @@ if (flipPageBtn && mainVaultContainer && vaultBackside) {
       return;
     }
 
-    // 50% chance -> flip to "Why are you here?" screen
     window.scrollTo({ top: 0, behavior: "smooth" });
     mainVaultContainer.style.transition = "transform 0.5s ease, opacity 0.35s ease";
     mainVaultContainer.style.transform = "rotateY(180deg)";
