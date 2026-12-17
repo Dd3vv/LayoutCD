@@ -649,7 +649,7 @@
     const submitScoreBtn = document.getElementById("submitScoreBtn");
 
     const LB_KEY = "dd3vv_bobs_revenge_lb_top100_v4";
-    const CLOUD_ENDPOINT = "https://kvdb.io";
+    const CLOUD_ENDPOINT = "/api/leaderboard";
 
     function loadLocalLb() {
       try {
@@ -774,30 +774,26 @@
 
       submitBox.classList.add("hidden");
       renderLeaderboard(rawName);
-      lbStatus.textContent = "UPLOADING TO ORBITAL NET...";
+      lbStatus.textContent = "SYNCING TO ORBITAL NET...";
 
       try {
-        let cloudPlayers = new Array();
-        const getRes = await fetch(CLOUD_ENDPOINT + "?t=" + Date.now(), { cache: "no-store" });
-        if (getRes.ok) {
-          const parsed = await getRes.json();
-          if (Array.isArray(parsed)) cloudPlayers = parsed;
-        }
-        const extraEntry = rawName !== "DD3VV" ? [{ name: rawName, score: score }] : new Array();
-        lbData.players = mergeAndTrimTop100(
-          mergeAndTrimTop100(cloudPlayers, lbData.players),
-          extraEntry
-        );
-        await fetch(CLOUD_ENDPOINT, {
+        const res = await fetch(CLOUD_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(lbData.players)
+          body: JSON.stringify({ name: rawName, score: score })
         });
-        renderLeaderboard(rawName);
-        lbStatus.textContent = "SCORE UPLOADED ✓ [" + lbData.players.length + "/100]";
-      } catch (e) {
-        lbStatus.textContent = "SCORE SAVED ✓ [" + lbData.players.length + "/100]";
-      }
+        if (res.ok) {
+          const serverTop100 = await res.json();
+          if (Array.isArray(serverTop100)) {
+            lbData.players = mergeAndTrimTop100(serverTop100, []);
+            renderLeaderboard(rawName);
+            lbStatus.textContent = "GLOBAL SYNC ✓ [" + lbData.players.length + "/100]";
+            return;
+          }
+        }
+      } catch (e) {}
+
+      lbStatus.textContent = "SAVED LOCALLY ✓ [" + lbData.players.length + "/100]";
     });
 
     syncCloudLeaderboard();
