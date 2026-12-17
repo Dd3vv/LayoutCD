@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WRATH // OBORERU</title>
+  <title>WRATH // 16-BIT COIN</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -12,7 +12,6 @@
       --bg: #050308;
       --wrath-orange: #ff5500;
       --wrath-red: #ff1a40;
-      --miasma: #6b21a8;
       --gold: #fbbf24;
       --text: #e2e8f0;
       --muted: #7c8da6;
@@ -27,7 +26,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 62%, #180822 0%, #07030b 58%, #020104 100%);
+      background: radial-gradient(circle at 50% 60%, #170720 0%, #06030a 60%, #020104 100%);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
       min-height: 100vh;
@@ -45,63 +44,13 @@
       inset: 0;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.02) 0px,
-        rgba(255, 255, 255, 0.02) 1px,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
         transparent 1px,
         transparent 3px
       );
       pointer-events: none;
       z-index: 30;
-    }
-
-    .miasma-fog {
-      position: fixed;
-      inset: -10%;
-      background:
-        radial-gradient(circle at 50% 85%, rgba(107, 33, 168, 0.4), transparent 55%),
-        radial-gradient(circle at 50% 72%, rgba(255, 42, 85, 0.2), transparent 46%);
-      filter: blur(28px);
-      animation: miasmaPulse 4.5s ease-in-out infinite alternate;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    @keyframes miasmaPulse {
-      0%   { transform: scale(1) translateY(0px); opacity: 0.72; }
-      100% { transform: scale(1.08) translateY(-14px); opacity: 1; }
-    }
-
-    .embers {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      overflow: hidden;
-    }
-
-    .ember {
-      position: absolute;
-      bottom: -20px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--wrath-orange);
-      box-shadow: 0 0 10px var(--wrath-orange), 0 0 18px var(--wrath-red);
-      animation: floatEmber linear infinite;
-    }
-
-    .ember:nth-child(1) { left: 16%; animation-duration: 5.2s; }
-    .ember:nth-child(2) { left: 30%; animation-duration: 6.8s; animation-delay: 1.2s; width: 3px; height: 3px; }
-    .ember:nth-child(3) { left: 44%; animation-duration: 4.6s; animation-delay: 2.1s; background: #a855f7; box-shadow: 0 0 12px #a855f7; }
-    .ember:nth-child(4) { left: 55%; animation-duration: 5.9s; animation-delay: 0.5s; }
-    .ember:nth-child(5) { left: 69%; animation-duration: 6.4s; animation-delay: 1.8s; width: 5px; height: 5px; }
-    .ember:nth-child(6) { left: 82%; animation-duration: 5.0s; animation-delay: 2.7s; background: #ff1a40; }
-
-    @keyframes floatEmber {
-      0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
-      15%  { opacity: 0.95; }
-      50%  { transform: translateY(-48vh) translateX(18px) scale(0.85); }
-      100% { transform: translateY(-102vh) translateX(-14px) scale(0.3); opacity: 0; }
     }
 
     .back-link {
@@ -114,7 +63,7 @@
       font-size: 0.8rem;
       letter-spacing: 0.12em;
       padding: 0.45rem 0.9rem;
-      border: 1px solid rgba(255, 42, 85, 0.3);
+      border: 1px solid rgba(255, 42, 85, 0.35);
       background: rgba(10, 6, 16, 0.85);
       clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
       transition: all 0.2s ease;
@@ -132,15 +81,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
       height: 100vh;
       width: 100%;
+      padding-top: 9vh;
       cursor: pointer;
     }
 
     .wrath-prompt {
-      position: absolute;
-      top: 9vh;
       text-align: center;
       padding: 0 1rem;
       z-index: 20;
@@ -150,273 +98,65 @@
       font-size: 0.72rem;
       letter-spacing: 0.24em;
       color: var(--wrath-orange);
-      text-shadow: 0 0 10px rgba(255, 85, 0, 0.6);
+      text-shadow: 0 0 10px rgba(255, 85, 0, 0.65);
       margin-bottom: 0.45rem;
     }
 
     .result-text {
       font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      font-size: clamp(1.1rem, 3vw, 1.65rem);
       font-weight: 900;
       letter-spacing: 0.2em;
       color: var(--text);
-      text-shadow: 0 0 14px rgba(168, 85, 247, 0.5);
-      transition: all 0.2s ease;
+      text-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
+      min-height: 2rem;
     }
 
     .result-text.heads {
       color: var(--gold);
-      text-shadow: 0 0 18px rgba(251, 191, 36, 0.75);
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.8);
     }
 
     .result-text.tails {
       color: var(--wrath-red);
-      text-shadow: 0 0 18px rgba(255, 26, 64, 0.8);
+      text-shadow: 0 0 18px rgba(255, 26, 64, 0.85);
     }
 
-    /* Coin Positioned Right Above His Flipping Thumb */
-    .coin-arc {
-      position: relative;
-      width: 82px;
-      height: 82px;
-      margin-left: 118px;
-      margin-bottom: -145px;
-      z-index: 18;
-      perspective: 1000px;
-    }
-
-    .coin-arc.tossing {
-      animation: coinLaunchArc 1.15s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
-    }
-
-    @keyframes coinLaunchArc {
-      0%   { transform: translateY(0) scale(1); }
-      45%  { transform: translateY(-215px) scale(1.24); }
-      100% { transform: translateY(0) scale(1); }
-    }
-
-    .coin {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 1.15s cubic-bezier(0.18, 0.88, 0.32, 1.12);
-    }
-
-    .coin-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      backface-visibility: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 30% 25%, #331e10 0%, #0c070a 82%);
-      border: 2.5px solid var(--gold);
-      box-shadow:
-        0 0 22px rgba(251, 191, 36, 0.45),
-        inset 0 0 14px rgba(255, 85, 0, 0.35);
-    }
-
-    .coin-tails {
-      transform: rotateY(180deg);
-      border-color: var(--wrath-red);
-      box-shadow:
-        0 0 24px rgba(255, 26, 64, 0.5),
-        inset 0 0 14px rgba(107, 33, 168, 0.5);
-    }
-
-    .coin-symbol {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.55rem;
-      font-weight: 900;
-      color: var(--gold);
-      text-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
-    }
-
-    .coin-tails .coin-symbol {
-      color: var(--wrath-red);
-      text-shadow: 0 0 12px rgba(255, 26, 64, 0.85);
-    }
-
-    .coin-sub {
-      font-size: 0.48rem;
-      letter-spacing: 0.16em;
-      color: var(--muted);
-    }
-
-    /* Detailed Anime SVG Wrapper */
-    .subaru-art-wrap {
-      width: min(440px, 94vw);
+    #wrathPixelCanvas {
+      width: min(460px, 96vw);
       height: auto;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      filter: drop-shadow(0 -8px 28px rgba(107, 33, 168, 0.55));
-      animation: subaruIdle 3.8s ease-in-out infinite;
-    }
-
-    @keyframes subaruIdle {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-4px); }
-    }
-
-    #subaruArmGroup {
-      transform-origin: 255px 310px;
-    }
-
-    .subaru-art-wrap.flicking #subaruArmGroup {
-      animation: subaruArmToss 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes subaruArmToss {
-      0%   { transform: rotate(0deg) translateY(0); }
-      35%  { transform: rotate(-14deg) translateY(-14px); }
-      72%  { transform: rotate(4deg) translateY(3px); }
-      100% { transform: rotate(0deg) translateY(0); }
-    }
-
-    .pupil-glow {
-      animation: wrathEyePulse 2.6s ease-in-out infinite alternate;
-    }
-
-    @keyframes wrathEyePulse {
-      0%   { filter: drop-shadow(0 0 4px #ff5500); }
-      100% { filter: drop-shadow(0 0 12px #ff1a40); }
+      max-height: 76vh;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 0 26px rgba(107, 33, 168, 0.55));
     }
   </style>
 </head>
-
 <body>
-  <div class="miasma-fog"></div>
-
-  <div class="embers" aria-hidden="true">
-    <span class="ember"></span>
-    <span class="ember"></span>
-    <span class="ember"></span>
-    <span class="ember"></span>
-    <span class="ember"></span>
-    <span class="ember"></span>
-  </div>
-
   <a href="./index.html" class="back-link">← RETURN</a>
 
-  <main class="wrath-stage" id="coinTrigger" title="Click anywhere to flip the coin">
+  <main class="wrath-stage" id="coinTrigger" title="Click or tap anywhere to flip">
     <div class="wrath-prompt">
       <div class="wrath-tag">// AUTHORITY_OF_WRATH // OBORERU</div>
       <div class="result-text" id="resultText">HEADS... OR TAILS?</div>
     </div>
 
-    <div class="coin-arc" id="coinArc">
-      <div class="coin" id="cyberCoin">
-        <div class="coin-face coin-heads">
-          <span class="coin-symbol">I</span>
-          <span class="coin-sub">HEADS</span>
-        </div>
-        <div class="coin-face coin-tails">
-          <span class="coin-symbol">0</span>
-          <span class="coin-sub">TAILS</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Detailed Anime Vector Art: Subaru Natsuki (Wrath IF) -->
-    <div class="subaru-art-wrap" id="subaruArtWrap" aria-hidden="true">
-      <svg viewBox="0 0 420 410" width="100%" height="100%" xmlns="http://w3.org">
-        <defs>
-          <linearGradient id="coatGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#14101d"/>
-            <stop offset="100%" stop-color="#050308"/>
-          </linearGradient>
-          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e8cbb8"/>
-            <stop offset="100%" stop-color="#bfa08e"/>
-          </linearGradient>
-          <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1c1826"/>
-            <stop offset="100%" stop-color="#09070d"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Back Spiky Hair Silhouette -->
-        <path d="M132,145 L112,115 L136,120 L125,84 L154,96 L158,56 L182,82 L202,46 L216,80 L244,58 L242,94 L272,82 L258,118 L284,114 L264,148 Z"
-              fill="url(#hairGrad)" stroke="#ff5500" stroke-opacity="0.35" stroke-width="1.5"/>
-
-        <!-- Dark Long Coat & Broad Shoulders -->
-        <path d="M58,410 L76,265 Q92,232 145,218 L176,210 L224,210 L255,218 Q308,232 324,265 L342,410 Z"
-              fill="url(#coatGrad)" stroke="#2b213d" stroke-width="2"/>
-
-        <!-- Iconic Black & Orange Tracksuit Collar Underneath -->
-        <path d="M156,212 L174,252 L200,285 L226,252 L244,212 L226,204 L200,224 L174,204 Z"
-              fill="#110e17" stroke="#ff5500" stroke-width="2.5"/>
-        <!-- White & Orange Tracksuit Stripes -->
-        <path d="M164,214 L182,256 M236,214 L218,256" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
-        <path d="M169,216 L186,256 M231,216 L214,256" stroke="#ff5500" stroke-width="2.5" stroke-linecap="round"/>
-
-        <!-- High-Collared Wrath Coat Lapels -->
-        <path d="M142,218 L166,192 L182,258 L200,315 L155,285 Z" fill="#0c0912" stroke="#ff1a40" stroke-opacity="0.45" stroke-width="1.5"/>
-        <path d="M258,218 L234,192 L218,258 L200,315 L245,285 Z" fill="#0c0912" stroke="#ff1a40" stroke-opacity="0.45" stroke-width="1.5"/>
-
-        <!-- Neck & Collarbone Shadows -->
-        <path d="M178,176 L176,216 L200,232 L224,216 L222,176 Z" fill="url(#skinGrad)"/>
-        <path d="M178,176 Q200,192 222,176 L222,190 Q200,202 178,190 Z" fill="#8f7265"/>
-
-        <!-- Anime Jawline & Face Structure -->
-        <path d="M148,118 L148,154 Q150,174 172,188 L200,202 L228,188 Q250,174 252,154 L252,118 Z"
-              fill="url(#skinGrad)" stroke="#3d2c26" stroke-width="1.5"/>
-
-        <!-- Dark Sleep-Deprived Under-Eye Shadows -->
-        <path d="M158,148 Q172,156 186,149" fill="none" stroke="#6b4c5e" stroke-width="2.5" opacity="0.75"/>
-        <path d="M214,149 Q228,156 242,148" fill="none" stroke="#6b4c5e" stroke-width="2.5" opacity="0.75"/>
-
-        <!-- Sharp Furrowed Wrath Eyebrows -->
-        <path d="M156,130 L188,139" stroke="#09070d" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M244,130 L212,139" stroke="#09070d" stroke-width="3.2" stroke-linecap="round"/>
-
-        <!-- Left Eye (Viewer's Left): Intense Sanpaku Gaze with Glowing Amber/Red Iris -->
-        <path d="M158,142 Q173,136 187,143 Q173,150 158,142 Z" fill="#f8fafc" stroke="#09070d" stroke-width="2"/>
-        <circle class="pupil-glow" cx="173" cy="142" r="4.2" fill="#ff3b00"/>
-        <circle cx="173" cy="142" r="1.8" fill="#050308"/>
-
-        <!-- Right Eye (Viewer's Right): Partially Bandaged / Shadowed Wrath IF Eye -->
-        <path d="M213,143 Q227,136 242,142 Q227,150 213,143 Z" fill="#cbd5e1" stroke="#09070d" stroke-width="2"/>
-        <circle class="pupil-glow" cx="227" cy="142" r="3.8" fill="#ff1a40"/>
-        <!-- White Surgical Bandage Strip Over Right Temple/Eye -->
-        <path d="M216,122 L252,138 L248,156 L210,138 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
-        <path d="M222,128 L246,140" stroke="#94a3b8" stroke-width="1"/>
-
-        <!-- Subtle Nose & Grim Straight Mouth -->
-        <path d="M199,152 L197,164 L202,166" fill="none" stroke="#7c5d52" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M185,179 Q200,176 215,180" fill="none" stroke="#3d2622" stroke-width="2.2" stroke-linecap="round"/>
-
-        <!-- Front Swept-Back Spiky Hair Bangs (Subaru's Signature Hairline) -->
-        <path d="M145,132 Q144,92 172,78 L166,108 L184,74 L188,112 L204,72 L212,110 L228,76 L232,108 L248,86 Q256,108 254,134 L244,114 L236,124 L222,102 L210,122 L198,98 L186,120 L172,100 L158,122 Z"
-              fill="url(#hairGrad)" stroke="#050308" stroke-width="1.5"/>
-
-        <!-- Articulated Right Forearm & Hand Flicking the Coin -->
-        <g id="subaruArmGroup">
-          <!-- Coat Sleeve Raising Up -->
-          <path d="M255,410 L264,295 L298,255 L334,272 L318,410 Z"
-                fill="#0b0811" stroke="#ff5500" stroke-opacity="0.45" stroke-width="1.8"/>
-          <!-- Tracksuit Orange Cuff -->
-          <path d="M266,292 L298,254 L310,262 L278,300 Z" fill="#ff5500"/>
-
-          <!-- Hand & Curled Fingers -->
-          <path d="M282,256 Q276,232 292,222 Q308,216 320,232 Q328,248 314,264 Z"
-                fill="url(#skinGrad)" stroke="#3d2c26" stroke-width="1.8"/>
-          <!-- Curled Finger Knuckles -->
-          <path d="M294,234 Q306,232 312,240 M296,243 Q308,241 314,249 M296,252 Q306,250 312,257"
-                fill="none" stroke="#7c5d52" stroke-width="1.8" stroke-linecap="round"/>
-          <!-- Thumb Cocked Upward Ready to Flick Coin -->
-          <path d="M284,246 Q272,226 282,212 Q290,206 294,220 L292,242 Z"
-                fill="url(#skinGrad)" stroke="#ff5500" stroke-width="1.6"/>
-        </g>
-      </svg>
-    </div>
+    <!-- 96x112 16-Bit Pixel Grid scaled cleanly -->
+    <canvas id="wrathPixelCanvas" width="384" height="448"></canvas>
   </main>
 
   <script>
+    const canvas = document.getElementById("wrathPixelCanvas");
+    const ctx = canvas.getContext("2d");
+    const resultText = document.getElementById("resultText");
+    const coinTrigger = document.getElementById("coinTrigger");
+
+    const P = 4; // 1 pixel = 4x4 canvas px -> 96x112 retro pixel grid
+    function px(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x) * P, Math.round(y) * P, Math.round(w) * P, Math.round(h) * P);
+    }
+
     let audioCtx = null;
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -431,14 +171,14 @@
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "sine";
+          osc.type = "square";
           osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-          gain.gain.setValueAtTime(0.14, now + idx * 0.055);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.35);
+          gain.gain.setValueAtTime(0.11, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.3);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now + idx * 0.055);
-          osc.stop(now + idx * 0.055 + 0.36);
+          osc.stop(now + idx * 0.055 + 0.31);
         });
       } catch (e) {}
     }
@@ -450,8 +190,8 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(isHeads ? 880 : 320, now);
-        osc.frequency.exponentialRampToValueAtTime(isHeads ? 1174.66 : 160, now + 0.16);
+        osc.frequency.setValueAtTime(isHeads ? 880 : 310, now);
+        osc.frequency.exponentialRampToValueAtTime(isHeads ? 1174.66 : 155, now + 0.16);
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
         osc.connect(gain);
@@ -460,13 +200,193 @@
         osc.stop(now + 0.17);
       } catch (e) {}
     }
+    let tick = 0;
+    let isFlipping = false;
+    let flipFrame = 0;
+    const FLIP_DURATION = 68; // frames (~1.13s at 60fps)
+    let currentOutcome = "heads"; // "heads" | "tails"
 
-    const coinTrigger = document.getElementById("coinTrigger");
-    const coinArc = document.getElementById("coinArc");
-    const cyberCoin = document.getElementById("cyberCoin");
-    const subaruArtWrap = document.getElementById("subaruArtWrap");
-    const resultText = document.getElementById("resultText");
+    // Rising pixel embers
+    const embers = Array.from({ length: 24 }, () => ({
+      x: 10 + Math.random() * 76,
+      y: 20 + Math.random() * 92,
+      vy: 0.25 + Math.random() * 0.45,
+      color: Math.random() > 0.35 ? "#ff5500" : "#a855f7"
+    }));
 
+    function drawPixelSubaru() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      tick++;
+
+      // 1. Background Witch's Miasma & Floating Pixel Embers
+      embers.forEach((e) => {
+        e.y -= e.vy;
+        const sway = Math.round(Math.sin(tick * 0.05 + e.x) * 1);
+        if (e.y < 6) {
+          e.y = 111;
+          e.x = 12 + Math.random() * 72;
+        }
+        px(e.x + sway, e.y, 1, 1, e.color);
+      });
+
+      const breathY = Math.round(Math.sin(tick * 0.06) * 1);
+      const sx = 24;
+      const sy = 38 + breathY;
+
+      // 2. Dark High-Collared Wrath IF Coat & Shoulders
+      px(sx + 8,  sy + 34, 32, 3, "#14101d");
+      px(sx + 4,  sy + 37, 40, 5, "#110d19");
+      px(sx + 1,  sy + 42, 46, 32, "#0b0812");
+      // Coat Rim Highlights
+      px(sx + 1,  sy + 42, 1, 32, "#2b213d");
+      px(sx + 46, sy + 42, 1, 32, "#2b213d");
+
+      // 3. Signature Black, White & Orange Tracksuit Collar Inside Coat
+      px(sx + 16, sy + 32, 16, 16, "#16121e");
+      px(sx + 17, sy + 33, 2, 14, "#f8fafc"); // White stripe left
+      px(sx + 29, sy + 33, 2, 14, "#f8fafc"); // White stripe right
+      px(sx + 19, sy + 34, 2, 13, "#ff5500"); // Orange stripe left
+      px(sx + 27, sy + 34, 2, 13, "#ff5500"); // Orange stripe right
+      px(sx + 23, sy + 36, 2, 12, "#ff5500"); // Center zipper
+
+      // Coat Lapels
+      px(sx + 12, sy + 31, 5, 16, "#09060f");
+      px(sx + 31, sy + 31, 5, 16, "#09060f");
+      px(sx + 12, sy + 31, 1, 15, "#ff1a40");
+      px(sx + 35, sy + 31, 1, 15, "#ff1a40");
+
+      // 4. Neck & Jaw Shadow
+      px(sx + 19, sy + 27, 10, 6, "#d9b8a3");
+      px(sx + 19, sy + 27, 10, 2, "#9c7b69");
+
+      // 5. Subaru's Face (Gaunt Anime Proportions)
+      px(sx + 14, sy + 11, 20, 12, "#eccbb8");
+      px(sx + 15, sy + 23, 18, 3,  "#eccbb8");
+      px(sx + 17, sy + 26, 14, 2,  "#d9b8a3");
+      px(sx + 20, sy + 28, 8,  1,  "#bfa08e");
+
+      // Tired Dark Under-Eye Circles
+      px(sx + 16, sy + 19, 5, 1, "#7c586c");
+      px(sx + 27, sy + 19, 5, 1, "#7c586c");
+
+      // Furrowed Wrath Eyebrows
+      px(sx + 15, sy + 14, 5, 1, "#09070d");
+      px(sx + 20, sy + 15, 2, 1, "#09070d");
+      px(sx + 28, sy + 14, 5, 1, "#09070d");
+      px(sx + 26, sy + 15, 2, 1, "#09070d");
+
+      // Left Eye: Intense Sanpaku Gaze with Glowing Crimson/Orange Pupil
+      px(sx + 16, sy + 16, 5, 3, "#ffffff");
+      px(sx + 18, sy + 16, 2, 2, "#ff3b00");
+      px(sx + 18, sy + 17, 1, 1, "#050308");
+
+      // Right Eye & Surgical Bandage Strip (Wrath IF Look)
+      px(sx + 27, sy + 16, 5, 3, "#cbd5e1");
+      px(sx + 28, sy + 16, 2, 2, "#ff1a40");
+      px(sx + 27, sy + 13, 7, 2, "#e2e8f0");
+      px(sx + 29, sy + 15, 5, 2, "#cbd5e1");
+
+      // Nose & Grim Mouth
+      px(sx + 23, sy + 19, 1, 3, "#9c7b69");
+      px(sx + 20, sy + 24, 8, 1, "#4a2e2b");
+
+      // 6. Iconic Swept-Back Spiky Black Hair
+      px(sx + 12, sy + 6,  24, 7, "#14111c");
+      px(sx + 11, sy + 9,  3,  9, "#14111c");
+      px(sx + 34, sy + 9,  3,  9, "#14111c");
+      // Spiky Hair Tufts on Top
+      px(sx + 14, sy + 3,  3,  3, "#1c1826");
+      px(sx + 19, sy + 1,  3,  5, "#1c1826");
+      px(sx + 24, sy + 0,  3,  6, "#1c1826");
+      px(sx + 29, sy + 2,  3,  4, "#1c1826");
+      px(sx + 33, sy + 5,  3,  3, "#14111c");
+      // Jagged Bangs Over Forehead
+      px(sx + 15, sy + 11, 2,  3, "#09070d");
+      px(sx + 19, sy + 11, 2,  2, "#09070d");
+      px(sx + 23, sy + 11, 2,  3, "#09070d");
+      px(sx + 27, sy + 11, 2,  2, "#09070d");
+      px(sx + 31, sy + 11, 2,  3, "#09070d");
+
+      // 7. Raised Right Arm, Tracksuit Cuff & Coin-Flipping Hand
+      const handLift = isFlipping && flipFrame < 14
+        ? -Math.round(Math.sin((flipFrame / 14) * Math.PI) * 5)
+        : 0;
+      const hx = sx + 38;
+      const hy = sy + 35 + handLift;
+
+      // Coat Sleeve & Orange Tracksuit Cuff
+      px(hx - 1, hy + 10, 9, 28, "#0e0a17");
+      px(hx,     hy + 7,  7, 3,  "#ff5500");
+      px(hx,     hy + 6,  7, 1,  "#ffffff");
+
+      // Hand & Curled Fingers
+      px(hx,     hy,      7, 6,  "#eccbb8");
+      px(hx + 4, hy + 1,  3, 1,  "#9c7b69");
+      px(hx + 4, hy + 3,  3, 1,  "#9c7b69");
+
+      // Animated Thumb Flick
+      if (isFlipping && flipFrame < 12) {
+        px(hx - 2, hy - 3, 2, 4, "#eccbb8"); // Thumb snapped upward!
+      } else {
+        px(hx - 2, hy + 1, 2, 3, "#eccbb8"); // Thumb cocked ready
+      }
+
+      // 8. 16-Bit Spinning Pixel Coin
+      let coinX = hx - 2;
+      let coinY = hy - 9;
+      let coinHeight = 8;
+      let showHeads = currentOutcome === "heads";
+
+      if (isFlipping) {
+        flipFrame++;
+        const progress = flipFrame / FLIP_DURATION;
+        // Parabolic toss arc high into the air
+        const arcHeight = Math.sin(progress * Math.PI) * 34;
+        coinY = (hy - 9) - arcHeight;
+
+        // Rapid vertical squash/stretch to simulate 3D pixel coin spin
+        const spinWave = Math.cos(progress * Math.PI * 12);
+        coinHeight = Math.max(2, Math.round(Math.abs(spinWave) * 8));
+        showHeads = spinWave >= 0;
+
+        // Sparkle trail while coin is airborne
+        if (flipFrame % 3 === 0) {
+          px(coinX + 3, coinY + coinHeight + 2, 2, 2, showHeads ? "#fbbf24" : "#ff1a40");
+        }
+
+        if (flipFrame >= FLIP_DURATION) {
+          isFlipping = false;
+          flipFrame = 0;
+          playCoinCatch(currentOutcome === "heads");
+          resultText.textContent = currentOutcome === "heads"
+            ? "HEADS — SPARE."
+            : "TAILS — BURN.";
+          resultText.className = `result-text ${currentOutcome}`;
+        }
+      }
+
+      const drawY = Math.round(coinY + (8 - coinHeight) * 0.5);
+      const borderCol = showHeads ? "#fbbf24" : "#ff1a40";
+      const innerCol  = showHeads ? "#78350f" : "#4c0519";
+      const glyphCol  = showHeads ? "#fef08a" : "#fda4af";
+
+      // Draw Pixel Coin
+      px(coinX + 2, drawY, 4, coinHeight, borderCol);
+      px(coinX + 1, drawY + 1, 6, Math.max(1, coinHeight - 2), borderCol);
+      if (coinHeight >= 5) {
+        px(coinX + 2, drawY + 1, 4, coinHeight - 2, innerCol);
+        if (showHeads) {
+          px(coinX + 3, drawY + 2, 2, coinHeight - 4, glyphCol); // "I" for Heads
+        } else {
+          px(coinX + 2, drawY + 2, 1, coinHeight - 4, glyphCol); // "0" for Tails
+          px(coinX + 5, drawY + 2, 1, coinHeight - 4, glyphCol);
+        }
+      }
+
+      requestAnimationFrame(drawPixelSubaru);
+    }
+
+    drawPixelSubaru();
     const WRATH_PROMPTS = new Array(
       "THE COIN DECIDES...",
       "AGAIN...",
@@ -475,36 +395,15 @@
       "DON'T HESITATE..."
     );
 
-    let currentRotation = 0;
-    let isFlipping = false;
-
     coinTrigger.addEventListener("click", () => {
       if (isFlipping) return;
       isFlipping = true;
+      flipFrame = 0;
+      currentOutcome = Math.random() < 0.5 ? "heads" : "tails";
 
       playCoinToss();
       resultText.textContent = WRATH_PROMPTS[Math.floor(Math.random() * WRATH_PROMPTS.length)];
       resultText.className = "result-text";
-
-      subaruArtWrap.classList.remove("flicking");
-      coinArc.classList.remove("tossing");
-      void subaruArtWrap.offsetWidth;
-      subaruArtWrap.classList.add("flicking");
-      coinArc.classList.add("tossing");
-
-      const isHeads = Math.random() < 0.5;
-      const baseSpin = currentRotation - (currentRotation % 360) + 2160;
-      currentRotation = isHeads ? baseSpin : baseSpin + 180;
-
-      cyberCoin.style.transform = `rotateY(${currentRotation}deg)`;
-
-      setTimeout(() => {
-        isFlipping = false;
-        coinArc.classList.remove("tossing");
-        playCoinCatch(isHeads);
-        resultText.textContent = isHeads ? "HEADS — SPARE." : "TAILS — BURN.";
-        resultText.className = `result-text ${isHeads ? "heads" : "tails"}`;
-      }, 1150);
     });
   </script>
 </body>
