@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cyber-Fight // Cyber Vault</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root { --bg: #04060b; --cyan: #00f0ff; --magenta: #ff2a85; --green: #00ff9d; --text: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); font-family: monospace; overflow: hidden; height: 100vh; width: 100vw; }
+    #camVideo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #04060b; }
+    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: manipulation; cursor: crosshair; }
+    .hud { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; flex-wrap: wrap; }
+    .pill { background: rgba(4, 6, 11, 0.85); border: 1px solid var(--cyan); padding: 6px 12px; font-size: 0.82rem; font-weight: bold; }
+    .pill strong { color: var(--green); }
+    .back-link { pointer-events: auto; text-decoration: none; color: var(--cyan); background: rgba(4, 6, 11, 0.9); border: 1px solid var(--cyan); padding: 6px 10px; font-size: 0.78rem; }
+    .menu-overlay { position: fixed; inset: 0; z-index: 10; background: rgba(4, 6, 11, 0.92); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .menu-overlay.hidden { display: none; }
+    .panel { width: 100%; max-width: 420px; background: #080e1a; border: 2px solid var(--cyan); padding: 1.4rem; text-align: center; }
+    .panel h1 { color: var(--cyan); font-size: 1.45rem; letter-spacing: 2px; margin-bottom: 0.5rem; }
+    .panel p { font-size: 0.82rem; color: #94a3b8; margin-bottom: 1.1rem; line-height: 1.5; }
+    .btn { display: block; width: 100%; padding: 0.8rem; margin-bottom: 0.65rem; font-family: inherit; font-weight: bold; font-size: 0.85rem; border: none; cursor: pointer; text-transform: uppercase; }
+    .btn-solo { background: var(--green); color: #04060b; }
+    .btn-host { background: var(--cyan); color: #04060b; }
+    .btn-join { background: rgba(255, 42, 133, 0.2); border: 1px solid var(--magenta); color: var(--magenta); }
+    .room-row { display: flex; gap: 6px; margin-bottom: 0.65rem; }
+    .room-input { flex: 1; background: #04060b; border: 1px solid var(--magenta); color: #fff; padding: 0.7rem; font-family: inherit; font-size: 0.95rem; text-align: center; text-transform: uppercase; }
+    .status-line { font-size: 0.76rem; color: var(--green); min-height: 1.2rem; margin-top: 0.4rem; }
+  </style>
+</head>
+<body>
+  <video id="camVideo" autoplay playsinline muted></video>
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud">
+    <a class="back-link" href="./index.html">← VAULT</a>
+    <div class="pill">YOU: <strong id="myScore">0</strong> | HP: <strong id="myHp">100</strong></div>
+    <div class="pill" id="rivalHud" style="display:none; border-color: var(--magenta);">RIVAL: <strong id="rivalScore" style="color:var(--magenta);">0</strong></div>
+    <div class="pill">TIME: <strong id="timeLeft">60</strong>s</div>
+  </div>
+
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="panel">
+      <h1>CYBER-FIGHT</h1>
+      <p>Tap or click holographic drones in your room. Optimized for 4GB RAM laptops &amp; mobile phones.</p>
+
+      <button class="btn btn-solo" id="startSoloBtn" type="button">▶ Singleplayer Mode</button>
+      <button class="btn btn-host" id="hostMultiBtn" type="button">📡 Host 2P Room (Mobile / PC)</button>
+
+      <div class="room-row">
+        <input class="room-input" id="roomCodeInput" maxlength="4" placeholder="CODE" />
+        <button class="btn btn-join" id="joinMultiBtn" type="button" style="width:auto; margin:0; padding:0 1rem;">Join 2P</button>
+      </div>
+
+      <button class="btn" id="switchCamBtn" type="button" style="background:#1e293b; color:#cbd5e1; font-size:0.75rem;">🔄 Flip Camera (Front / Back)</button>
+      <div class="status-line" id="netStatus">READY // LOW-END ENGINE ACTIVE</div>
+    </div>
+  </div>
+  <script>
+    var video = document.getElementById("camVideo");
+    var canvas = document.getElementById("gameCanvas");
+    var ctx = canvas.getContext("2d");
+    var useBackCam = true;
+    var hasCamera = false;
+    var currentStream = null;
+    var audioCtx = null;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function playLaser(freq, dur) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + dur);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {}
+    }
+
+    async function startCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(function (t) { t.stop(); });
+      }
+      try {
+        var constraints = {
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: useBackCam ? "environment" : "user" },
+          audio: false
+        };
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = currentStream;
+        hasCamera = true;
+      } catch (err) {
+        hasCamera = false;
+        document.getElementById("netStatus").textContent = "NO CAMERA DETECTED // SIMULATED AR GRID ACTIVE";
+      }
+    }
+    startCamera();
+
+    document.getElementById("switchCamBtn").onclick = function () {
+      useBackCam = !useBackCam;
+      startCamera();
+    };
+    var peer = null;
+    var conn = null;
+    var isMultiplayer = false;
+    var rivalScore = 0;
+
+    function makeCode() {
+      var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      var code = "";
+      for (var i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return code;
+    }
+
+    function setupConnection(connection) {
+      conn = connection;
+      isMultiplayer = true;
+      document.getElementById("rivalHud").style.display = "block";
+      conn.on("data", function (msg) {
+        if (msg.type === "score") {
+          rivalScore = msg.val;
+          document.getElementById("rivalScore").textContent = rivalScore;
+        } else if (msg.type === "attack") {
+          spawnTarget(true);
+        } else if (msg.type === "start") {
+          beginMatch(true);
+        }
+      });
+      conn.on("close", function () {
+        document.getElementById("netStatus").textContent = "RIVAL DISCONNECTED";
+      });
+    }
+
+    document.getElementById("hostMultiBtn").onclick = function () {
+      var code = makeCode();
+      var status = document.getElementById("netStatus");
+      status.textContent = "CREATING ROOM...";
+      if (peer) peer.destroy();
+      peer = new Peer("dd3vv-cf-" + code);
+      peer.on("open", function () {
+        status.textContent = "ROOM CODE: " + code + " (WAITING FOR P2...)";
+      });
+      peer.on("connection", function (c) {
+        setupConnection(c);
+        c.on("open", function () {
+          c.send({ type: "start" });
+          beginMatch(true);
+        });
+      });
+      peer.on("error", function () {
+        status.textContent = "P2P NETWORK BUSY // TRY AGAIN";
+      });
+    };
+
+    document.getElementById("joinMultiBtn").onclick = function () {
+      var code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+      var status = document.getElementById("netStatus");
+      if (code.length < 4) { status.textContent = "ENTER 4-LETTER ROOM CODE"; return; }
+      status.textContent = "CONNECTING TO " + code + "...";
+      if (peer) peer.destroy();
+      peer = new Peer();
+      peer.on("open", function () {
+        var c = peer.connect("dd3vv-cf-" + code);
+        setupConnection(c);
+        c.on("open", function () {
+          beginMatch(true);
+        });
+      });
+    };
+    var running = false, score = 0, hp = 100, timeLeft = 60;
+    var targets = [], blasts = [], timerInt = null;
+
+    function spawnTarget(isRivalAttack) {
+      var r = Math.min(canvas.width, canvas.height) * 0.065 + 16;
+      targets.push({
+        x: r + Math.random() * (canvas.width - r * 2),
+        y: 70 + Math.random() * (canvas.height - 140),
+        vx: (Math.random() - 0.5) * (isRivalAttack ? 5.2 : 3.2),
+        vy: (Math.random() - 0.5) * (isRivalAttack ? 4.2 : 2.6),
+        r: r,
+        attack: !!isRivalAttack,
+        life: 240
+      });
+    }
+
+    function beginMatch(multi) {
+      isMultiplayer = !!multi;
+      running = true;
+      score = 0; hp = 100; timeLeft = 60; rivalScore = 0;
+      targets = []; blasts = [];
+      document.getElementById("myScore").textContent = "0";
+      document.getElementById("myHp").textContent = "100";
+      document.getElementById("rivalScore").textContent = "0";
+      document.getElementById("rivalHud").style.display = isMultiplayer ? "block" : "none";
+      document.getElementById("menuOverlay").classList.add("hidden");
+
+      for (var i = 0; i < 3; i++) spawnTarget(false);
+      clearInterval(timerInt);
+      timerInt = setInterval(function () {
+        if (!running) return;
+        timeLeft--;
+        document.getElementById("timeLeft").textContent = timeLeft;
+        if (targets.length < 4) spawnTarget(false);
+        if (timeLeft <= 0 || hp <= 0) endMatch();
+      }, 1000);
+    }
+
+    function endMatch() {
+      running = false;
+      clearInterval(timerInt);
+      var msg = "MATCH OVER // SCORE: " + score;
+      if (isMultiplayer) msg += (score >= rivalScore ? " (YOU WIN!)" : " (RIVAL WINS)");
+      document.getElementById("netStatus").textContent = msg;
+      document.getElementById("menuOverlay").classList.remove("hidden");
+    }
+
+    document.getElementById("startSoloBtn").onclick = function () { beginMatch(false); };
+
+    canvas.addEventListener("pointerdown", function (e) {
+      if (!running) return;
+      var x = e.clientX, y = e.clientY;
+      playLaser(920, 0.12);
+      blasts.push({ x: x, y: y, r: 8, alpha: 1 });
+
+      for (var i = targets.length - 1; i >= 0; i--) {
+        var t = targets[i];
+        if (Math.hypot(x - t.x, y - t.y) <= t.r + 14) {
+          targets.splice(i, 1);
+          score += t.attack ? 25 : 10;
+          document.getElementById("myScore").textContent = score;
+          playLaser(1280, 0.18);
+          if (isMultiplayer && conn && conn.open) {
+            conn.send({ type: "score", val: score });
+            if (score % 50 === 0) conn.send({ type: "attack" });
+          }
+          spawnTarget(false);
+          break;
+        }
+      }
+    });
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!hasCamera) {
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.08)";
+        ctx.lineWidth = 1;
+        for (var gx = 0; gx < canvas.width; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
+        for (var gy = 0; gy < canvas.height; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
+      }
+
+      if (running) {
+        for (var i = targets.length - 1; i >= 0; i--) {
+          var t = targets[i];
+          t.x += t.vx; t.y += t.vy; t.life--;
+          if (t.x < t.r || t.x > canvas.width - t.r) t.vx *= -1;
+          if (t.y < 65 || t.y > canvas.height - t.r) t.vy *= -1;
+
+          var col = t.attack ? "#ff2a85" : "#00f0ff";
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(t.x, t.y, t.r * 0.45, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "#00ff9d";
+          ctx.beginPath(); ctx.arc(t.x, t.y, 4, 0, Math.PI * 2); ctx.fill();
+
+          if (t.life <= 0) {
+            targets.splice(i, 1);
+            hp = Math.max(0, hp - 10);
+            document.getElementById("myHp").textContent = hp;
+            if (hp <= 0) endMatch();
+            else spawnTarget(false);
+          }
+        }
+      }
+
+      for (var b = blasts.length - 1; b >= 0; b--) {
+        var bl = blasts[b];
+        ctx.strokeStyle = "rgba(0, 255, 157, " + bl.alpha + ")";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2); ctx.stroke();
+        bl.r += 4; bl.alpha -= 0.08;
+        if (bl.alpha <= 0) blasts.splice(b, 1);
+      }
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
