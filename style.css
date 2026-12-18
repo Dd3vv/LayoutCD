@@ -1167,3 +1167,39 @@ header {
   padding: 0.4rem 0.7rem; font-weight: 700; cursor: pointer; font-family: inherit;
 }
 .upg-buy:disabled { opacity: 0.35; cursor: not-allowed; }
+.miner-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;
+  background: rgba(0, 240, 255, 0.05); padding: 0.6rem; margin: 0.7rem 0;
+  text-align: center; border: 1px solid rgba(0, 240, 255, 0.18);
+}
+.miner-stats small { display: block; font-size: 0.65rem; color: var(--muted); }
+.miner-stats strong { font-size: 0.85rem; color: var(--green); }
+.core-zone { text-align: center; margin-top: 0.6rem; }
+.core-btn {
+  width: 115px; height: 115px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,240,255,0.22), rgba(4,6,11,0.95));
+  border: 2px solid var(--cyan); color: #fff;
+  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 0.85rem;
+  cursor: pointer; box-shadow: 0 0 18px rgba(0, 240, 255, 0.3);
+  transition: transform 0.08s ease, border-color 0.2s;
+}
+.core-btn:active { transform: scale(0.93); }
+.core-btn.overclock { border-color: var(--green); box-shadow: 0 0 24px rgba(0, 255, 157, 0.55); }
+.core-btn.meltdown { border-color: var(--magenta); color: var(--magenta); cursor: not-allowed; }
+.heat-wrap {
+  height: 9px; background: #111827; border: 1px solid rgba(255,255,255,0.15);
+  margin: 0.8rem 0 0.35rem; overflow: hidden;
+}
+.heat-fill { height: 100%; width: 0%; background: var(--cyan); transition: width 0.1s; }
+.heat-label { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.5px; }
+.miner-upgrades { display: flex; flex-direction: column; gap: 0.45rem; }
+.upg-row {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(0,240,255,0.2);
+  padding: 0.45rem 0.65rem; font-size: 0.75rem;
+}
+.upg-buy {
+  background: var(--cyan); color: #04060b; border: none;
+  padding: 0.3rem 0.6rem; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.upg-buy:disabled { opacity: 0.35; cursor: not-allowed; }
