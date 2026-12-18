@@ -2786,3 +2786,142 @@ setInterval(function () {
   saveMinerData();
   renderMinerUI();
 }, 100);
+var minerState = {
+  zn: 0,
+  heat: 0,
+  overheated: false,
+  upgs: [
+    { id: "clk", name: "Pulse Injector (+25/click)", base: 50, lvl: 0, type: "click", val: 25 },
+    { id: "bot", name: "Packet Scraper (+40 ZN/s)", base: 150, lvl: 0, type: "ps", val: 40 },
+    { id: "fan", name: "Cryo-Cooler (-4% Heat/s)", base: 300, lvl: 0, type: "cool", val: 4 },
+    { id: "sat", name: "Mars Relay (+350 ZN/s)", base: 1200, lvl: 0, type: "ps", val: 350 }
+  ]
+};
+
+function loadMinerSave() {
+  var raw = localStorage.getItem("dd3vv_zoonus_miner");
+  if (!raw) return;
+  try {
+    var saved = JSON.parse(raw);
+    minerState.zn = saved.zn || 0;
+    if (saved.lvls) {
+      for (var i = 0; i < minerState.upgs.length; i++) {
+        minerState.upgs[i].lvl = saved.lvls[i] || 0;
+      }
+    }
+  } catch (e) {}
+}
+
+function saveMinerData() {
+  var lvls = [];
+  for (var i = 0; i < minerState.upgs.length; i++) {
+    lvls.push(minerState.upgs[i].lvl);
+  }
+  localStorage.setItem("dd3vv_zoonus_miner", JSON.stringify({ zn: minerState.zn, lvls: lvls }));
+}
+
+function getMinerStats() {
+  var clickPower = 10, perSec = 0, coolRate = 14;
+  for (var i = 0; i < minerState.upgs.length; i++) {
+    var u = minerState.upgs[i];
+    if (u.type === "click") clickPower += u.lvl * u.val;
+    if (u.type === "ps") perSec += u.lvl * u.val;
+    if (u.type === "cool") coolRate += u.lvl * u.val;
+  }
+  return { clickPower: clickPower, perSec: perSec, coolRate: coolRate };
+}
+
+function getUpgCost(u) {
+  return Math.floor(u.base * Math.pow(1.45, u.lvl));
+}
+function renderMinerUI() {
+  var stats = getMinerStats();
+  var debt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt") || "2000000", 10);
+  document.getElementById("znBalance").textContent = Math.floor(minerState.zn).toLocaleString() + " ZN";
+  document.getElementById("znPerSec").textContent = stats.perSec.toLocaleString() + " ZN/s";
+  document.getElementById("znClickPow").textContent = stats.clickPower.toLocaleString() + " ZN";
+  document.getElementById("minerBobDebt").textContent = Math.max(0, debt).toLocaleString() + " ZN";
+
+  var fill = document.getElementById("heatFill");
+  var lbl = document.getElementById("heatLabel");
+  var btn = document.getElementById("mineCoreBtn");
+  fill.style.width = Math.min(100, minerState.heat) + "%";
+  btn.className = "core-btn";
+
+  if (minerState.overheated) {
+    fill.style.background = "var(--magenta)";
+    lbl.textContent = "MELTDOWN! COOLING (" + Math.ceil(minerState.heat) + "%)";
+    btn.className = "core-btn meltdown";
+  } else if (minerState.heat >= 70) {
+    fill.style.background = "var(--green)";
+    lbl.textContent = "OVERCLOCK: " + Math.floor(minerState.heat) + "% (2X ZN!)";
+    btn.className = "core-btn overclock";
+  } else {
+    fill.style.background = "var(--cyan)";
+    lbl.textContent = "CORE TEMP: " + Math.floor(minerState.heat) + "% (NORMAL)";
+  }
+
+  var box = document.getElementById("minerUpgrades");
+  var html = "";
+  for (var i = 0; i < minerState.upgs.length; i++) {
+    var u = minerState.upgs[i];
+    var cost = getUpgCost(u);
+    var dis = minerState.zn < cost ? " disabled" : "";
+    html += "<div class='upg-row'><span>" + u.name + " [Lv." + u.lvl + "]</span>";
+    html += "<button class='upg-buy' data-idx='" + i + "'" + dis + ">" + cost + " ZN</button></div>";
+  }
+  box.innerHTML = html;
+}
+
+document.getElementById("mineCoreBtn").onclick = function () {
+  if (minerState.overheated) return;
+  var stats = getMinerStats();
+  minerState.zn += stats.clickPower * (minerState.heat >= 70 ? 2 : 1);
+  minerState.heat += 11;
+  if (minerState.heat >= 100) {
+    minerState.heat = 100;
+    minerState.overheated = true;
+  }
+  saveMinerData();
+  renderMinerUI();
+};
+
+document.getElementById("minerUpgrades").onclick = function (e) {
+  var idx = e.target.getAttribute("data-idx");
+  if (idx === null) return;
+  var u = minerState.upgs[parseInt(idx, 10)];
+  var cost = getUpgCost(u);
+  if (minerState.zn >= cost) {
+    minerState.zn -= cost;
+    u.lvl += 1;
+    saveMinerData();
+    renderMinerUI();
+  }
+};
+
+document.getElementById("wireDebtBtn").onclick = function () {
+  var send = Math.floor(minerState.zn);
+  if (send <= 0) return;
+  var debt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt") || "2000000", 10);
+  var nextDebt = Math.max(0, debt - send);
+  localStorage.setItem("dd3vv_bob_zoonus_debt", String(nextDebt));
+  minerState.zn -= send;
+  saveMinerData();
+  renderMinerUI();
+  if (nextDebt === 0 && typeof triggerGoldenMartianCelebration === "function") {
+    triggerGoldenMartianCelebration();
+  }
+};
+
+loadMinerSave();
+renderMinerUI();
+setInterval(function () {
+  var stats = getMinerStats();
+  minerState.zn += stats.perSec / 10;
+  minerState.heat = Math.max(0, minerState.heat - stats.coolRate / 10);
+  if (minerState.overheated && minerState.heat <= 25) {
+    minerState.overheated = false;
+  }
+  saveMinerData();
+  renderMinerUI();
+}, 100);
