@@ -7,12 +7,12 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body { background: #04060b; color: #00f0ff; font-family: "JetBrains Mono", monospace; overflow: hidden; width: 100vw; height: 100vh; }
-  #desktopGate { display: none; position: fixed; inset: 0; background: #04060b; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #desktopGate { display: none; position: fixed; inset: 0; background: #04060b; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; }
   @media (min-width: 900px) and (pointer: fine) { #desktopGate { display: flex; } }
   #camFeed, #arCanvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #arCanvas { z-index: 2; pointer-events: none; }
   .hud-top { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .pill { background: rgba(4, 6, 11, 0.82); border: 1px solid #00f0ff; padding: 6px 10px; border-radius: 6px; font-size: 12px; color: #00f0ff; }
+  .pill { background: rgba(4, 6, 11, 0.84); border: 1px solid #00f0ff; padding: 6px 10px; border-radius: 6px; font-size: 12px; color: #00f0ff; }
   .btn { background: rgba(0, 240, 255, 0.14); border: 1px solid #00f0ff; color: #00f0ff; padding: 8px 12px; border-radius: 6px; font-family: inherit; font-weight: bold; cursor: pointer; }
   .btn:active { background: #00f0ff; color: #04060b; }
   .btn-mag { border-color: #ff2a85; color: #ff2a85; background: rgba(255, 42, 133, 0.14); }
@@ -20,10 +20,12 @@
   .btn:disabled { opacity: 0.38; pointer-events: none; }
 </style>
 </head>
+
 <body>
 <div id="desktopGate">
-  <h1 style="color:#ff2a85;font-size:28px;margin-bottom:12px;">[ MOBILE ONLY // REAR CAMERA AR ]</h1>
-  <p style="max-width:420px;line-height:1.5;">Open Cyber-Fight AR on a smartphone to activate the rear-camera laser tag combat visor.</p>
+  <h1 style="color:#ff2a85;font-size:26px;">[ MOBILE ONLY // REAR CAMERA AR ]</h1>
+  <p style="max-width:420px;line-height:1.5;">Open Cyber-Fight AR on a smartphone to play. On desktop, you can generate and download the transparent <b>guns/</b> PNG sprite pack below:</p>
+  <button class="btn btn-grn" id="desktopExportPngBtn">&#11015; DOWNLOAD ALL 8 GUN PNGs (guns/)</button>
 </div>
 <video id="camFeed" autoplay playsinline muted></video>
 <canvas id="arCanvas"></canvas>
@@ -48,7 +50,7 @@
   <button class="btn btn-mag" id="fireBtn" style="height:74px;min-width:110px;font-size:16px;">&#128293; FIRE</button>
 </div>
 
-<div id="lobbyOverlay" style="position:fixed;inset:0;z-index:50;background:rgba(4,6,11,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:12px;">
+<div id="lobbyOverlay" style="position:fixed;inset:0;z-index:50;background:rgba(4,6,11,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:10px;">
   <h2 style="color:#00f0ff;letter-spacing:2px;">CYBER-FIGHT AR LOBBY</h2>
   <div id="lobbyStatus" style="font-size:12px;color:#00ff9d;">INITIALIZING P2P LINK...</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
@@ -61,21 +63,26 @@
   </div>
   <button class="btn btn-grn" id="lobbyCalibrateBtn">1. CALIBRATE RIVAL SHIRT COLOR</button>
   <button class="btn" id="startMatchBtn" disabled>2. START LASER TAG MATCH</button>
-  <button class="btn btn-mag" id="soloPracticeBtn" style="font-size:11px;">SOLO TARGET PRACTICE</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+    <button class="btn btn-mag" id="soloPracticeBtn" style="font-size:11px;">SOLO PRACTICE</button>
+    <button class="btn" id="lobbyExportPngBtn" style="font-size:11px;">EXPORT guns/ PNGs</button>
+  </div>
 </div>
+
 <script>
 var WEAPONS = [
-  { id: "mp5", name: "HK MP5A5", dmg: 16, rate: 95, mag: 30, reload: 1350, auto: true, spread: 14, color: "#00ff9d", png: "./guns/mp5.png", type: "mp5", kickX: 10, kickY: 12, kickRot: -0.08, freq: 210 },
-  { id: "awm", name: "AWM SNIPER", dmg: 95, rate: 1050, mag: 5, reload: 2100, auto: false, spread: 2, color: "#00f0ff", png: "./guns/awm.png", type: "awm", kickX: 34, kickY: 38, kickRot: -0.25, freq: 75 },
-  { id: "uzi", name: "MICRO UZI", dmg: 12, rate: 70, mag: 32, reload: 1200, auto: true, spread: 24, color: "#ff2a85", png: "./guns/uzi.png", type: "uzi", kickX: 8, kickY: 10, kickRot: -0.09, freq: 310 },
-  { id: "ak47", name: "AK-47", dmg: 25, rate: 115, mag: 30, reload: 1550, auto: true, spread: 18, color: "#ff9900", png: "./guns/ak47.png", type: "ak47", kickX: 16, kickY: 19, kickRot: -0.13, freq: 130 },
-  { id: "m4a1", name: "M4A1 CARBINE", dmg: 21, rate: 100, mag: 30, reload: 1450, auto: true, spread: 12, color: "#00f0ff", png: "./guns/m4a1.png", type: "m4a1", kickX: 12, kickY: 14, kickRot: -0.10, freq: 165 },
-  { id: "deagle", name: "DESERT EAGLE", dmg: 38, rate: 260, mag: 7, reload: 1100, auto: false, spread: 8, color: "#00ff9d", png: "./guns/deagle.png", type: "deagle", kickX: 18, kickY: 24, kickRot: -0.19, freq: 110 },
-  { id: "spas12", name: "SPAS-12", dmg: 68, rate: 620, mag: 8, reload: 1750, auto: false, spread: 34, color: "#ff2a85", png: "./guns/spas12.png", type: "spas12", kickX: 28, kickY: 32, kickRot: -0.22, freq: 90 },
-  { id: "minigun", name: "M134 VULCAN", dmg: 14, rate: 55, mag: 100, reload: 2500, auto: true, spread: 28, color: "#00f0ff", png: "./guns/minigun.png", type: "minigun", kickX: 9, kickY: 11, kickRot: -0.06, freq: 145 }
+  { id: "mp5", name: "HK MP5A5", dmg: 16, rate: 95, mag: 30, reload: 1350, auto: true, color: "#00ff9d", png: "./guns/mp5.png", type: "mp5", kickX: 10, kickY: 12, kickRot: -0.08, freq: 210 },
+  { id: "awm", name: "AWM SNIPER", dmg: 95, rate: 1050, mag: 5, reload: 2100, auto: false, color: "#00f0ff", png: "./guns/awm.png", type: "awm", kickX: 34, kickY: 38, kickRot: -0.25, freq: 75 },
+  { id: "uzi", name: "MICRO UZI", dmg: 12, rate: 70, mag: 32, reload: 1200, auto: true, color: "#ff2a85", png: "./guns/uzi.png", type: "uzi", kickX: 8, kickY: 10, kickRot: -0.09, freq: 310 },
+  { id: "ak47", name: "AK-47", dmg: 25, rate: 115, mag: 30, reload: 1550, auto: true, color: "#ff9900", png: "./guns/ak47.png", type: "ak47", kickX: 16, kickY: 19, kickRot: -0.13, freq: 130 },
+  { id: "m4a1", name: "M4A1 CARBINE", dmg: 21, rate: 100, mag: 30, reload: 1450, auto: true, color: "#00f0ff", png: "./guns/m4a1.png", type: "m4a1", kickX: 12, kickY: 14, kickRot: -0.10, freq: 165 },
+  { id: "deagle", name: "DESERT EAGLE", dmg: 38, rate: 260, mag: 7, reload: 1100, auto: false, color: "#00ff9d", png: "./guns/deagle.png", type: "deagle", kickX: 18, kickY: 24, kickRot: -0.19, freq: 110 },
+  { id: "spas12", name: "SPAS-12", dmg: 68, rate: 620, mag: 8, reload: 1750, auto: false, color: "#ff2a85", png: "./guns/spas12.png", type: "spas12", kickX: 28, kickY: 32, kickRot: -0.22, freq: 90 },
+  { id: "minigun", name: "M134 VULCAN", dmg: 14, rate: 55, mag: 100, reload: 2500, auto: true, color: "#00f0ff", png: "./guns/minigun.png", type: "minigun", kickX: 9, kickY: 11, kickRot: -0.06, freq: 145 }
 ];
 
 var gunSprites = {};
+var bakedCanvases = {};
 var gunAnim = { recoil: 0, flash: 0, swayT: 0, reloadTilt: 0, shells: [] };
 var audioCtx = null;
 
@@ -86,7 +93,7 @@ function playGunSfx(w) {
     var now = audioCtx.currentTime;
     var osc = audioCtx.createOscillator();
     var gain = audioCtx.createGain();
-    osc.type = w.type === "awm" || w.type === "spas12" ? "sawtooth" : "square";
+    osc.type = (w.type === "awm" || w.type === "spas12") ? "sawtooth" : "square";
     osc.frequency.setValueAtTime(w.freq * 2.2, now);
     osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
     gain.gain.setValueAtTime(0.22, now);
@@ -97,86 +104,88 @@ function playGunSfx(w) {
     osc.stop(now + 0.15);
   } catch (e) {}
 }
+
 function bakeIrlGunSprite(w) {
   var c = document.createElement("canvas");
-  c.width = 460;
-  c.height = 250;
+  c.width = 512;
+  c.height = 256;
   var g = c.getContext("2d");
   g.save();
-  g.translate(30, 125);
+  g.translate(32, 128);
 
-  var steel = g.createLinearGradient(0, -35, 0, 45);
-  steel.addColorStop(0, "#64748b");
-  steel.addColorStop(0.45, "#1e293b");
-  steel.addColorStop(1, "#090d16");
+  var steel = g.createLinearGradient(0, -40, 0, 50);
+  steel.addColorStop(0, "#94a3b8");
+  steel.addColorStop(0.35, "#334155");
+  steel.addColorStop(0.75, "#0f172a");
+  steel.addColorStop(1, "#020617");
 
   g.lineWidth = 2;
-  g.strokeStyle = "#94a3b8";
+  g.strokeStyle = "#cbd5e1";
 
   if (w.type === "awm") {
-    g.fillStyle = "#1f3d2b";
-    g.fillRect(0, 4, 240, 26);
-    g.fillRect(10, 26, 48, 22);
+    g.fillStyle = "#1a3c28";
+    g.fillRect(0, 4, 255, 28);
+    g.fillRect(10, 28, 52, 24);
     g.fillStyle = steel;
-    g.fillRect(145, -5, 225, 11);
-    g.fillRect(365, -8, 28, 17);
-    g.fillRect(88, -36, 130, 18);
-    g.fillRect(82, -39, 16, 24);
-    g.fillRect(212, -39, 16, 24);
-    g.fillRect(115, -18, 10, 16);
-    g.fillRect(180, -18, 10, 16);
-    g.fillRect(132, 30, 34, 34);
-    g.strokeRect(88, -36, 130, 18);
+    g.fillRect(155, -6, 245, 11);
+    g.fillRect(395, -9, 32, 17);
+    g.fillRect(92, -38, 138, 19);
+    g.fillRect(84, -41, 16, 25);
+    g.fillRect(224, -41, 16, 25);
+    g.fillRect(118, -19, 10, 17);
+    g.fillRect(186, -19, 10, 17);
+    g.fillRect(138, 32, 36, 36);
+    g.strokeRect(92, -38, 138, 19);
   } else if (w.type === "mp5") {
     g.fillStyle = steel;
-    g.fillRect(0, 0, 52, 18);
-    g.fillRect(52, -8, 175, 28);
-    g.fillRect(227, -2, 68, 16);
-    g.fillRect(72, 20, 24, 48);
-    g.fillRect(108, -22, 54, 14);
+    g.fillRect(0, 0, 56, 18);
+    g.fillRect(56, -8, 185, 28);
+    g.fillRect(241, -2, 74, 16);
+    g.fillRect(76, 20, 24, 50);
+    g.fillRect(114, -22, 58, 14);
     g.save();
-    g.translate(152, 20);
-    g.rotate(0.22);
-    g.fillRect(0, 0, 22, 74);
-    g.restore();
-    g.strokeRect(52, -8, 175, 28);
-  } else if (w.type === "uzi") {
-    g.fillStyle = steel;
-    g.fillRect(65, -10, 145, 32);
-    g.fillRect(210, 0, 46, 12);
-    g.fillRect(118, 22, 28, 52);
-    g.fillRect(122, 74, 20, 42);
-    g.fillRect(82, -20, 18, 10);
-    g.fillRect(182, -20, 18, 10);
-    g.strokeRect(65, -10, 145, 32);
-  } else if (w.type === "ak47") {
-    g.fillStyle = "#78350f";
-    g.fillRect(0, 6, 76, 24);
-    g.fillRect(195, -2, 78, 20);
-    g.fillStyle = steel;
-    g.fillRect(76, -6, 122, 24);
-    g.fillRect(273, 2, 75, 10);
-    g.fillRect(86, 18, 24, 48);
-    g.save();
-    g.translate(154, 18);
-    g.rotate(0.32);
+    g.translate(160, 20);
+    g.rotate(0.24);
     g.fillRect(0, 0, 24, 78);
     g.restore();
-    g.strokeRect(76, -6, 122, 24);
+    g.strokeRect(56, -8, 185, 28);
+  } else if (w.type === "uzi") {
+    g.fillStyle = steel;
+    g.fillRect(70, -10, 155, 34);
+    g.fillRect(225, 0, 52, 12);
+    g.fillRect(126, 24, 30, 54);
+    g.fillRect(130, 78, 22, 44);
+    g.fillRect(88, -20, 18, 10);
+    g.fillRect(194, -20, 18, 10);
+    g.strokeRect(70, -10, 155, 34);
+  } else if (w.type === "ak47") {
+    g.fillStyle = "#7c2d12";
+    g.fillRect(0, 6, 82, 24);
+    g.fillRect(208, -2, 84, 20);
+    g.fillStyle = steel;
+    g.fillRect(82, -6, 128, 24);
+    g.fillRect(292, 2, 80, 10);
+    g.fillRect(92, 18, 26, 50);
+    g.save();
+    g.translate(164, 18);
+    g.rotate(0.32);
+    g.fillRect(0, 0, 25, 82);
+    g.restore();
+    g.strokeRect(82, -6, 128, 24);
   } else if (w.type === "deagle") {
-    g.fillStyle = "#cbd5e1";
-    g.fillRect(85, -16, 168, 30);
+    g.fillStyle = "#e2e8f0";
+    g.fillRect(90, -18, 182, 32);
     g.fillStyle = "#1e293b";
-    g.fillRect(92, 14, 38, 66);
-    g.strokeRect(85, -16, 168, 30);
+    g.fillRect(98, 14, 40, 70);
+    g.strokeRect(90, -18, 182, 32);
   } else {
     g.fillStyle = steel;
-    g.fillRect(15, -4, 250, 26);
-    g.fillRect(265, 2, 68, 12);
-    g.fillRect(82, 22, 24, 50);
-    g.fillRect(162, 22, 26, 66);
-    g.fillRect(110, -24, 68, 18);
-    g.strokeRect(15, -4, 250, 26);
+    g.fillRect(18, -4, 265, 26);
+    g.fillRect(283, 2, 74, 12);
+    g.fillRect(88, 22, 26, 52);
+    g.fillRect(172, 22, 28, 68);
+    g.fillRect(118, -24, 72, 18);
+    g.strokeRect(18, -4, 265, 26);
   }
   g.restore();
   return c;
@@ -185,19 +194,38 @@ function bakeIrlGunSprite(w) {
 function initGunSprites() {
   for (var i = 0; i < WEAPONS.length; i++) {
     (function(w) {
-      gunSprites[w.id] = bakeIrlGunSprite(w);
+      var baked = bakeIrlGunSprite(w);
+      bakedCanvases[w.id] = baked;
+      gunSprites[w.id] = baked;
       var img = new Image();
       img.onload = function() { gunSprites[w.id] = img; };
       img.src = w.png;
     })(WEAPONS[i]);
   }
 }
+
+function downloadAllGunPngs() {
+  for (var i = 0; i < WEAPONS.length; i++) {
+    (function(idx) {
+      setTimeout(function() {
+        var w = WEAPONS[idx];
+        var a = document.createElement("a");
+        a.download = w.id + ".png";
+        a.href = bakedCanvases[w.id].toDataURL("image/png");
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }, idx * 260);
+    })(i);
+  }
+}
+
 var video = document.getElementById("camFeed");
 var canvas = document.getElementById("arCanvas");
 var ctx = canvas.getContext("2d");
 var curIdx = 0, ammo = WEAPONS[0].mag, isReloading = false, firing = false, lastShot = 0;
 var hp = 100, kills = 0, targetRgb = null, calibrating = false, scopeOn = false;
-var conn = null, peer = null, isCalibrated = false, soloMode = false;
+var conn = null, peer = null, soloMode = false;
 
 function triggerWeaponAnim(w) {
   gunAnim.recoil = 1.0;
@@ -215,7 +243,44 @@ function triggerWeaponAnim(w) {
   }
 }
 
+function drawAwm4xScope(W, H) {
+  var radius = Math.min(W, H) * 0.38;
+  ctx.fillStyle = "rgba(4, 6, 11, 0.92)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, radius, 0, Math.PI * 2);
+  ctx.clip();
+
+  if (video.readyState >= 2) {
+    var vw = video.videoWidth;
+    var vh = video.videoHeight;
+    var cropW = vw * 0.25;
+    var cropH = vh * 0.25;
+    var sx = (vw - cropW) * 0.5;
+    var sy = (vh - cropH) * 0.5;
+    ctx.drawImage(video, sx, sy, cropW, cropH, W / 2 - radius, H / 2 - radius, radius * 2, radius * 2);
+  }
+
+  ctx.strokeStyle = "#00ff9d";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - radius, H / 2);
+  ctx.lineTo(W / 2 + radius, H / 2);
+  ctx.moveTo(W / 2, H / 2 - radius);
+  ctx.lineTo(W / 2, H / 2 + radius);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = "#00f0ff";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, radius, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
 function drawFirstPersonGun(W, H, w) {
+  if (scopeOn && w.id === "awm") return;
   var sprite = gunSprites[w.id];
   if (!sprite) return;
   gunAnim.swayT += 0.06;
@@ -225,8 +290,8 @@ function drawFirstPersonGun(W, H, w) {
 
   var swayX = Math.cos(gunAnim.swayT * 0.5) * 6;
   var swayY = Math.abs(Math.sin(gunAnim.swayT * 0.5)) * 7;
-  var gunW = Math.min(W * 0.78, 360);
-  var gunH = gunW * 0.54;
+  var gunW = Math.min(W * 0.80, 370);
+  var gunH = gunW * 0.50;
   var baseX = W - gunW * 0.86 + swayX + gunAnim.recoil * w.kickX;
   var baseY = H - gunH * 0.80 + swayY + gunAnim.recoil * w.kickY + gunAnim.reloadTilt * 95;
 
@@ -236,7 +301,7 @@ function drawFirstPersonGun(W, H, w) {
   ctx.drawImage(sprite, -gunW * 0.3, -gunH * 0.6, gunW, gunH);
 
   if (gunAnim.flash > 0.08) {
-    var mx = gunW * 0.60, my = -gunH * 0.14;
+    var mx = gunW * 0.62, my = -gunH * 0.14;
     var r = (30 + Math.random() * 24) * gunAnim.flash;
     var grad = ctx.createRadialGradient(mx, my, 2, mx, my, r);
     grad.addColorStop(0, "#ffffff");
@@ -261,6 +326,7 @@ function drawFirstPersonGun(W, H, w) {
     ctx.restore();
   }
 }
+
 function updateHud() {
   var w = WEAPONS[curIdx];
   document.getElementById("weaponLabel").textContent = w.name + " [" + ammo + "/" + w.mag + "]";
@@ -289,7 +355,6 @@ function fireWeapon() {
   if (calibrating) {
     targetRgb = sampleCenterRgb();
     calibrating = false;
-    isCalibrated = true;
     document.getElementById("lobbyStatus").textContent = "SHIRT LOCKED RGB(" + targetRgb.r + "," + targetRgb.g + "," + targetRgb.b + ")";
     document.getElementById("startMatchBtn").disabled = false;
     if (conn && conn.open) conn.send({ type: "calibrated", calibrated: true });
@@ -302,10 +367,7 @@ function fireWeapon() {
   updateHud();
   var curRgb = sampleCenterRgb();
   var hit = soloMode;
-  if (targetRgb) {
-    var dist = Math.hypot(curRgb.r - targetRgb.r, curRgb.g - targetRgb.g, curRgb.b - targetRgb.b);
-    if (dist < 68) hit = true;
-  }
+  if (targetRgb && Math.hypot(curRgb.r - targetRgb.r, curRgb.g - targetRgb.g, curRgb.b - targetRgb.b) < 68) hit = true;
   if (hit) {
     if (conn && conn.open) conn.send({ type: "hit", dmg: w.dmg });
     if (soloMode) { kills++; updateHud(); }
@@ -327,23 +389,14 @@ function renderLoop() {
   var W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
   if (scopeOn && WEAPONS[curIdx].id === "awm") {
-    ctx.fillStyle = "rgba(4,6,11,0.75)";
-    ctx.fillRect(0, 0, W, H);
-    ctx.save();
+    drawAwm4xScope(W, H);
+  } else {
+    ctx.strokeStyle = calibrating ? "#ff2a85" : "#00f0ff";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.36, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = "#00ff9d";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
-    ctx.restore();
+    ctx.arc(W / 2, H / 2, 22, 0, Math.PI * 2);
+    ctx.stroke();
   }
-  ctx.strokeStyle = calibrating ? "#ff2a85" : "#00f0ff";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(W / 2, H / 2, 22, 0, Math.PI * 2);
-  ctx.stroke();
   drawFirstPersonGun(W, H, WEAPONS[curIdx]);
   if (firing && WEAPONS[curIdx].auto) fireWeapon();
   requestAnimationFrame(renderLoop);
@@ -364,6 +417,8 @@ function initPeer(onReady) {
 
 window.addEventListener("load", function() {
   initGunSprites();
+  document.getElementById("desktopExportPngBtn").onclick = downloadAllGunPngs;
+  document.getElementById("lobbyExportPngBtn").onclick = downloadAllGunPngs;
   var bar = document.getElementById("gunBar");
   for (var i = 0; i < WEAPONS.length; i++) {
     (function(idx) {
@@ -385,7 +440,7 @@ window.addEventListener("load", function() {
   fireBtn.addEventListener("pointerdown", function() { firing = true; fireWeapon(); });
   window.addEventListener("pointerup", function() { firing = false; });
   document.getElementById("reloadBtn").onclick = reloadWeapon;
-  document.getElementById("scopeBtn").onclick = function() { scopeOn = !scopeOn; };
+  document.getElementById("scopeBtn").onclick = function() { if (WEAPONS[curIdx].id === "awm") scopeOn = !scopeOn; };
   document.getElementById("hudLockBtn").onclick = function() { calibrating = true; };
   document.getElementById("lobbyCalibrateBtn").onclick = function() {
     calibrating = true;
@@ -418,3 +473,4 @@ window.addEventListener("load", function() {
 </script>
 </body>
 </html>
+
