@@ -67,7 +67,45 @@
   </div>
 </div>
 
-<body>
+<!-- 1A. Add inside <main class="grid"> -->
+<article class="card">
+  <div>
+    <span class="tag">IDLE SIM // OVERCLOCK ENGINE</span>
+    <h2>Zoonus Core Miner</h2>
+    <p>Overclock a volatile Martian quantum core to mine Zoonus (ZN) and wire funds directly to Bob's debt.</p>
+  </div>
+  <div class="actions">
+    <button id="openMinerBtn" class="btn btn-run" style="border:none;cursor:pointer;">▶ Launch Miner</button>
+  </div>
+</article>
+
+<!-- 1B. Add before </body> -->
+<div id="minerModal" class="miner-modal hidden">
+  <div class="miner-box">
+    <div class="miner-head">
+      <span>// ZOONUS QUANTUM CORE v2.4</span>
+      <button id="closeMinerBtn" class="miner-close">[X]</button>
+    </div>
+    <div class="miner-stats">
+      <div><small>WALLET</small><strong id="znBalance">0 ZN</strong></div>
+      <div><small>RATE</small><strong id="znPerSec">0 ZN/s</strong></div>
+      <div><small>BOB DEBT</small><strong id="minerBobDebt">2,000,000 ZN</strong></div>
+    </div>
+    <div class="core-zone">
+      <button id="mineCoreBtn" class="core-btn">MINE ZN</button>
+      <div class="heat-wrap">
+        <div id="heatFill" class="heat-fill"></div>
+      </div>
+      <div id="heatLabel" class="heat-label">CORE TEMP: 0% (NORMAL)</div>
+    </div>
+    <button id="wireDebtBtn" class="btn btn-code" style="width:100%;margin-bottom:12px;cursor:pointer;">
+      ⚡ WIRE ALL ZN TO BOB'S DEBT
+    </button>
+    <div id="minerUpgrades" class="miner-upgrades"></div>
+  </div>
+</div>
+  
+  <body>
   <canvas id="matrixRain"></canvas>
 
   <div class="container">
