@@ -1110,3 +1110,60 @@ header {
   border-color: #00ff9d;
   box-shadow: 0 0 8px #00ff9d;
 }
+.miner-modal {
+  position: fixed; inset: 0; background: rgba(4, 6, 11, 0.88);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; padding: 1rem;
+}
+.miner-modal.hidden { display: none; }
+.miner-box {
+  background: #080d18; border: 1px solid var(--cyan);
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
+  width: 100%; max-width: 480px; padding: 1.4rem;
+}
+.miner-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: 'Orbitron', sans-serif; color: var(--cyan);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+  padding-bottom: 0.7rem; margin-bottom: 1rem; font-size: 0.9rem;
+}
+.miner-close {
+  background: none; border: 1px solid var(--magenta); color: var(--magenta);
+  padding: 2px 8px; cursor: pointer; font-family: inherit;
+}
+.miner-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
+  background: rgba(0, 240, 255, 0.05); padding: 0.7rem; margin-bottom: 1rem;
+  text-align: center; border: 1px solid rgba(0, 240, 255, 0.15);
+}
+.miner-stats small { display: block; font-size: 0.65rem; color: var(--muted); }
+.miner-stats strong { font-size: 0.85rem; color: var(--green); }
+.core-zone { text-align: center; margin-bottom: 1rem; }
+.core-btn {
+  width: 130px; height: 130px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,240,255,0.25), rgba(4,6,11,0.95));
+  border: 2px solid var(--cyan); color: #fff;
+  font-family: 'Orbitron', sans-serif; font-weight: 900;
+  cursor: pointer; box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+  transition: transform 0.08s ease, border-color 0.2s;
+}
+.core-btn:active { transform: scale(0.93); }
+.core-btn.overclock { border-color: var(--green); box-shadow: 0 0 28px rgba(0, 255, 157, 0.6); }
+.core-btn.meltdown { border-color: var(--magenta); color: var(--magenta); cursor: not-allowed; }
+.heat-wrap {
+  height: 10px; background: #111827; border: 1px solid rgba(255,255,255,0.15);
+  margin: 0.9rem 0 0.4rem; overflow: hidden;
+}
+.heat-fill { height: 100%; width: 0%; background: var(--cyan); transition: width 0.1s; }
+.heat-label { font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; }
+.miner-upgrades { display: flex; flex-direction: column; gap: 0.55rem; }
+.upg-row {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(0,240,255,0.2);
+  padding: 0.55rem 0.8rem; font-size: 0.78rem;
+}
+.upg-buy {
+  background: var(--cyan); color: #04060b; border: none;
+  padding: 0.4rem 0.7rem; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.upg-buy:disabled { opacity: 0.35; cursor: not-allowed; }
