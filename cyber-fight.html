@@ -11,24 +11,23 @@
   @media (min-width: 900px) and (pointer: fine) { #desktopGate { display: flex; } }
   #camFeed, #arCanvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #arCanvas { z-index: 2; pointer-events: none; }
-  .hud-top { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .pill { background: rgba(4, 6, 11, 0.86); border: 1px solid #00f0ff; padding: 6px 9px; border-radius: 6px; font-size: 11px; color: #00f0ff; box-shadow: 0 0 10px rgba(0, 240, 255, 0.25); }
-  .btn { background: rgba(0, 240, 255, 0.14); border: 1px solid #00f0ff; color: #00f0ff; padding: 8px 11px; border-radius: 6px; font-family: inherit; font-weight: bold; cursor: pointer; text-decoration: none; transition: 0.12s; }
-  .btn:active { background: #00f0ff; color: #04060b; transform: scale(0.96); }
+  .hud-top { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pill { background: rgba(4, 6, 11, 0.88); border: 1px solid #00f0ff; padding: 5px 8px; border-radius: 6px; font-size: 11px; color: #00f0ff; }
+  .pill-rival { border-color: #ff2a85; color: #ff2a85; }
+  .btn { background: rgba(0, 240, 255, 0.14); border: 1px solid #00f0ff; color: #00f0ff; padding: 8px 11px; border-radius: 6px; font-family: inherit; font-weight: bold; cursor: pointer; text-decoration: none; }
+  .btn:active { background: #00f0ff; color: #04060b; }
   .btn-mag { border-color: #ff2a85; color: #ff2a85; background: rgba(255, 42, 133, 0.15); }
-  .btn-mag:active { background: #ff2a85; color: #04060b; }
   .btn-grn { border-color: #00ff9d; color: #00ff9d; background: rgba(0, 255, 157, 0.15); }
-  .btn-grn:active { background: #00ff9d; color: #04060b; }
   .btn:disabled { opacity: 0.35; pointer-events: none; }
   .gun-chip { white-space: nowrap; font-size: 11px; padding: 7px 11px; border-radius: 5px; background: rgba(4, 6, 11, 0.85); border: 1px solid #1e293b; color: #94a3b8; font-family: inherit; font-weight: bold; }
-  .gun-chip.active { border-color: #00ff9d; color: #00ff9d; box-shadow: 0 0 12px rgba(0, 255, 157, 0.35); background: rgba(0, 255, 157, 0.16); }
+  .gun-chip.active { border-color: #00ff9d; color: #00ff9d; background: rgba(0, 255, 157, 0.16); }
 </style>
 </head>
 <body>
 <div id="desktopGate">
   <div style="font-size:12px;letter-spacing:3px;color:#00ff9d;">// HARDWARE LOCK ENGAGED //</div>
-  <h1 style="color:#ff2a85;font-size:28px;text-shadow:0 0 16px rgba(255,42,133,0.6);">MOBILE ONLY // REAR-CAM AR</h1>
-  <p style="max-width:440px;line-height:1.6;color:#cbd5e1;font-size:13px;">Cyber-Fight AR requires a smartphone rear camera and touch combat controls. Open this page on your mobile device to enter the arena.</p>
+  <h1 style="color:#ff2a85;font-size:26px;">MOBILE ONLY // REAR-CAM AR</h1>
+  <p style="max-width:440px;line-height:1.6;color:#cbd5e1;font-size:13px;">Open Cyber-Fight AR on your smartphone to play rear-camera laser tag.</p>
   <a href="./index.html" class="btn">&#8592; RETURN TO CYBER VAULT HUB</a>
 </div>
 
@@ -36,34 +35,34 @@
 <canvas id="arCanvas"></canvas>
 
 <div class="hud-top">
-  <a href="./index.html" class="btn" style="font-size:11px;">&#8592; HUB</a>
-  <div class="pill" id="hpText">HP: 100</div>
-  <div class="pill" id="scoreText">KILLS: 0</div>
-  <div class="pill" id="swatchPill" style="display:flex;align-items:center;gap:5px;">
-    <span id="swatchDot" style="width:10px;height:10px;border-radius:50%;background:#ff2a85;display:inline-block;"></span>
+  <a href="./index.html" class="btn" style="font-size:11px;padding:5px 8px;">&#8592; HUB</a>
+  <div class="pill" id="hpText">YOU: 100</div>
+  <div class="pill pill-rival" id="rivalHpText">RIVAL: 100</div>
+  <div class="pill" id="swatchPill" style="display:flex;align-items:center;gap:4px;">
+    <span id="swatchDot" style="width:9px;height:9px;border-radius:50%;background:#ff2a85;display:inline-block;"></span>
     <span id="lockLabel">UNLOCKED</span>
   </div>
-  <button class="btn btn-mag" id="hudLockBtn" style="font-size:11px;">LOCK</button>
-  <button class="btn" id="scopeBtn" style="font-size:11px;">4X</button>
+  <button class="btn btn-mag" id="hudLockBtn" style="font-size:11px;padding:5px 8px;">LOCK</button>
+  <button class="btn" id="scopeBtn" style="font-size:11px;padding:5px 8px;">4X</button>
 </div>
 
 <div id="gunBar" style="position:fixed;bottom:106px;left:8px;right:8px;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:4px;"></div>
 
 <div style="position:fixed;bottom:14px;left:12px;right:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;">
   <button class="btn btn-grn" id="reloadBtn" style="height:66px;min-width:94px;font-size:12px;">&#8635; RELOAD</button>
-  <div style="flex:1;text-align:center;background:rgba(4,6,11,0.78);padding:8px 10px;border-radius:8px;border:1px solid rgba(0,240,255,0.35);">
+  <div style="flex:1;text-align:center;background:rgba(4,6,11,0.82);padding:8px 10px;border-radius:8px;border:1px solid rgba(0,240,255,0.35);">
     <div id="weaponLabel" style="font-size:12px;font-weight:bold;color:#00ff9d;margin-bottom:5px;">PULSE PISTOL [12/12]</div>
     <div style="height:10px;background:#0b1220;border:1px solid #00f0ff;border-radius:5px;overflow:hidden;">
-      <div id="ammoFill" style="height:100%;width:100%;background:linear-gradient(90deg,#00f0ff,#00ff9d);transition:width 0.08s;"></div>
+      <div id="ammoFill" style="height:100%;width:100%;background:linear-gradient(90deg,#00f0ff,#00ff9d);"></div>
     </div>
     <div id="weaponDesc" style="font-size:10px;color:#94a3b8;margin-top:4px;">SEMI-AUTO // BALANCED SIDEARM</div>
   </div>
-  <button class="btn btn-mag" id="fireBtn" style="height:76px;min-width:112px;font-size:16px;box-shadow:0 0 18px rgba(255,42,133,0.4);">&#128293; FIRE</button>
+  <button class="btn btn-mag" id="fireBtn" style="height:76px;min-width:112px;font-size:16px;">&#128293; FIRE</button>
 </div>
 
-<div id="lobbyOverlay" style="position:fixed;inset:0;z-index:50;background:rgba(4,6,11,0.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:11px;">
-  <div id="lobbyHeader" style="font-size:11px;letter-spacing:3px;color:#ff2a85;">// TACTICAL AR LINK //</div>
-  <h2 id="lobbyTitle" style="color:#00f0ff;letter-spacing:2px;font-size:22px;">CYBER-FIGHT AR LOBBY</h2>
+<div id="lobbyOverlay" style="position:fixed;inset:0;z-index:50;background:rgba(4,6,11,0.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:11px;">
+  <div style="font-size:11px;letter-spacing:3px;color:#ff2a85;">// TACTICAL AR LINK //</div>
+  <h2 id="lobbyTitle" style="color:#00f0ff;letter-spacing:2px;font-size:21px;">CYBER-FIGHT AR LOBBY</h2>
   <div id="lobbyStatus" style="font-size:12px;color:#00ff9d;max-width:340px;">BOOTING PEERJS TRANSCEIVER...</div>
   <div id="lobbyControls" style="display:flex;flex-direction:column;align-items:center;gap:11px;width:100%;">
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
@@ -74,11 +73,18 @@
       <input id="joinInput" maxlength="4" placeholder="CODE" style="width:96px;text-align:center;text-transform:uppercase;background:#090d16;border:1px solid #00f0ff;color:#00ff9d;font-family:inherit;font-size:17px;padding:8px;border-radius:6px;letter-spacing:3px;">
       <button class="btn btn-mag" id="joinBtn">JOIN ROOM</button>
     </div>
-    <div style="width:260px;height:1px;background:rgba(0,240,255,0.25);margin:4px 0;"></div>
     <button class="btn btn-grn" id="lobbyCalibrateBtn" style="width:280px;">1. CALIBRATE RIVAL SHIRT COLOR</button>
     <button class="btn" id="startMatchBtn" style="width:280px;" disabled>2. START LASER TAG MATCH</button>
-    <button class="btn btn-mag" id="soloPracticeBtn" style="font-size:11px;margin-top:6px;">SOLO TARGET PRACTICE</button>
+    <button class="btn btn-mag" id="soloPracticeBtn" style="font-size:11px;margin-top:4px;">SOLO TARGET PRACTICE</button>
   </div>
+</div>
+
+<div id="matchEndOverlay" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(4,6,11,0.94);flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:16px;">
+  <div id="endSub" style="font-size:12px;letter-spacing:3px;color:#00f0ff;">// MATCH COMPLETE //</div>
+  <h1 id="endTitle" style="font-size:32px;color:#00ff9d;text-shadow:0 0 20px rgba(0,255,157,0.6);">YOU WON THE MATCH!</h1>
+  <p id="endStats" style="font-size:13px;color:#cbd5e1;">FINAL HP: 100 vs 0</p>
+  <button class="btn btn-grn" id="rematchBtn" style="width:240px;font-size:15px;">&#8635; PLAY AGAIN</button>
+  <a href="./index.html" class="btn" style="width:240px;">&#8592; BACK TO HUB</a>
 </div>
 <script>
 var WEAPONS = [
@@ -96,11 +102,11 @@ var video = document.getElementById("camFeed");
 var canvas = document.getElementById("arCanvas");
 var ctx = canvas.getContext("2d");
 var curIdx = 0, ammo = WEAPONS[0].mag, isReloading = false, firing = false, lastShot = 0;
-var hp = 100, kills = 0, streak = 0, targetRgb = null, calibrating = false, scopeOn = false;
+var hp = 100, rivalHp = 100, matchOver = false;
+var targetRgb = null, calibrating = false, scopeOn = false;
 var conn = null, peer = null, roomCode = "", soloMode = false, dualToggle = false;
 var recoilAmt = 0, flashAmt = 0, beamTimer = 0, swayT = 0, barrelSpin = 0, reloadAnim = 0;
-var hitMarkerT = 0, hurtFlashT = 0, floaters = [], sparks = [], bannerText = "", bannerT = 0;
-var audioCtx = null;
+var hitMarkerT = 0, hurtFlashT = 0, floaters = [], sparks = [], audioCtx = null;
 
 function playTone(f1, f2, dur, wave, vol) {
   try {
@@ -352,23 +358,39 @@ function drawCombatFeedback(W, H) {
     ctx.fillText(f.text, f.x, f.y);
     ctx.globalAlpha = 1;
   }
-  if (bannerT > 0.05) {
-    bannerT *= 0.96;
-    ctx.fillStyle = "#00ff9d";
-    ctx.font = "bold 20px JetBrains Mono, monospace";
-    ctx.fillText(bannerText, W / 2, H * 0.23);
-  }
 }
 function updateHud() {
   var w = WEAPONS[curIdx];
   document.getElementById("weaponLabel").textContent = w.name + " [" + ammo + "/" + w.mag + "]";
   document.getElementById("weaponDesc").textContent = w.desc;
   document.getElementById("ammoFill").style.width = Math.round((ammo / w.mag) * 100) + "%";
-  document.getElementById("hpText").textContent = "HP: " + hp;
-  document.getElementById("scoreText").textContent = "KILLS: " + kills;
+  document.getElementById("hpText").textContent = "YOU: " + hp;
+  document.getElementById("rivalHpText").textContent = "RIVAL: " + rivalHp;
   var chips = document.querySelectorAll(".gun-chip");
   for (var i = 0; i < chips.length; i++) {
     chips[i].className = i === curIdx ? "gun-chip active" : "gun-chip";
+  }
+}
+
+function endMatch(didWin) {
+  if (matchOver) return;
+  matchOver = true;
+  firing = false;
+  scopeOn = false;
+  var ov = document.getElementById("matchEndOverlay");
+  var title = document.getElementById("endTitle");
+  var stats = document.getElementById("endStats");
+  ov.style.display = "flex";
+  if (didWin) {
+    title.textContent = "YOU WON THE MATCH!";
+    title.style.color = "#00ff9d";
+    stats.textContent = "VICTORY // YOUR HP: " + hp + " | RIVAL HP: 0";
+    playTone(540, 1080, 0.35, "triangle", 0.28);
+  } else {
+    title.textContent = "DEFEATED // RIVAL WON";
+    title.style.color = "#ff2a85";
+    stats.textContent = "ELIMINATED // YOUR HP: 0 | RIVAL HP: " + rivalHp;
+    playTone(220, 55, 0.4, "sawtooth", 0.28);
   }
 }
 
@@ -388,25 +410,12 @@ function sampleCenterRgb() {
 
 function spawnHitSparks(W, H, col) {
   for (var i = 0; i < 10; i++) {
-    sparks.push({
-      x: W * 0.5, y: H * 0.5,
-      vx: (Math.random() - 0.5) * 9,
-      vy: (Math.random() - 0.7) * 9,
-      color: col, life: 1.0
-    });
+    sparks.push({ x: W * 0.5, y: H * 0.5, vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.7) * 9, color: col, life: 1.0 });
   }
 }
 
-function registerKill() {
-  kills++;
-  streak++;
-  updateHud();
-  bannerText = streak >= 3 ? "CYBER RAMPAGE x" + streak + "!" : "TARGET ELIMINATED!";
-  bannerT = 1.0;
-  playTone(540, 1020, 0.24, "triangle", 0.25);
-}
-
 function fireWeapon() {
+  if (matchOver) return;
   var w = WEAPONS[curIdx];
   var now = Date.now();
   if (calibrating) {
@@ -437,15 +446,17 @@ function fireWeapon() {
     spawnHitSparks(window.innerWidth, window.innerHeight, w.color);
     floaters.push({ x: window.innerWidth * 0.5 + (Math.random() * 44 - 22), y: window.innerHeight * 0.43, text: "-" + w.dmg, color: w.color, life: 1.0 });
     playTone(900, 1280, 0.06, "sine", 0.18);
+    rivalHp = Math.max(0, rivalHp - w.dmg);
+    updateHud();
     if (conn && conn.open) conn.send({ type: "hit", dmg: w.dmg });
-    if (soloMode) registerKill();
+    if (rivalHp === 0) endMatch(true);
   }
-  if (ammo === 0) reloadWeapon();
+  if (ammo === 0 && !matchOver) reloadWeapon();
 }
 
 function reloadWeapon() {
   var w = WEAPONS[curIdx];
-  if (isReloading || ammo === w.mag) return;
+  if (isReloading || ammo === w.mag || matchOver) return;
   isReloading = true;
   document.getElementById("weaponLabel").textContent = "RELOADING " + w.name + "...";
   playTone(220, 440, 0.18, "triangle", 0.14);
@@ -459,7 +470,7 @@ function renderLoop() {
   drawTacticalReticle(W, H);
   renderWeaponModel(W, H, WEAPONS[curIdx]);
   drawCombatFeedback(W, H);
-  if (firing && !calibrating && WEAPONS[curIdx].auto) fireWeapon();
+  if (firing && !calibrating && !matchOver && WEAPONS[curIdx].auto) fireWeapon();
   requestAnimationFrame(renderLoop);
 }
 
@@ -504,15 +515,22 @@ function setCalibrateMode(active) {
     ov.style.paddingTop = "58px";
     ctrl.style.display = "none";
     document.getElementById("lobbyTitle").textContent = "AIM AT RIVAL SHIRT";
-    document.getElementById("lobbyStatus").textContent = "CENTER RETICLE ON SHIRT & TAP FIRE BUTTON";
+    document.getElementById("lobbyStatus").textContent = "CENTER RETICLE ON SHIRT & TAP FIRE";
   } else {
-    ov.style.background = "rgba(4,6,11,0.93)";
+    ov.style.background = "rgba(4,6,11,0.94)";
     ov.style.pointerEvents = "auto";
     ov.style.justifyContent = "center";
     ov.style.paddingTop = "20px";
     ctrl.style.display = "flex";
     document.getElementById("lobbyTitle").textContent = "CYBER-FIGHT AR LOBBY";
   }
+}
+
+function resetMatchState() {
+  hp = 100; rivalHp = 100; matchOver = false;
+  ammo = WEAPONS[curIdx].mag; isReloading = false; scopeOn = false;
+  document.getElementById("matchEndOverlay").style.display = "none";
+  updateHud();
 }
 
 window.addEventListener("load", function() {
@@ -534,11 +552,7 @@ window.addEventListener("load", function() {
   var fireBtn = document.getElementById("fireBtn");
   fireBtn.addEventListener("pointerdown", function(e) {
     e.preventDefault();
-    if (calibrating) {
-      fireWeapon();
-      setCalibrateMode(false);
-      return;
-    }
+    if (calibrating) { fireWeapon(); setCalibrateMode(false); return; }
     firing = true;
     fireWeapon();
   });
@@ -549,12 +563,24 @@ window.addEventListener("load", function() {
   document.getElementById("scopeBtn").onclick = function() { if (WEAPONS[curIdx].id === "sniper") scopeOn = !scopeOn; };
   document.getElementById("hudLockBtn").onclick = function() { calibrating = true; document.getElementById("lockLabel").textContent = "TAP FIRE"; };
   document.getElementById("lobbyCalibrateBtn").onclick = function() { setCalibrateMode(true); };
-  document.getElementById("startMatchBtn").onclick = function() { document.getElementById("lobbyOverlay").style.display = "none"; };
-  document.getElementById("soloPracticeBtn").onclick = function() { soloMode = true; document.getElementById("lobbyOverlay").style.display = "none"; };
+  document.getElementById("startMatchBtn").onclick = function() {
+    resetMatchState();
+    document.getElementById("lobbyOverlay").style.display = "none";
+    if (conn && conn.open) conn.send({ type: "start" });
+  };
+  document.getElementById("soloPracticeBtn").onclick = function() {
+    soloMode = true;
+    resetMatchState();
+    document.getElementById("lobbyOverlay").style.display = "none";
+  };
+  document.getElementById("rematchBtn").onclick = function() {
+    resetMatchState();
+    if (conn && conn.open) conn.send({ type: "rematch" });
+  };
 
   function bindConn() {
     conn.on("open", function() {
-      document.getElementById("lobbyStatus").textContent = "RIVAL CONNECTED! CALIBRATE SHIRT.";
+      document.getElementById("lobbyStatus").textContent = "RIVAL LINKED! CALIBRATE SHIRT.";
       playTone(660, 880, 0.15, "sine", 0.2);
     });
     conn.on("data", function(d) {
@@ -563,12 +589,16 @@ window.addEventListener("load", function() {
         hurtFlashT = 1.0;
         playTone(165, 50, 0.18, "sawtooth", 0.25);
         updateHud();
-        if (hp === 0 && conn.open) {
-          conn.send({ type: "ko" });
-          hp = 100; streak = 0; bannerText = "RESPAWNED!"; bannerT = 1.0; updateHud();
+        if (conn.open) conn.send({ type: "hp_sync", hp: hp });
+        if (hp === 0) {
+          if (conn.open) conn.send({ type: "win" });
+          endMatch(false);
         }
       }
-      if (d.type === "ko") registerKill();
+      if (d.type === "hp_sync") { rivalHp = d.hp; updateHud(); }
+      if (d.type === "win") { rivalHp = 0; updateHud(); endMatch(true); }
+      if (d.type === "start") { resetMatchState(); document.getElementById("lobbyOverlay").style.display = "none"; }
+      if (d.type === "rematch") { resetMatchState(); }
     });
     conn.on("close", function() { document.getElementById("lobbyStatus").textContent = "RIVAL DISCONNECTED"; });
   }
@@ -588,7 +618,7 @@ window.addEventListener("load", function() {
       });
       peer.on("connection", function(c) { conn = c; bindConn(); });
       peer.on("error", function(err) {
-        document.getElementById("lobbyStatus").textContent = "NET ERROR (" + err.type + ") // RETRY HOST";
+        document.getElementById("lobbyStatus").textContent = "NET ERROR (" + err.type + ") // RETRY";
       });
     };
     document.getElementById("copyCodeBtn").onclick = function() {
