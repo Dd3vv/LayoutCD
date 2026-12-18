@@ -104,7 +104,6 @@ function play8BitLaser(isMega = false) {
     }
   } catch (e) {}
 }
-
 function play8BitHeal() {
   try {
     initAudio();
@@ -182,7 +181,6 @@ function playBobPlasmaShot() {
     osc.stop(now + 0.13);
   } catch (e) {}
 }
-
 // ==========================================
 // 3. DAILY COUNTER, SPEECH BUBBLE & MOBILE SYNC
 // ==========================================
@@ -297,7 +295,6 @@ document.addEventListener("visibilitychange", () => {
     syncBobCounter(false);
   }
 });
-
 const P = 2;
 let tick = 0;
 let laserTimer = 0;
@@ -399,7 +396,6 @@ function startMiniPodAbduction() {
   podActive = true;
   podPhase = "flying_to_card";
 }
-
 function endMiniPodAbduction(wasDefeated) {
   if (abductedCard) {
     clearAbductedCardStyles(abductedCard);
@@ -505,7 +501,6 @@ function triggerLaser(isMega) {
     });
   }
 }
-
 // ==========================================
 // 4. PIXEL RENDER LOOP & VISITOR COUNTER
 // ==========================================
@@ -613,7 +608,6 @@ function drawBobUFO() {
       px(ox + 6, oy + 2, 3, 1, "#ffffff");
       px(ox + 5, oy + 3, 1, 3, "#ffffff");
     }
-
     if (ufoState !== "mini_pod") {
       const bobJump = hitTimer > 0 || ufoState === "crashing" ? -1 : 0;
       if (isBroken) {
@@ -703,7 +697,6 @@ function drawBobUFO() {
       px(ox - 1, oy + 13, 26, 2, "rgba(0, 240, 255, " + beamAlpha + ")");
     }
   }
-
   if (laserTimer > 0 && ufoState !== "mini_pod") {
     const startX = 30;
     const startY = 47;
@@ -779,7 +772,6 @@ function drawBobUFO() {
   if (hitTimer > 0) hitTimer--;
   requestAnimationFrame(drawBobUFO);
 }
-
 function registerBobHit(fromDroneRam = false) {
   if (ufoState === "exploded" || ufoState === "healing") return;
 
@@ -919,7 +911,6 @@ async function trackVaultVisitor() {
 }
 
 trackVaultVisitor();
-
 // ==========================================
 // 6. QUADCOPTER DRONE, IDLE RUST DECAY, DOGFIGHT & FLYING HEIST
 // ==========================================
@@ -1035,7 +1026,6 @@ function triggerDroneReboot() {
     });
   }
 }
-
 function playDroneSputterSound() {
   try {
     initAudio();
@@ -1134,7 +1124,6 @@ function playDroneCrash() {
     sub.stop(now + 0.68);
   } catch (e) {}
 }
-
 function triggerDroneBlast(x, y) {
   droneCrashed = true;
   droneRespawnTimer = 120;
@@ -1249,7 +1238,6 @@ window.addEventListener("pointerdown", (e) => {
     }
   }
 });
-
 if (dronePowerBtn) {
   dronePowerBtn.addEventListener("click", () => {
     droneOn = !droneOn;
@@ -1319,7 +1307,6 @@ function mixHexColors(hexA, hexB, t) {
   const B = Math.round(bA + (bB - bA) * clamped);
   return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
 }
-
 function renderCyberDrone() {
   dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
 
@@ -1434,7 +1421,6 @@ function renderCyberDrone() {
         endMiniPodAbduction(false);
       }
     }
-
     if (podActive) {
       if (podHitFlash > 0) podHitFlash--;
       const tilt = Math.max(-0.35, Math.min(0.35, podVx * 0.04));
@@ -1578,7 +1564,6 @@ function renderCyberDrone() {
         bobSay(msg, "heal", 1800);
       }
     }
-
     if (droneHeistActive) {
       if (podHitFlash > 0) podHitFlash--;
       const podTilt = Math.max(-0.35, Math.min(0.35, podVx * 0.04));
@@ -1742,7 +1727,6 @@ function renderCyberDrone() {
     });
     bobPlasmaBolts = bobPlasmaBolts.filter((b) => b.life > 0);
   }
-
   rotorTick++;
   if (bobFireCooldown > 0) bobFireCooldown--;
   if (droneRamCooldown > 0) droneRamCooldown--;
@@ -1894,7 +1878,6 @@ function renderCyberDrone() {
           }
         }
       }
-
       else if (!droneHeistActive) {
         const liftFactor = 1 - droneRustLevel * 0.65;
         const sputterDrop = isStruggling && Math.sin(rotorTick * 0.22) < -0.65 ? 2.4 : 0;
@@ -1992,7 +1975,6 @@ function renderCyberDrone() {
           }
         }
       }
-
       const tilt = isStalled
         ? (droneRustGrounded ? droneGroundAngle : Math.sin(droneGroundAngle) * 0.65)
         : Math.max(-0.35, Math.min(0.35, dVx * 0.032 + Math.sin(rotorTick * 0.25) * droneRustLevel * 0.14));
@@ -2105,11 +2087,9 @@ function renderCyberDrone() {
         dCtx.fillStyle = ledColor;
         dCtx.shadowColor = ledColor;
         dCtx.shadowBlur = 14 * (1 - droneRustLevel * 0.7);
-
         dCtx.beginPath();
         dCtx.arc(0, 0, 3, 0, Math.PI * 2);
         dCtx.fill();
-
         dCtx.fillRect(-26, -1, 2, 2);
         dCtx.fillRect(24, -1, 2, 2);
         dCtx.shadowBlur = 0;
@@ -2145,7 +2125,6 @@ function renderCyberDrone() {
 }
 
 renderCyberDrone();
-
 // ==========================================
 // 7. HIDDEN "FLIP?" EASTER EGG (50/50 TWIST)
 // ==========================================
@@ -2220,7 +2199,6 @@ if (unflipPageBtn && mainVaultContainer && vaultBackside) {
     });
   });
 }
-
 // ==========================================
 // 8. LORE OF BOB // PIXEL MEMORY ARCHIVE & ZOONUS DEBT
 // ==========================================
@@ -2437,7 +2415,6 @@ function updateLoreChapter() {
   refreshBobDebtUI();
   playLoreChime(loreIndex);
 }
-
 function lpx(x, y, w, h, color) {
   if (!lCtx) return;
   lCtx.fillStyle = color;
@@ -2569,7 +2546,6 @@ function drawBobLoreScene() {
 
   loreRaf = requestAnimationFrame(drawBobLoreScene);
 }
-
 function openBobLoreModal() {
   if (!bobLoreModal) return;
   loreIndex = 0;
@@ -2635,293 +2611,3 @@ window.addEventListener("keydown", (e) => {
 });
 
 refreshBobDebtUI();
-var minerState = {
-  zn: 0,
-  heat: 0,
-  overheated: false,
-  upgs: [
-    { id: "clk", name: "Pulse Injector (+25/click)", base: 50, lvl: 0, type: "click", val: 25 },
-    { id: "bot", name: "Packet Scraper (+40 ZN/s)", base: 150, lvl: 0, type: "ps", val: 40 },
-    { id: "fan", name: "Cryo-Cooler (-4% Heat/s)", base: 300, lvl: 0, type: "cool", val: 4 },
-    { id: "sat", name: "Mars Relay (+350 ZN/s)", base: 1200, lvl: 0, type: "ps", val: 350 }
-  ]
-};
-
-function loadMinerSave() {
-  var raw = localStorage.getItem("dd3vv_zoonus_miner");
-  if (!raw) return;
-  try {
-    var saved = JSON.parse(raw);
-    minerState.zn = saved.zn || 0;
-    if (saved.lvls) {
-      for (var i = 0; i < minerState.upgs.length; i++) {
-        minerState.upgs[i].lvl = saved.lvls[i] || 0;
-      }
-    }
-  } catch (e) {}
-}
-
-function saveMinerData() {
-  var lvls = [];
-  for (var i = 0; i < minerState.upgs.length; i++) {
-    lvls.push(minerState.upgs[i].lvl);
-  }
-  localStorage.setItem("dd3vv_zoonus_miner", JSON.stringify({ zn: minerState.zn, lvls: lvls }));
-}
-function getMinerStats() {
-  var clickPower = 10, perSec = 0, coolRate = 14;
-  for (var i = 0; i < minerState.upgs.length; i++) {
-    var u = minerState.upgs[i];
-    if (u.type === "click") clickPower += u.lvl * u.val;
-    if (u.type === "ps") perSec += u.lvl * u.val;
-    if (u.type === "cool") coolRate += u.lvl * u.val;
-  }
-  return { clickPower: clickPower, perSec: perSec, coolRate: coolRate };
-}
-
-function getUpgCost(u) {
-  return Math.floor(u.base * Math.pow(1.45, u.lvl));
-}
-
-function renderMinerUI() {
-  var stats = getMinerStats();
-  var debt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt") || "2000000", 10);
-  document.getElementById("znBalance").textContent = Math.floor(minerState.zn).toLocaleString() + " ZN";
-  document.getElementById("znPerSec").textContent = stats.perSec.toLocaleString() + " ZN/s";
-  document.getElementById("minerBobDebt").textContent = Math.max(0, debt).toLocaleString() + " ZN";
-
-  var fill = document.getElementById("heatFill");
-  var lbl = document.getElementById("heatLabel");
-  var btn = document.getElementById("mineCoreBtn");
-  fill.style.width = Math.min(100, minerState.heat) + "%";
-  btn.className = "core-btn";
-
-  if (minerState.overheated) {
-    fill.style.background = "var(--magenta)";
-    lbl.textContent = "THERMAL MELTDOWN! COOLING (" + Math.ceil(minerState.heat) + "%)";
-    btn.className = "core-btn meltdown";
-  } else if (minerState.heat >= 70) {
-    fill.style.background = "var(--green)";
-    lbl.textContent = "OVERCLOCK ZONE: " + Math.floor(minerState.heat) + "% (2X ZN!)";
-    btn.className = "core-btn overclock";
-  } else {
-    fill.style.background = "var(--cyan)";
-    lbl.textContent = "CORE TEMP: " + Math.floor(minerState.heat) + "% (NORMAL)";
-  }
-  renderUpgradeList();
-}
-function renderUpgradeList() {
-  var box = document.getElementById("minerUpgrades");
-  var html = "";
-  for (var i = 0; i < minerState.upgs.length; i++) {
-    var u = minerState.upgs[i];
-    var cost = getUpgCost(u);
-    var dis = minerState.zn < cost ? " disabled" : "";
-    html += "<div class='upg-row'><span>" + u.name + " [Lv." + u.lvl + "]</span>";
-    html += "<button class='upg-buy' data-idx='" + i + "'" + dis + ">" + cost + " ZN</button></div>";
-  }
-  box.innerHTML = html;
-}
-
-document.getElementById("openMinerBtn").onclick = function () {
-  loadMinerSave();
-  document.getElementById("minerModal").classList.remove("hidden");
-  renderMinerUI();
-};
-
-document.getElementById("closeMinerBtn").onclick = function () {
-  document.getElementById("minerModal").classList.add("hidden");
-};
-
-document.getElementById("mineCoreBtn").onclick = function () {
-  if (minerState.overheated) return;
-  var stats = getMinerStats();
-  var mult = minerState.heat >= 70 ? 2 : 1;
-  minerState.zn += stats.clickPower * mult;
-  minerState.heat += 11;
-  if (minerState.heat >= 100) {
-    minerState.heat = 100;
-    minerState.overheated = true;
-  }
-  saveMinerData();
-  renderMinerUI();
-};
-
-document.getElementById("minerUpgrades").onclick = function (e) {
-  var idx = e.target.getAttribute("data-idx");
-  if (idx === null) return;
-  var u = minerState.upgs[parseInt(idx, 10)];
-  var cost = getUpgCost(u);
-  if (minerState.zn >= cost) {
-    minerState.zn -= cost;
-    u.lvl += 1;
-    saveMinerData();
-    renderMinerUI();
-  }
-};
-
-document.getElementById("wireDebtBtn").onclick = function () {
-  var send = Math.floor(minerState.zn);
-  if (send <= 0) return;
-  var debt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt") || "2000000", 10);
-  var nextDebt = Math.max(0, debt - send);
-  localStorage.setItem("dd3vv_bob_zoonus_debt", String(nextDebt));
-  minerState.zn -= send;
-  saveMinerData();
-  renderMinerUI();
-  if (nextDebt === 0 && typeof triggerGoldenMartianCelebration === "function") {
-    triggerGoldenMartianCelebration();
-  }
-};
-
-setInterval(function () {
-  var modal = document.getElementById("minerModal");
-  if (!modal || modal.classList.contains("hidden")) return;
-  var stats = getMinerStats();
-  minerState.zn += stats.perSec / 10;
-  minerState.heat = Math.max(0, minerState.heat - stats.coolRate / 10);
-  if (minerState.overheated && minerState.heat <= 25) {
-    minerState.overheated = false;
-  }
-  saveMinerData();
-  renderMinerUI();
-}, 100);
-var minerState = {
-  zn: 0,
-  heat: 0,
-  overheated: false,
-  upgs: [
-    { id: "clk", name: "Pulse Injector (+25/click)", base: 50, lvl: 0, type: "click", val: 25 },
-    { id: "bot", name: "Packet Scraper (+40 ZN/s)", base: 150, lvl: 0, type: "ps", val: 40 },
-    { id: "fan", name: "Cryo-Cooler (-4% Heat/s)", base: 300, lvl: 0, type: "cool", val: 4 },
-    { id: "sat", name: "Mars Relay (+350 ZN/s)", base: 1200, lvl: 0, type: "ps", val: 350 }
-  ]
-};
-
-function loadMinerSave() {
-  var raw = localStorage.getItem("dd3vv_zoonus_miner");
-  if (!raw) return;
-  try {
-    var saved = JSON.parse(raw);
-    minerState.zn = saved.zn || 0;
-    if (saved.lvls) {
-      for (var i = 0; i < minerState.upgs.length; i++) {
-        minerState.upgs[i].lvl = saved.lvls[i] || 0;
-      }
-    }
-  } catch (e) {}
-}
-
-function saveMinerData() {
-  var lvls = [];
-  for (var i = 0; i < minerState.upgs.length; i++) {
-    lvls.push(minerState.upgs[i].lvl);
-  }
-  localStorage.setItem("dd3vv_zoonus_miner", JSON.stringify({ zn: minerState.zn, lvls: lvls }));
-}
-
-function getMinerStats() {
-  var clickPower = 10, perSec = 0, coolRate = 14;
-  for (var i = 0; i < minerState.upgs.length; i++) {
-    var u = minerState.upgs[i];
-    if (u.type === "click") clickPower += u.lvl * u.val;
-    if (u.type === "ps") perSec += u.lvl * u.val;
-    if (u.type === "cool") coolRate += u.lvl * u.val;
-  }
-  return { clickPower: clickPower, perSec: perSec, coolRate: coolRate };
-}
-
-function getUpgCost(u) {
-  return Math.floor(u.base * Math.pow(1.45, u.lvl));
-}
-function renderMinerUI() {
-  var stats = getMinerStats();
-  var debt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt") || "2000000", 10);
-  document.getElementById("znBalance").textContent = Math.floor(minerState.zn).toLocaleString() + " ZN";
-  document.getElementById("znPerSec").textContent = stats.perSec.toLocaleString() + " ZN/s";
-  document.getElementById("znClickPow").textContent = stats.clickPower.toLocaleString() + " ZN";
-  document.getElementById("minerBobDebt").textContent = Math.max(0, debt).toLocaleString() + " ZN";
-
-  var fill = document.getElementById("heatFill");
-  var lbl = document.getElementById("heatLabel");
-  var btn = document.getElementById("mineCoreBtn");
-  fill.style.width = Math.min(100, minerState.heat) + "%";
-  btn.className = "core-btn";
-
-  if (minerState.overheated) {
-    fill.style.background = "var(--magenta)";
-    lbl.textContent = "MELTDOWN! COOLING (" + Math.ceil(minerState.heat) + "%)";
-    btn.className = "core-btn meltdown";
-  } else if (minerState.heat >= 70) {
-    fill.style.background = "var(--green)";
-    lbl.textContent = "OVERCLOCK: " + Math.floor(minerState.heat) + "% (2X ZN!)";
-    btn.className = "core-btn overclock";
-  } else {
-    fill.style.background = "var(--cyan)";
-    lbl.textContent = "CORE TEMP: " + Math.floor(minerState.heat) + "% (NORMAL)";
-  }
-
-  var box = document.getElementById("minerUpgrades");
-  var html = "";
-  for (var i = 0; i < minerState.upgs.length; i++) {
-    var u = minerState.upgs[i];
-    var cost = getUpgCost(u);
-    var dis = minerState.zn < cost ? " disabled" : "";
-    html += "<div class='upg-row'><span>" + u.name + " [Lv." + u.lvl + "]</span>";
-    html += "<button class='upg-buy' data-idx='" + i + "'" + dis + ">" + cost + " ZN</button></div>";
-  }
-  box.innerHTML = html;
-}
-
-document.getElementById("mineCoreBtn").onclick = function () {
-  if (minerState.overheated) return;
-  var stats = getMinerStats();
-  minerState.zn += stats.clickPower * (minerState.heat >= 70 ? 2 : 1);
-  minerState.heat += 11;
-  if (minerState.heat >= 100) {
-    minerState.heat = 100;
-    minerState.overheated = true;
-  }
-  saveMinerData();
-  renderMinerUI();
-};
-
-document.getElementById("minerUpgrades").onclick = function (e) {
-  var idx = e.target.getAttribute("data-idx");
-  if (idx === null) return;
-  var u = minerState.upgs[parseInt(idx, 10)];
-  var cost = getUpgCost(u);
-  if (minerState.zn >= cost) {
-    minerState.zn -= cost;
-    u.lvl += 1;
-    saveMinerData();
-    renderMinerUI();
-  }
-};
-
-document.getElementById("wireDebtBtn").onclick = function () {
-  var send = Math.floor(minerState.zn);
-  if (send <= 0) return;
-  var debt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt") || "2000000", 10);
-  var nextDebt = Math.max(0, debt - send);
-  localStorage.setItem("dd3vv_bob_zoonus_debt", String(nextDebt));
-  minerState.zn -= send;
-  saveMinerData();
-  renderMinerUI();
-  if (nextDebt === 0 && typeof triggerGoldenMartianCelebration === "function") {
-    triggerGoldenMartianCelebration();
-  }
-};
-
-loadMinerSave();
-renderMinerUI();
-setInterval(function () {
-  var stats = getMinerStats();
-  minerState.zn += stats.perSec / 10;
-  minerState.heat = Math.max(0, minerState.heat - stats.coolRate / 10);
-  if (minerState.overheated && minerState.heat <= 25) {
-    minerState.overheated = false;
-  }
-  saveMinerData();
-  renderMinerUI();
-}, 100);
