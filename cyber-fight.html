@@ -12,11 +12,20 @@
     #camVideo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #000; }
     #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: manipulation; }
     .hud { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none; flex-wrap: wrap; }
-    .pill { background: rgba(4, 6, 11, 0.86); border: 1px solid var(--cyan); padding: 5px 10px; font-size: 0.78rem; font-weight: bold; }
+    .pill { background: rgba(4, 6, 11, 0.88); border: 1px solid var(--cyan); padding: 5px 9px; font-size: 0.76rem; font-weight: bold; }
     .pill strong { color: var(--green); }
     .back-link { pointer-events: auto; text-decoration: none; color: var(--cyan); background: rgba(4, 6, 11, 0.9); border: 1px solid var(--cyan); padding: 5px 9px; font-size: 0.75rem; }
-    .gun-bar { position: fixed; bottom: 12px; left: 10px; right: 10px; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
-    .gun-btn { pointer-events: auto; background: rgba(4, 6, 11, 0.9); border: 1px solid var(--cyan); color: var(--cyan); padding: 8px 12px; font-family: inherit; font-weight: bold; font-size: 0.78rem; }
+    .controls-dock { position: fixed; bottom: 12px; left: 10px; right: 10px; z-index: 6; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .ammo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(4, 6, 11, 0.88); border: 1px solid var(--cyan); padding: 6px 10px; }
+    .ammo-track { flex: 1; height: 10px; background: #111827; border: 1px solid rgba(0, 240, 255, 0.4); overflow: hidden; }
+    .ammo-fill { height: 100%; width: 100%; background: var(--green); transition: width 0.08s linear; }
+    .action-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .gun-btn, .reload-btn, .fire-btn { pointer-events: auto; font-family: inherit; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+    .gun-btn { background: rgba(4, 6, 11, 0.92); border: 1px solid var(--cyan); color: var(--cyan); padding: 11px 10px; font-size: 0.74rem; }
+    .reload-btn { background: rgba(255, 42, 133, 0.22); border: 2px solid var(--magenta); color: var(--magenta); padding: 12px 14px; font-size: 0.82rem; }
+    .reload-btn:active { background: var(--magenta); color: #fff; }
+    .fire-btn { background: var(--green); border: 2px solid #fff; color: #04060b; padding: 14px 24px; font-size: 0.98rem; letter-spacing: 1px; box-shadow: 0 0 18px rgba(0, 255, 157, 0.65); }
+    .fire-btn:active { transform: scale(0.94); background: #6bffc4; }
     .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(4, 6, 11, 0.95); display: flex; align-items: center; justify-content: center; padding: 1.2rem; }
     .overlay.hidden { display: none; }
     .panel { width: 100%; max-width: 400px; background: #080e1a; border: 2px solid var(--cyan); padding: 1.35rem; text-align: center; }
@@ -38,26 +47,41 @@
   <div class="hud">
     <a class="back-link" href="./index.html">← VAULT</a>
     <div class="pill">HP: <strong id="myHp">100</strong> | KILLS: <strong id="myScore">0</strong></div>
-    <div class="pill" id="rivalHud" style="display:none; border-color: var(--magenta);">RIVAL HP: <strong id="rivalHp" style="color:var(--magenta);">100</strong></div>
-    <div class="pill" id="beaconHud" style="border-color: var(--green);">WEAR: <strong id="wearColor">CYAN</strong></div>
+    <div class="pill" id="rivalHud" style="display:none; border-color: var(--magenta);">RIVAL: <strong id="rivalHp" style="color:var(--magenta);">100</strong></div>
+    <div class="pill" id="beaconHud" style="border-color: var(--green); display:inline-flex; align-items:center; gap:5px;">
+      <span>RIVAL:</span>
+      <span id="targetSwatch" style="width:12px; height:12px; background:#ff2a85; border:1px solid #fff; display:inline-block;"></span>
+      <button id="hudCalibrateBtn" type="button" style="pointer-events:auto; background:var(--cyan); color:#04060b; border:none; padding:2px 6px; font-family:inherit; font-weight:bold; font-size:0.68rem; cursor:pointer;">LOCK</button>
+    </div>
   </div>
 
-  <div class="gun-bar">
-    <button class="gun-btn" id="prevGunBtn" type="button">◀ PREV GUN</button>
-    <div class="pill" id="gunName">1/8: PULSE PISTOL</div>
-    <button class="gun-btn" id="nextGunBtn" type="button">NEXT GUN ▶</button>
+  <div class="controls-dock">
+    <div class="ammo-row">
+      <span id="gunName" style="font-size:0.74rem; color:var(--cyan); font-weight:bold;">1/8: PULSE PISTOL</span>
+      <div class="ammo-track"><div id="ammoFill" class="ammo-fill"></div></div>
+      <span id="ammoText" style="font-size:0.76rem; color:var(--green); font-weight:bold;">12/12</span>
+    </div>
+    <div class="action-row">
+      <div style="display:flex; gap:5px;">
+        <button class="gun-btn" id="prevGunBtn" type="button">◀ GUN</button>
+        <button class="gun-btn" id="nextGunBtn" type="button">GUN ▶</button>
+      </div>
+      <button class="reload-btn" id="reloadBtn" type="button">↻ RELOAD</button>
+      <button class="fire-btn" id="fireBtn" type="button">🔥 FIRE</button>
+    </div>
   </div>
 
   <div class="overlay" id="menuOverlay">
     <div class="panel" id="menuPanel">
       <h1>CYBER-FIGHT AR</h1>
-      <p>Mobile Rear-Camera Laser Tag. Aim your crosshair at your rival's shirt/vest color (or AR drones in Solo) and tap anywhere to shoot!</p>
+      <p>Mobile Rear-Camera Laser Tag. Calibrate your rival's shirt color, aim the reticle, and tap FIRE!</p>
       <button class="btn btn-host" id="hostMultiBtn" type="button">📡 Host 2P Laser Tag Room</button>
       <div class="room-row">
         <input class="room-input" id="roomCodeInput" maxlength="4" placeholder="CODE" />
         <button class="btn btn-join" id="joinMultiBtn" type="button" style="width:auto; margin:0; padding:0 1rem;">Join 2P</button>
       </div>
       <button class="btn btn-solo" id="startSoloBtn" type="button">▶ Solo Drone Practice</button>
+      <button class="btn" id="openCalibrateBtn" type="button" style="background:#1e293b; border:1px solid var(--green); color:var(--green); font-size:0.78rem;">🎯 Calibrate Rival Shirt Color</button>
       <div class="status-line" id="netStatus">READY // REAR CAMERA AR</div>
     </div>
   </div>
@@ -71,45 +95,80 @@
     }
 
     var GUNS = [
-      { name: "1/8: PULSE PISTOL", dmg: 15, rate: 220, col: "#00f0ff", accent: "#ffffff", barrels: 1, w: 34, len: 95 },
-      { name: "2/8: TWIN VIPER", dmg: 12, rate: 140, col: "#00ff9d", accent: "#00f0ff", barrels: 2, w: 46, len: 105 },
-      { name: "3/8: MAGMA SHOTGUN", dmg: 35, rate: 550, col: "#ff5500", accent: "#ffdd00", barrels: 3, w: 62, len: 115 },
-      { name: "4/8: RAIL SNIPER", dmg: 50, rate: 800, col: "#ff2a85", accent: "#00f0ff", barrels: 1, w: 28, len: 155 },
-      { name: "5/8: PLASMA SMG", dmg: 9, rate: 95, col: "#a855f7", accent: "#00ff9d", barrels: 2, w: 42, len: 100 },
-      { name: "6/8: TESLA CANNON", dmg: 30, rate: 450, col: "#38bdf8", accent: "#ffffff", barrels: 1, w: 54, len: 125 },
-      { name: "7/8: VOID BLASTER", dmg: 25, rate: 320, col: "#f43f5e", accent: "#facc15", barrels: 2, w: 50, len: 120 },
-      { name: "8/8: OMEGA GATLING", dmg: 14, rate: 110, col: "#facc15", accent: "#ff2a85", barrels: 4, w: 66, len: 135 }
+      { name: "1/8: PULSE PISTOL", dmg: 15, rate: 220, maxAmmo: 12, ammo: 12, reloadMs: 900, col: "#00f0ff", accent: "#ffffff", barrels: 1, w: 32, len: 85 },
+      { name: "2/8: TWIN VIPER", dmg: 12, rate: 140, maxAmmo: 24, ammo: 24, reloadMs: 1100, col: "#00ff9d", accent: "#00f0ff", barrels: 2, w: 44, len: 95 },
+      { name: "3/8: MAGMA SHOTGUN", dmg: 38, rate: 550, maxAmmo: 6, ammo: 6, reloadMs: 1400, col: "#ff5500", accent: "#ffdd00", barrels: 3, w: 58, len: 105 },
+      { name: "4/8: RAIL SNIPER", dmg: 55, rate: 800, maxAmmo: 4, ammo: 4, reloadMs: 1600, col: "#ff2a85", accent: "#00f0ff", barrels: 1, w: 26, len: 140 },
+      { name: "5/8: PLASMA SMG", dmg: 9, rate: 95, maxAmmo: 36, ammo: 36, reloadMs: 1200, col: "#a855f7", accent: "#00ff9d", barrels: 2, w: 40, len: 90 },
+      { name: "6/8: TESLA CANNON", dmg: 32, rate: 450, maxAmmo: 8, ammo: 8, reloadMs: 1450, col: "#38bdf8", accent: "#ffffff", barrels: 1, w: 52, len: 112 },
+      { name: "7/8: VOID BLASTER", dmg: 26, rate: 320, maxAmmo: 15, ammo: 15, reloadMs: 1250, col: "#f43f5e", accent: "#facc15", barrels: 2, w: 48, len: 108 },
+      { name: "8/8: OMEGA GATLING", dmg: 14, rate: 105, maxAmmo: 60, ammo: 60, reloadMs: 1800, col: "#facc15", accent: "#ff2a85", barrels: 4, w: 62, len: 120 }
     ];
-    var gunIdx = 0, recoil = 0, flashAlpha = 0, lastShotTime = 0;
 
-    function updateGunHUD() {
-      document.getElementById("gunName").textContent = GUNS[gunIdx].name;
+    var gunIdx = 0, recoil = 0, flashAlpha = 0, lastShotTime = 0, isReloading = false, reloadTimer = null;
+
+    function updateAmmoHUD() {
+      var g = GUNS[gunIdx];
+      document.getElementById("gunName").textContent = g.name;
+      var fill = document.getElementById("ammoFill");
+      var txt = document.getElementById("ammoText");
+      if (isReloading) {
+        fill.style.width = "100%";
+        fill.style.background = "#ff2a85";
+        txt.textContent = "RELOADING...";
+        txt.style.color = "#ff2a85";
+      } else {
+        var pct = Math.round((g.ammo / g.maxAmmo) * 100);
+        fill.style.width = pct + "%";
+        fill.style.background = pct <= 25 ? "#ff2a85" : "#00ff9d";
+        txt.textContent = g.ammo + "/" + g.maxAmmo;
+        txt.style.color = pct <= 25 ? "#ff2a85" : "#00ff9d";
+      }
     }
-    document.getElementById("prevGunBtn").onclick = function () { gunIdx = (gunIdx + GUNS.length - 1) % GUNS.length; updateGunHUD(); };
-    document.getElementById("nextGunBtn").onclick = function () { gunIdx = (gunIdx + 1) % GUNS.length; updateGunHUD(); };
+
+    function cancelReload() {
+      if (reloadTimer) { clearTimeout(reloadTimer); reloadTimer = null; }
+      isReloading = false;
+    }
+
+    function triggerReload() {
+      var g = GUNS[gunIdx];
+      if (isReloading || g.ammo === g.maxAmmo) return;
+      isReloading = true;
+      statusBanner = "RELOADING " + g.name.split(": ")[1] + "...";
+      playSFX(320, 620, 0.25);
+      updateAmmoHUD();
+      reloadTimer = setTimeout(function () {
+        g.ammo = g.maxAmmo;
+        isReloading = false;
+        statusBanner = "AMMO FULL!";
+        playSFX(680, 1100, 0.14);
+        updateAmmoHUD();
+      }, g.reloadMs);
+    }
+
+    document.getElementById("prevGunBtn").onclick = function () { cancelReload(); gunIdx = (gunIdx + GUNS.length - 1) % GUNS.length; updateAmmoHUD(); };
+    document.getElementById("nextGunBtn").onclick = function () { cancelReload(); gunIdx = (gunIdx + 1) % GUNS.length; updateAmmoHUD(); };
+    document.getElementById("reloadBtn").onclick = triggerReload;
+    updateAmmoHUD();
 
     function draw3DGun(ctx, w, h) {
       var g = GUNS[gunIdx];
-      var cx = w * 0.5, by = h + 10, ty = h - g.len + recoil;
+      var cx = w * 0.5, by = h - 75, ty = by - g.len + recoil;
       ctx.save();
       if (flashAlpha > 0) {
         ctx.fillStyle = "rgba(255, 255, 200, " + flashAlpha + ")";
         ctx.beginPath(); ctx.arc(cx, ty - 14, g.w * 0.85, 0, Math.PI * 2); ctx.fill();
         flashAlpha = Math.max(0, flashAlpha - 0.18);
       }
-      // 3D Perspective Chassis
-      ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = g.col;
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = "#0f172a"; ctx.strokeStyle = g.col; ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(cx - g.w * 1.15, by);
       ctx.lineTo(cx - g.w * 0.55, ty);
       ctx.lineTo(cx + g.w * 0.55, ty);
       ctx.lineTo(cx + g.w * 1.15, by);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // Top 3D Ridge & Glowing Core Strip
       ctx.fillStyle = g.col;
       ctx.fillRect(cx - 4, ty + 8, 8, g.len - 18);
       ctx.fillStyle = g.accent;
@@ -151,10 +210,7 @@
     async function initRearCam() {
       if (!isMobile) return;
       try {
-        var stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: { exact: "environment" } },
-          audio: false
-        });
+        var stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: { exact: "environment" } }, audio: false });
         video.srcObject = stream;
       } catch (e) {
         try {
@@ -167,16 +223,39 @@
     }
     initRearCam();
 
-    // Scans center reticle pixels for opponent's target shirt/vest color (Red/Pink vs Cyan/Blue)
-    function checkRivalCameraHit(targetColor) {
+    var targetRGB = null, calibratingMode = false;
+
+    function sampleCenterColor() {
+      if (video.readyState < 2) return null;
+      scanCtx.drawImage(video, 0, 0, 32, 32);
+      var data = scanCtx.getImageData(13, 13, 6, 6).data;
+      var rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (var i = 0; i < data.length; i += 4) { rSum += data[i]; gSum += data[i + 1]; bSum += data[i + 2]; count++; }
+      return { r: Math.round(rSum / count), g: Math.round(gSum / count), b: Math.round(bSum / count) };
+    }
+
+    function applyCalibratedColor(rgb) {
+      if (!rgb) return;
+      targetRGB = rgb;
+      var hex = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
+      document.getElementById("targetSwatch").style.background = hex;
+      document.getElementById("netStatus").textContent = "LOCKED RIVAL COLOR: " + hex;
+      playSFX(1100, 650, 0.15);
+    }
+
+    function checkRivalCameraHit(fallbackColor) {
       if (video.readyState < 2) return false;
       scanCtx.drawImage(video, 0, 0, 32, 32);
       var data = scanCtx.getImageData(11, 11, 10, 10).data;
       var matches = 0;
       for (var i = 0; i < data.length; i += 4) {
         var r = data[i], g = data[i + 1], b = data[i + 2];
-        if (targetColor === "RED" && r > 130 && r > g * 1.45 && r > b * 1.45) matches++;
-        if (targetColor === "CYAN" && (b > 125 || g > 125) && b > r * 1.35) matches++;
+        if (targetRGB) {
+          if (Math.hypot(r - targetRGB.r, g - targetRGB.g, b - targetRGB.b) < 68) matches++;
+        } else {
+          if (fallbackColor === "RED" && r > 130 && r > g * 1.45 && r > b * 1.45) matches++;
+          if (fallbackColor === "CYAN" && (b > 125 || g > 125) && b > r * 1.35) matches++;
+        }
       }
       return matches >= 14;
     }
@@ -196,8 +275,7 @@
         if (m.type === "start") startMatch(true);
         if (m.type === "hit") {
           myHp = Math.max(0, myHp - m.dmg);
-          hitFlash = 0.65;
-          playSFX(180, 55, 0.25);
+          hitFlash = 0.65; playSFX(180, 55, 0.25);
           if (navigator.vibrate) navigator.vibrate(120);
           document.getElementById("myHp").textContent = myHp;
           if (conn && conn.open) conn.send({ type: "hp", val: myHp });
@@ -219,10 +297,7 @@
       if (peer) peer.destroy();
       peer = new Peer("dd3vv-cf-" + code, peerConfig);
       peer.on("open", function () { st.textContent = "ROOM CODE: " + code + " (SHARE WITH P2)"; });
-      peer.on("connection", function (c) {
-        bindConn(c);
-        c.on("open", function () { c.send({ type: "start" }); startMatch(true); });
-      });
+      peer.on("connection", function (c) { bindConn(c); c.on("open", function () { c.send({ type: "start" }); startMatch(true); }); });
       peer.on("error", function (err) { st.textContent = "HOST ERR (" + err.type + ") // TAP HOST AGAIN"; });
     };
 
@@ -243,12 +318,12 @@
       peer.on("error", function (err) { st.textContent = "JOIN ERR (" + err.type + ")"; });
     };
     var running = false, myHp = 100, rivalHp = 100, myScore = 0, hitFlash = 0, statusBanner = "";
-    var drones = [];
+    var drones = [], fireHoldInt = null;
 
     function spawnSoloDrone() {
       drones.push({
         x: 50 + Math.random() * (canvas.width - 100),
-        y: 80 + Math.random() * (canvas.height - 220),
+        y: 80 + Math.random() * (canvas.height - 250),
         vx: (Math.random() - 0.5) * 4,
         vy: (Math.random() - 0.5) * 3,
         hp: 30, r: 34
@@ -258,45 +333,74 @@
     function startMatch(multi) {
       isMulti = !!multi; running = true;
       myHp = 100; rivalHp = 100; drones = []; statusBanner = "";
+      cancelReload();
+      for (var k = 0; k < GUNS.length; k++) GUNS[k].ammo = GUNS[k].maxAmmo;
+      updateAmmoHUD();
       document.getElementById("myHp").textContent = "100";
       document.getElementById("rivalHp").textContent = "100";
       document.getElementById("rivalHud").style.display = isMulti ? "block" : "none";
-      document.getElementById("beaconHud").style.display = isMulti ? "block" : "none";
-      document.getElementById("wearColor").textContent = myRole === "HOST" ? "BLUE/CYAN" : "RED/PINK";
       document.getElementById("menuOverlay").classList.add("hidden");
       if (!isMulti) { for (var i = 0; i < 3; i++) spawnSoloDrone(); }
     }
 
     function finishMatch(msg) {
       running = false;
+      clearInterval(fireHoldInt);
       document.getElementById("netStatus").textContent = msg;
       document.getElementById("menuOverlay").classList.remove("hidden");
     }
 
     document.getElementById("startSoloBtn").onclick = function () { startMatch(false); };
 
-    canvas.addEventListener("pointerdown", function (e) {
-      if (!running) return;
+    document.getElementById("openCalibrateBtn").onclick = function () {
+      calibratingMode = true;
+      statusBanner = "AIM RETICLE AT RIVAL SHIRT & TAP FIRE";
+      document.getElementById("menuOverlay").classList.add("hidden");
+    };
+
+    document.getElementById("hudCalibrateBtn").onclick = function (e) {
+      e.stopPropagation();
+      var sampled = sampleCenterColor();
+      if (sampled) { applyCalibratedColor(sampled); statusBanner = "RIVAL COLOR LOCKED!"; }
+    };
+
+    function fireWeapon() {
+      if (calibratingMode) {
+        var sampled = sampleCenterColor();
+        if (sampled) applyCalibratedColor(sampled);
+        calibratingMode = false; statusBanner = "";
+        document.getElementById("menuOverlay").classList.remove("hidden");
+        return;
+      }
+      if (!running || isReloading) return;
       var g = GUNS[gunIdx], now = performance.now();
       if (now - lastShotTime < g.rate) return;
+      if (g.ammo <= 0) {
+        statusBanner = "OUT OF AMMO! TAP RELOAD";
+        playSFX(150, 90, 0.1);
+        return;
+      }
+
       lastShotTime = now;
-      recoil = 20; flashAlpha = 0.85;
-      playSFX(980, 140, 0.14);
+      g.ammo--;
+      recoil = 18; flashAlpha = 0.85;
+      playSFX(980, 140, 0.13);
+      updateAmmoHUD();
 
       var cx = canvas.width * 0.5, cy = canvas.height * 0.5;
       if (isMulti) {
-        var rivalShirt = myRole === "HOST" ? "RED" : "CYAN";
-        if (checkRivalCameraHit(rivalShirt)) {
+        var fallback = myRole === "HOST" ? "RED" : "CYAN";
+        if (checkRivalCameraHit(fallback)) {
           statusBanner = "DIRECT HIT! -" + g.dmg + " HP";
           playSFX(1400, 420, 0.18);
           if (conn && conn.open) conn.send({ type: "hit", dmg: g.dmg });
         } else {
-          statusBanner = "AIM AT RIVAL'S " + rivalShirt + " SHIRT!";
+          statusBanner = "MISSED TARGET!";
         }
       } else {
         for (var i = drones.length - 1; i >= 0; i--) {
           var d = drones[i];
-          if (Math.hypot(cx - d.x, cy - d.y) <= d.r + 18 || Math.hypot(e.clientX - d.x, e.clientY - d.y) <= d.r + 18) {
+          if (Math.hypot(cx - d.x, cy - d.y) <= d.r + 22) {
             d.hp -= g.dmg;
             statusBanner = "HIT DRONE! -" + g.dmg;
             if (d.hp <= 0) {
@@ -308,7 +412,18 @@
           }
         }
       }
+      if (g.ammo === 0) triggerReload();
+    }
+
+    var fireBtn = document.getElementById("fireBtn");
+    fireBtn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      fireWeapon();
+      clearInterval(fireHoldInt);
+      fireHoldInt = setInterval(fireWeapon, 85);
     });
+    window.addEventListener("pointerup", function () { clearInterval(fireHoldInt); });
+    window.addEventListener("pointercancel", function () { clearInterval(fireHoldInt); });
 
     function renderLoop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -325,14 +440,13 @@
           var d = drones[i];
           d.x += d.vx; d.y += d.vy;
           if (d.x < d.r || d.x > canvas.width - d.r) d.vx *= -1;
-          if (d.y < 70 || d.y > canvas.height - 160) d.vy *= -1;
+          if (d.y < 70 || d.y > canvas.height - 200) d.vy *= -1;
           ctx.strokeStyle = "#ff2a85"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = "#00ff9d"; ctx.beginPath(); ctx.arc(d.x, d.y, 7, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      // Center AR Laser Sight Reticle
       var g = GUNS[gunIdx];
       ctx.strokeStyle = g.col; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.stroke();
