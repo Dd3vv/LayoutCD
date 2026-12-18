@@ -359,6 +359,42 @@
           </div>
         </div>
       </article>
+         <!-- CARD 1: Interactive Core & Thermal Gauge -->
+<article class="card miner-card">
+  <div>
+    <span class="tag">PROGRAM // QUANTUM CORE</span>
+    <h2>Zoonus Core Miner</h2>
+    <div class="miner-stats">
+      <div><small>WALLET</small><strong id="znBalance">0 ZN</strong></div>
+      <div><small>MINING RATE</small><strong id="znPerSec">0 ZN/s</strong></div>
+    </div>
+    <div class="core-zone">
+      <button id="mineCoreBtn" class="core-btn">MINE ZN</button>
+      <div class="heat-wrap">
+        <div id="heatFill" class="heat-fill"></div>
+      </div>
+      <div id="heatLabel" class="heat-label">CORE TEMP: 0% (NORMAL)</div>
+    </div>
+  </div>
+</article>
+
+<!-- CARD 2: Upgrades & Bob Debt Transfer -->
+<article class="card miner-card">
+  <div>
+    <span class="tag">UPGRADES // DEBT TERMINAL</span>
+    <h2>Overclock & Wire</h2>
+    <div class="miner-stats">
+      <div><small>CLICK POWER</small><strong id="znClickPow">10 ZN</strong></div>
+      <div><small>BOB DEBT</small><strong id="minerBobDebt">2,000,000 ZN</strong></div>
+    </div>
+    <div id="minerUpgrades" class="miner-upgrades"></div>
+  </div>
+  <div class="actions" style="margin-top: 1rem;">
+    <button id="wireDebtBtn" class="btn btn-run" style="width:100%;border:none;cursor:pointer;">
+      ⚡ WIRE ALL ZN TO BOB
+    </button>
+  </div>
+</article>
     </main>
 
     <footer>
