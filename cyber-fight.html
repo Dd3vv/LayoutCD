@@ -4,7 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Cyber-Fight AR // Mobile Laser Tag</title>
-<script src="https://unpkg.com"></script>
+  <script>
+    (function () {
+      var urls = [
+        "https://jsdelivr.net" + "peerjs@1.5.4/dist/peerjs.min.js",
+        "https://unpkg.com" + "peerjs@1.5.4/dist/peerjs.min.js"
+      ];
+      function loadNext(i) {
+        if (i >= urls.length || typeof window.Peer !== "undefined") return;
+        var s = document.createElement("script");
+        s.src = urls[i];
+        s.onerror = function () { loadNext(i + 1); };
+        document.head.appendChild(s);
+      }
+      loadNext(0);
+    })();
+  </script>
   <style>
     :root { --bg: #04060b; --cyan: #00f0ff; --magenta: #ff2a85; --green: #00ff9d; --text: #e2e8f0; }
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -261,7 +276,14 @@
     }
 
     var peer = null, conn = null, isMulti = false, myRole = "HOST";
-    var peerConfig = { config: { iceServers: [{ urls: "stun:https://google.com" }, { urls: "stun:https://google.com" }] } };
+    var peerConfig = {
+      config: {
+        iceServers: [
+          { urls: "stun:stun." + "https://google.com" },
+          { urls: "stun:stun1." + "https://google.com" }
+        ]
+      }
+    };
 
     function makeCode() {
       var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
@@ -290,7 +312,7 @@
     }
 
     document.getElementById("hostMultiBtn").onclick = function () {
-      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "PEERJS OFFLINE // CHECK INTERNET"; return; }
+      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "LOADING PEERJS... TAP HOST AGAIN IN 2S"; return; }
       myRole = "HOST";
       var code = makeCode(), st = document.getElementById("netStatus");
       st.textContent = "OPENING CHANNEL...";
@@ -302,7 +324,7 @@
     };
 
     document.getElementById("joinMultiBtn").onclick = function () {
-      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "PEERJS OFFLINE // CHECK INTERNET"; return; }
+      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "LOADING PEERJS... TAP JOIN AGAIN IN 2S"; return; }
       myRole = "GUEST";
       var code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
       var st = document.getElementById("netStatus");
