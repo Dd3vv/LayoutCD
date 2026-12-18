@@ -4,108 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyber Vault // Dd3vv</title>
-
-  <!-- Google Search Console Verification -->
-<meta name="google-site-verification" content="bwpFo3UfpTBiB6KR4-CWA2b7aAEY2cMqSkePvHJ9awo" />
-  <!-- SEO & Social Share Meta Tags -->
-  <meta name="description" content="Cyber Vault by Dd3vv — Interactive retro cyberpunk web arcade and dev tools featuring Object-Cam, Chemicality, Cyber-Typer, Bob's Revenge, Cipher-Cracker, and hidden secrets." />
-  <meta name="keywords" content="Cyber Vault, Dd3vv, web arcade, retro games, Bob's Revenge, Cyber-Typer, Object-Cam, Chemicality, Cipher-Cracker" />
-  <meta name="author" content="Dd3vv" />
-  <meta name="robots" content="index, follow" />
-
-  <!-- Open Graph / Discord / Social Link Preview -->
-  <meta property="og:title" content="Cyber Vault // Dd3vv" />
-  <meta property="og:description" content="Explore retro web games, interactive tools, and hidden secrets inside Cyber Vault." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://pages.dev" />
-
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
-<!-- 1A. Paste inside .ufo-meta right below <div class="ufo-title">BOB // SECTOR-09</div> -->
-<button type="button" id="bobLoreBtn" class="bob-lore-btn" title="Read Bob's Classified Dossier">
-  [? LORE]
-</button>
-<!-- 1B. Paste right before </body> in index.html -->
-<div id="bobLoreModal" class="bob-lore-overlay" aria-hidden="true">
-  <div class="bob-lore-window" role="dialog" aria-labelledby="bobLoreHeading">
-    <div class="bob-lore-header">
-      <div class="bob-lore-badge">
-        <span class="lore-dot"></span>
-        <span id="bobLoreHeading">ARCHIVE // LORE OF BOB</span>
-      </div>
-      <button type="button" id="bobLoreClose" class="bob-lore-close">[X]</button>
-    </div>
-
-    <div class="bob-lore-screen">
-      <canvas id="bobLoreCanvas" width="320" height="140"></canvas>
-      <div class="bob-lore-chapter-tag" id="bobLoreTag">LOG 01 // RED HORIZON</div>
-    </div>
-
-    <div class="bob-lore-body">
-      <h3 id="bobLoreTitle">A PEACEFUL LIFE ON MARS</h3>
-      <p id="bobLoreText"></p>
-            <div class="bob-debt-box" id="bobDebtBox">
-        <div class="bob-debt-row">
-          <span>MARS DEBT REMAINING</span>
-          <strong id="bobDebtAmount">2,000,000 ZN</strong>
-        </div>
-        <div class="bob-debt-track">
-          <div class="bob-debt-fill" id="bobDebtFill" style="width: 0%;"></div>
-        </div>
-        <div class="bob-debt-hint" id="bobDebtHint">
-          LET BOB STEAL VAULT CARDS (-125K ZN) OR RUSTED DRONES (-250K ZN)
-        </div>
-      </div>
-
-    </div>
-
-    <div class="bob-lore-footer">
-      <button type="button" id="bobLorePrev" class="lore-nav-btn">&lt; PREV</button>
-      <div class="bob-lore-dots" id="bobLoreDots"></div>
-      <button type="button" id="bobLoreNext" class="lore-nav-btn">NEXT &gt;</button>
-    </div>
-  </div>
-</div>
-
-<!-- 1A. Add inside <main class="grid"> -->
-<article class="card">
-  <div>
-    <span class="tag">IDLE SIM // OVERCLOCK ENGINE</span>
-    <h2>Zoonus Core Miner</h2>
-    <p>Overclock a volatile Martian quantum core to mine Zoonus (ZN) and wire funds directly to Bob's debt.</p>
-  </div>
-  <div class="actions">
-    <button id="openMinerBtn" class="btn btn-run" style="border:none;cursor:pointer;">▶ Launch Miner</button>
-  </div>
-</article>
-
-<!-- 1B. Add before </body> -->
-<div id="minerModal" class="miner-modal hidden">
-  <div class="miner-box">
-    <div class="miner-head">
-      <span>// ZOONUS QUANTUM CORE v2.4</span>
-      <button id="closeMinerBtn" class="miner-close">[X]</button>
-    </div>
-    <div class="miner-stats">
-      <div><small>WALLET</small><strong id="znBalance">0 ZN</strong></div>
-      <div><small>RATE</small><strong id="znPerSec">0 ZN/s</strong></div>
-      <div><small>BOB DEBT</small><strong id="minerBobDebt">2,000,000 ZN</strong></div>
-    </div>
-    <div class="core-zone">
-      <button id="mineCoreBtn" class="core-btn">MINE ZN</button>
-      <div class="heat-wrap">
-        <div id="heatFill" class="heat-fill"></div>
-      </div>
-      <div id="heatLabel" class="heat-label">CORE TEMP: 0% (NORMAL)</div>
-    </div>
-    <button id="wireDebtBtn" class="btn btn-code" style="width:100%;margin-bottom:12px;cursor:pointer;">
-      ⚡ WIRE ALL ZN TO BOB'S DEBT
-    </button>
-    <div id="minerUpgrades" class="miner-upgrades"></div>
-  </div>
-</div>
-  
-  <body>
+<body>
   <canvas id="matrixRain"></canvas>
 
   <div class="container">
@@ -113,41 +17,30 @@
       <div class="title-block">
         <div class="status"><span class="pulse"></span> SYSTEM ONLINE // CROSS-DEVICE WEB ENGINE</div>
         <h1>Cyber Vault</h1>
-        <a href="https://github.com/Dd3vv" target="_blank" rel="noopener noreferrer" class="profile-btn">GitHub // Dd3vv ↗</a>
+        <a class="profile-btn" href="https://github.com" target="_blank" rel="noopener">GitHub // Dd3vv ↗</a>
       </div>
 
       <div class="header-actions">
-        <!-- BOB'S UFO WIDGET -->
-        <div class="ufo-widget" id="ufoWidget" title="Click to shoot Bob's UFO!">
-          <span class="bob-speech" id="bobSpeech">OUCH!</span>
+        <div class="ufo-widget" id="ufoWidget" title="Click or hold to interact with Bob">
+          <div class="bob-speech" id="bobSpeech">OUCH!</div>
           <canvas id="ufoCanvas" width="120" height="96"></canvas>
           <div class="ufo-meta">
             <span class="ufo-title">TARGET // BOB</span>
             <span class="ufo-counter" id="ufoCounterText">Bob was shot <strong id="bobCount">0</strong> times today</span>
+            <button type="button" class="bob-lore-btn" id="bobLoreBtn">[? LORE]</button>
           </div>
         </div>
 
-        <!-- COMPACT DRONE TRACKER BAR -->
         <div class="drone-bar" id="droneBar">
           <div class="drone-top-row">
             <span class="drone-label">DRONE</span>
             <button type="button" class="mini-toggle" id="dronePowerBtn">OFF</button>
           </div>
           <div class="drone-controls">
-            <label class="ctrl-item" title="Drone Hull Color">
-              <span>HULL</span>
-              <input type="color" id="droneHullColor" value="#94a3b8" />
-            </label>
-            <label class="ctrl-item" title="Blinking Light Color">
-              <span>LED</span>
-              <input type="color" id="droneLedColor" value="#ff2a55" />
-            </label>
-            <button type="button" class="mini-led-btn active" id="droneLedToggle" title="Toggle Blinking Light">
-              LIGHT: ON
-            </button>
-            <button type="button" class="mini-led-btn" id="bobFireToggle" title="Toggle Bob Shooting at Drone">
-              BOB FIRE: OFF
-            </button>
+            <label class="ctrl-item">HULL <input type="color" id="droneHullColor" value="#94a3b8"></label>
+            <label class="ctrl-item">LED <input type="color" id="droneLedColor" value="#ff2a55"></label>
+            <button type="button" class="mini-led-btn active" id="droneLedToggle">LIGHT: ON</button>
+            <button type="button" class="mini-led-btn" id="bobFireToggle">BOB FIRE: OFF</button>
           </div>
         </div>
       </div>
@@ -157,25 +50,20 @@
       <p><span>// CORE ARCHIVE NOTICE:</span> ACCESS THE GITHUB MAINFRAME FOR ORIGINAL DESKTOP BUILDS, FULL SHADER ENGINES, PRE-RELEASE BUILDS AND HIGH-PERFORMANCE RELEASES.</p>
     </div>
 
-       <main class="grid">
+    <main class="grid">
       <!-- CARD 1: OBJECT-CAM -->
       <article class="card">
-        <div class="card-banner" style="background: radial-gradient(circle at center, #082f49 0%, #04060b 100%);">
+        <div class="card-banner">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <g stroke="#00f0ff" stroke-opacity="0.15" stroke-width="1">
-              <line x1="0" y1="35" x2="400" y2="35"/><line x1="0" y1="70" x2="400" y2="70"/><line x1="0" y1="105" x2="400" y2="105"/>
-              <line x1="100" y1="0" x2="100" y2="135"/><line x1="200" y1="0" x2="200" y2="135"/><line x1="300" y1="0" x2="300" y2="135"/>
+            <rect width="400" height="135" fill="#050a14"/>
+            <g class="anim-spin">
+              <circle cx="200" cy="68" r="44" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="10 6"/>
             </g>
-            <!-- Spinning AI Targeting Reticle -->
-            <circle class="anim-spin" cx="200" cy="68" r="42" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="10 6"/>
-            <circle class="anim-spin-rev" cx="200" cy="68" r="24" fill="rgba(0, 240, 255, 0.08)" stroke="#00ff9d" stroke-width="1.5" stroke-dasharray="6 4"/>
-            <circle class="anim-glow" cx="200" cy="68" r="4" fill="#ff2a85"/>
-            <!-- Corner Brackets -->
-            <path d="M135 32 H155 M135 32 V52" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
-            <path d="M265 32 H245 M265 32 V52" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
-            <path d="M135 104 H155 M135 104 V84" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
-            <path d="M265 104 H245 M265 104 V84" fill="none" stroke="#00ff9d" stroke-width="2.5"/>
-            <text x="142" y="26" fill="#00ff9d" font-family="monospace" font-size="10" font-weight="bold">TARGET_LOCK // 99.4%</text>
+            <g class="anim-spin-rev">
+              <circle cx="200" cy="68" r="30" fill="none" stroke="#ff2a85" stroke-width="1.5" stroke-dasharray="6 6"/>
+            </g>
+            <rect x="165" y="34" width="70" height="68" fill="none" stroke="#00ff9d" stroke-width="1.5"/>
+            <text x="16" y="22" fill="#00f0ff" font-family="monospace" font-size="11">TARGET_LOCK // 99.4%</text>
           </svg>
         </div>
         <div class="card-body">
@@ -185,10 +73,10 @@
             <p>Real-time AI camera object detection with live reticle bounding boxes, confidence scores, Wikipedia summaries, and front/back camera switching.</p>
           </div>
           <div class="actions">
-            <a href="./object-cam.html" class="btn btn-run">▶ Run Online (Browser)</a>
+            <a class="btn btn-run" href="./object-cam.html">▶ Run Online (Browser)</a>
             <div class="sub-actions">
-              <a href="https://github.com/Dd3vv" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Python</a>
-              <a href="https://github.com/Dd3vv" class="btn btn-dl">Download ZIP</a>
+              <a class="btn btn-code" href="https://github.com" target="_blank" rel="noopener">View Python</a>
+              <a class="btn btn-dl" href="https://github.com" target="_blank" rel="noopener">Download ZIP</a>
             </div>
           </div>
         </div>
@@ -196,21 +84,14 @@
 
       <!-- CARD 2: CHEMICALITY -->
       <article class="card">
-        <div class="card-banner" style="background: radial-gradient(circle at center, #064e3b 0%, #04060b 100%);">
+        <div class="card-banner">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <!-- Rotating Orbital Atom Rings -->
-            <ellipse class="anim-spin" cx="200" cy="68" rx="70" ry="22" fill="none" stroke="#00ff9d" stroke-opacity="0.4" stroke-width="1.5"/>
-            <ellipse class="anim-spin-rev" cx="200" cy="68" rx="70" ry="22" fill="none" stroke="#00f0ff" stroke-opacity="0.4" stroke-width="1.5"/>
-            <!-- Flask Silhouette -->
-            <path d="M188 28 H212 V46 L232 96 C234 102 229 107 222 107 H178 C171 107 166 102 168 96 L188 46 Z" fill="rgba(0, 255, 157, 0.14)" stroke="#00ff9d" stroke-width="2"/>
-            <!-- Glowing Chemical Liquid -->
-            <path d="M174 82 H226 L230 96 C231 100 228 104 222 104 H178 C172 104 169 100 170 96 Z" fill="#00ff9d" fill-opacity="0.55"/>
-            <!-- Rising Reaction Bubbles -->
-            <circle class="anim-bubble-1" cx="195" cy="82" r="3.5" fill="#00f0ff"/>
-            <circle class="anim-bubble-2" cx="206" cy="84" r="2.5" fill="#ff2a85"/>
-            <circle class="anim-bubble-3" cx="198" cy="80" r="2" fill="#ffffff"/>
-            <text x="246" y="45" fill="#00ff9d" font-family="monospace" font-size="11" font-weight="bold">H₂O + Na → 💥</text>
-            <text x="246" y="62" fill="#7c8da6" font-family="monospace" font-size="10">TEMP: 1,240 K</text>
+            <rect width="400" height="135" fill="#060c16"/>
+            <polygon points="185,32 215,32 232,106 168,106" fill="rgba(0,240,255,0.14)" stroke="#00f0ff" stroke-width="2"/>
+            <circle class="anim-bubble-1" cx="192" cy="92" r="4" fill="#00ff9d"/>
+            <circle class="anim-bubble-2" cx="205" cy="96" r="5" fill="#ff2a85"/>
+            <circle class="anim-bubble-3" cx="198" cy="88" r="3" fill="#00f0ff"/>
+            <text x="16" y="22" fill="#00ff9d" font-family="monospace" font-size="11">H₂O + Na → 💥 TEMP: 1,240 K</text>
           </svg>
         </div>
         <div class="card-body">
@@ -220,35 +101,26 @@
             <p>Pixelated real-world chemistry &amp; thermodynamics lab featuring H, O, Cl, I, K, Br, Pb, Mg, Si, H₂O, adjustable Bunsen burner heat dial, pH/temp probe, and lab glassware stamps.</p>
           </div>
           <div class="actions">
-            <a href="./ChemicalityTM.html" class="btn btn-run">▶ Launch Lab (Browser)</a>
+            <a class="btn btn-run" href="./chemicality.html">▶ Launch Lab (Browser)</a>
             <div class="sub-actions">
-              <a href="https://github.com/Dd3vv" target="_blank" rel="noopener noreferrer" class="btn btn-code">View Source</a>
-              <a href="https://github.com/Dd3vv" class="btn btn-dl">Download ZIP</a>
+              <a class="btn btn-code" href="https://github.com" target="_blank" rel="noopener">View Source</a>
+              <a class="btn btn-dl" href="https://github.com" target="_blank" rel="noopener">Download ZIP</a>
             </div>
           </div>
         </div>
       </article>
-
       <!-- CARD 3: CYBER-TYPER -->
       <article class="card">
-        <div class="card-banner" style="background: radial-gradient(circle at center, #3b0764 0%, #04060b 100%);">
+        <div class="card-banner">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <!-- Animated Keycaps -->
-            <g class="anim-key-1">
-              <rect x="115" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#00f0ff" stroke-width="2"/>
-              <text x="128" y="66" fill="#00f0ff" font-family="monospace" font-size="16" font-weight="bold">W</text>
-            </g>
-            <g class="anim-key-2">
-              <rect x="161" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#00ff9d" stroke-width="2"/>
-              <text x="174" y="66" fill="#00ff9d" font-family="monospace" font-size="16" font-weight="bold">P</text>
-            </g>
-            <g class="anim-key-3">
-              <rect x="207" y="42" width="38" height="38" rx="4" fill="#0f172a" stroke="#ff2a85" stroke-width="2"/>
-              <text x="220" y="66" fill="#ff2a85" font-family="monospace" font-size="16" font-weight="bold">M</text>
-            </g>
-            <!-- Speed Wave -->
-            <polyline class="anim-glow" points="80,104 140,104 155,88 170,114 185,94 200,104 320,104" fill="none" stroke="#00ff9d" stroke-width="2"/>
-            <text x="256" y="65" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">120+ WPM</text>
+            <rect width="400" height="135" fill="#050912"/>
+            <rect class="anim-key-1" x="120" y="48" width="44" height="44" rx="4" fill="#0b1526" stroke="#00f0ff" stroke-width="2"/>
+            <text x="135" y="75" fill="#00f0ff" font-family="monospace" font-size="16" font-weight="bold">W</text>
+            <rect class="anim-key-2" x="178" y="48" width="44" height="44" rx="4" fill="#0b1526" stroke="#ff2a85" stroke-width="2"/>
+            <text x="193" y="75" fill="#ff2a85" font-family="monospace" font-size="16" font-weight="bold">P</text>
+            <rect class="anim-key-3" x="236" y="48" width="44" height="44" rx="4" fill="#0b1526" stroke="#00ff9d" stroke-width="2"/>
+            <text x="251" y="75" fill="#00ff9d" font-family="monospace" font-size="16" font-weight="bold">M</text>
+            <text x="295" y="74" fill="#00ff9d" font-family="monospace" font-size="12">120+ WPM</text>
           </svg>
         </div>
         <div class="card-body">
@@ -258,9 +130,9 @@
             <p>High-speed cyberpunk terminal typing and code-hacking challenge featuring live WPM calculation, 8-bit mechanical key sounds, combo streaks, and Python/C++ modes.</p>
           </div>
           <div class="actions">
-            <a href="./cyber-typer.html" class="btn btn-run">▶ Play Online (Browser)</a>
+            <a class="btn btn-run" href="./cyber-typer.html">▶ Play Online (Browser)</a>
             <div class="sub-actions">
-              <a href="https://github.com/Dd3vv" target="_blank" rel="noopener noreferrer" class="btn btn-code">GitHub Profile</a>
+              <a class="btn btn-code" href="https://github.com" target="_blank" rel="noopener">GitHub Profile</a>
             </div>
           </div>
         </div>
@@ -268,14 +140,14 @@
 
       <!-- CARD 4: CAM2 -->
       <article class="card">
-        <div class="card-banner" style="background: radial-gradient(circle at center, #4c0519 0%, #04060b 100%);">
+        <div class="card-banner">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <!-- Rotating Shader Lens -->
-            <circle cx="200" cy="68" r="38" fill="#090d16" stroke="#ff2a85" stroke-width="2.5"/>
-            <circle class="anim-spin" cx="200" cy="68" r="26" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 4"/>
-            <polygon class="anim-spin-rev" points="200,48 217,78 183,78" fill="none" stroke="#00ff9d" stroke-width="1.8"/>
-            <circle class="anim-glow" cx="200" cy="68" r="5" fill="#00f0ff"/>
-            <text x="115" y="118" fill="#ff2a85" font-family="monospace" font-size="10" font-weight="bold">[DESKTOP PYTHON // FX ENGINE]</text>
+            <rect width="400" height="135" fill="#060b14"/>
+            <g class="anim-spin">
+              <polygon points="200,26 238,48 238,90 200,112 162,90 162,48" fill="none" stroke="#ff2a85" stroke-width="2"/>
+            </g>
+            <circle class="anim-glow" cx="200" cy="69" r="18" fill="rgba(0,240,255,0.25)" stroke="#00f0ff" stroke-width="2"/>
+            <text x="16" y="22" fill="#ff2a85" font-family="monospace" font-size="11">DESKTOP PYTHON // FX ENGINE</text>
           </svg>
         </div>
         <div class="card-body">
@@ -285,27 +157,22 @@
             <p>Interactive camera effects engine built in Python with live visual filters, shader overlays, and custom real-time frame transformations.</p>
           </div>
           <div class="actions">
-            <a href="https://github.com/Dd3vv" target="_blank" rel="noopener noreferrer" class="btn btn-code">▶ Open GitHub Repo ↗</a>
+            <a class="btn btn-run" href="https://github.com" target="_blank" rel="noopener">▶ Open GitHub Repo ↗</a>
             <div class="sub-actions">
-              <a href="https://github.com/Dd3vv" class="btn btn-dl">Download ZIP</a>
+              <a class="btn btn-dl" href="https://github.com" target="_blank" rel="noopener">Download ZIP</a>
             </div>
           </div>
         </div>
       </article>
-               <!-- CARD 5: BOB'S REVENGE -->
+      <!-- CARD 5: BOB'S REVENGE -->
       <article class="card">
-        <div class="card-banner" style="background: radial-gradient(circle at center, #064e3b 0%, #04060b 100%);">
+        <div class="card-banner">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <circle cx="70" cy="30" r="1.5" fill="#00f0ff"/><circle cx="330" cy="40" r="1.5" fill="#00ff9d"/>
-            <circle cx="110" cy="100" r="1.5" fill="#ffffff"/><circle cx="290" cy="95" r="1.5" fill="#00f0ff"/>
-            <g class="anim-glow">
-              <rect x="184" y="46" width="32" height="12" rx="6" fill="rgba(0, 240, 255, 0.35)" stroke="#00f0ff" stroke-width="1.5"/>
-              <rect x="194" y="50" width="12" height="7" fill="#00ff9d"/>
-              <rect x="174" y="58" width="52" height="8" rx="3" fill="#94a3b8"/>
-              <rect x="182" y="66" width="36" height="4" fill="#475569"/>
-            </g>
-            <rect class="anim-bubble-1" x="198" y="26" width="4" height="12" fill="#00ff9d"/>
-            <text x="128" y="114" fill="#00ff9d" font-family="monospace" font-size="10" font-weight="bold">[ARCADE SHOOTER // BOB_OS]</text>
+            <rect width="400" height="135" fill="#050811"/>
+            <ellipse class="anim-glow" cx="200" cy="72" rx="48" ry="14" fill="rgba(255,42,133,0.3)" stroke="#ff2a85" stroke-width="2"/>
+            <path d="M176,68 A24,18 0 0,1 224,68" fill="rgba(0,240,255,0.35)" stroke="#00f0ff" stroke-width="2"/>
+            <rect x="193" y="56" width="14" height="10" fill="#00ff9d"/>
+            <text x="16" y="22" fill="#00ff9d" font-family="monospace" font-size="11">ARCADE SHOOTER // BOB_OS</text>
           </svg>
         </div>
         <div class="card-body">
@@ -315,34 +182,28 @@
             <p>Pilot Bob's pixel saucer across the cyber-grid, blast incoming firewall drones &amp; asteroids, grab blue healing orbs, and unleash a screen-clearing Mega-Laser.</p>
           </div>
           <div class="actions">
-            <a href="./bobs-revenge.html" class="btn btn-run">▶ Play Online (Browser)</a>
+            <a class="btn btn-run" href="./bobs-revenge.html">▶ Play Online (Browser)</a>
             <div class="sub-actions">
-              <a href="https://github.com/Dd3vv" target="_blank" rel="noopener noreferrer" class="btn btn-code">GitHub Profile</a>
+              <a class="btn btn-code" href="https://github.com" target="_blank" rel="noopener">GitHub Profile</a>
             </div>
           </div>
         </div>
       </article>
+
       <!-- CARD 6: CIPHER-CRACKER -->
       <article class="card">
-        <div class="card-banner" style="background: radial-gradient(circle at center, #3b0764 0%, #04060b 100%);">
+        <div class="card-banner">
           <svg viewBox="0 0 400 135" xmlns="http://w3.org">
-            <g class="anim-key-1">
-              <rect x="96" y="42" width="42" height="44" rx="4" fill="#04060b" stroke="#00ff9d" stroke-width="2"/>
-              <text x="110" y="70" fill="#00ff9d" font-family="monospace" font-size="18" font-weight="bold">1</text>
-            </g>
-            <g class="anim-key-2">
-              <rect x="148" y="42" width="42" height="44" rx="4" fill="#04060b" stroke="#00f0ff" stroke-width="2"/>
-              <text x="162" y="70" fill="#00f0ff" font-family="monospace" font-size="18" font-weight="bold">0</text>
-            </g>
-            <g class="anim-key-3">
-              <rect x="200" y="42" width="42" height="44" rx="4" fill="#04060b" stroke="#ff2a85" stroke-width="2"/>
-              <text x="214" y="70" fill="#ff2a85" font-family="monospace" font-size="18" font-weight="bold">F</text>
-            </g>
-            <g class="anim-glow">
-              <rect x="252" y="42" width="42" height="44" rx="4" fill="#04060b" stroke="#00ff9d" stroke-width="2"/>
-              <text x="266" y="70" fill="#00ff9d" font-family="monospace" font-size="18" font-weight="bold">A</text>
-            </g>
-            <text x="108" y="114" fill="#ff2a85" font-family="monospace" font-size="10" font-weight="bold">[WORD + BIN / OCT / DEC / HEX]</text>
+            <rect width="400" height="135" fill="#050a14"/>
+            <rect class="anim-key-1" x="108" y="45" width="38" height="44" fill="#0a1628" stroke="#00f0ff" stroke-width="2"/>
+            <text x="121" y="73" fill="#00f0ff" font-family="monospace" font-size="18" font-weight="bold">1</text>
+            <rect class="anim-key-2" x="156" y="45" width="38" height="44" fill="#0a1628" stroke="#00ff9d" stroke-width="2"/>
+            <text x="169" y="73" fill="#00ff9d" font-family="monospace" font-size="18" font-weight="bold">0</text>
+            <rect class="anim-key-3" x="204" y="45" width="38" height="44" fill="#0a1628" stroke="#ff2a85" stroke-width="2"/>
+            <text x="217" y="73" fill="#ff2a85" font-family="monospace" font-size="18" font-weight="bold">F</text>
+            <rect class="anim-key-1" x="252" y="45" width="38" height="44" fill="#0a1628" stroke="#00f0ff" stroke-width="2"/>
+            <text x="265" y="73" fill="#00f0ff" font-family="monospace" font-size="18" font-weight="bold">A</text>
+            <text x="16" y="22" fill="#00f0ff" font-family="monospace" font-size="10">[WORD + BIN / OCT / DEC / HEX]</text>
           </svg>
         </div>
         <div class="card-body">
@@ -352,94 +213,66 @@
             <p>Daily 24-hour code-breaking challenge featuring 5-letter tech Word Mode plus Code-Lover modes for Binary, Octal, Decimal, and Hexadecimal ciphers.</p>
           </div>
           <div class="actions">
-            <a href="./cipher-cracker.html" class="btn btn-run">▶ Crack Daily Node</a>
+            <a class="btn btn-run" href="./cipher-cracker.html">▶ Crack Daily Node</a>
             <div class="sub-actions">
-              <a href="https://github.com/Dd3vv" target="_blank" rel="noopener noreferrer" class="btn btn-code">GitHub Profile</a>
+              <a class="btn btn-code" href="https://github.com" target="_blank" rel="noopener">GitHub Profile</a>
             </div>
           </div>
         </div>
       </article>
-         <!-- CARD 1: Interactive Core & Thermal Gauge -->
-<article class="card miner-card">
-  <div>
-    <span class="tag">PROGRAM // QUANTUM CORE</span>
-    <h2>Zoonus Core Miner</h2>
-    <div class="miner-stats">
-      <div><small>WALLET</small><strong id="znBalance">0 ZN</strong></div>
-      <div><small>MINING RATE</small><strong id="znPerSec">0 ZN/s</strong></div>
-    </div>
-    <div class="core-zone">
-      <button id="mineCoreBtn" class="core-btn">MINE ZN</button>
-      <div class="heat-wrap">
-        <div id="heatFill" class="heat-fill"></div>
-      </div>
-      <div id="heatLabel" class="heat-label">CORE TEMP: 0% (NORMAL)</div>
-    </div>
-  </div>
-</article>
-
-<!-- CARD 2: Upgrades & Bob Debt Transfer -->
-<article class="card miner-card">
-  <div>
-    <span class="tag">UPGRADES // DEBT TERMINAL</span>
-    <h2>Overclock & Wire</h2>
-    <div class="miner-stats">
-      <div><small>CLICK POWER</small><strong id="znClickPow">10 ZN</strong></div>
-      <div><small>BOB DEBT</small><strong id="minerBobDebt">2,000,000 ZN</strong></div>
-    </div>
-    <div id="minerUpgrades" class="miner-upgrades"></div>
-  </div>
-  <div class="actions" style="margin-top: 1rem;">
-    <button id="wireDebtBtn" class="btn btn-run" style="width:100%;border:none;cursor:pointer;">
-      ⚡ WIRE ALL ZN TO BOB
-    </button>
-  </div>
-</article>
     </main>
 
     <footer>
-      <div class="footer-status">
-        [ WORKS ON PHONE • TABLET • LAPTOP // ZERO INSTALL REQUIRED ]
-      </div>
+      <div>[ WORKS ON PHONE • TABLET • LAPTOP // ZERO INSTALL REQUIRED ]</div>
       <div class="visitor-badge">
-        <span class="pulse"></span> TOTAL VAULT VISITORS: <strong id="totalVisitors">---</strong>
+        TOTAL VAULT VISITORS: <strong id="totalVisitors">---</strong>
+      </div>
+      <div class="cyber-flip-wrap">
+        <button type="button" class="cyber-flip-btn" id="flipPageBtn">
+          <span class="flip-prefix">//</span> FLIP? <span class="flip-dot"></span>
+        </button>
       </div>
     </footer>
-
-    <!-- CYBER VAULT NATIVE FLIP TRIGGER -->
-    <div class="cyber-flip-wrap">
-      <button type="button" class="cyber-flip-btn" id="flipPageBtn">
-        <span class="flip-dot"></span>
-        <span class="flip-prefix">//</span>
-        <span>FLIP?</span>
-      </button>
-    </div>
   </div>
-
-  <!-- MIRROR / BACKSIDE VAULT SCREEN -->
-  <div
-    class="container vault-backside"
-    id="vaultBackside"
-    aria-hidden="true"
-    style="display:none; position:fixed; inset:0; z-index:999; background:transparent; flex-direction:column; justify-content:space-between; padding:2.5rem 1.5rem 2rem;"
-  >
-    <div style="display:flex; justify-content:flex-start; align-items:center;">
-      <div class="status"><span class="pulse"></span> SHADOW_SECTOR // NODE_00</div>
-    </div>
-
-    <div style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:2rem;">
-      <p style="font-family:'JetBrains Mono',monospace; font-size:clamp(1.1rem,2.5vw,1.55rem); color:#e2e8f0; letter-spacing:0.04em; line-height:1.7; max-width:640px; text-shadow:0 0 16px rgba(0,240,255,0.2);">
-        Why are you here? There is nothing here.
-        <span style="color:#00f0ff; font-weight:700; text-shadow:0 0 12px rgba(0,240,255,0.65);">Yet.</span><span style="color:#ff2a85; font-weight:700;">_</span>
-      </p>
-    </div>
-
-    <div class="cyber-flip-wrap">
-      <button type="button" class="cyber-flip-btn" id="unflipPageBtn">
-        <span class="flip-dot"></span>
-        <span class="flip-prefix">//</span>
-        <span>FLIP BACK?</span>
-      </button>
+  <!-- HIDDEN BACKSIDE NODE -->
+  <div class="container" id="vaultBackside" aria-hidden="true" style="display:none;min-height:80vh;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.5rem;">
+    <span class="tag">SHADOW_SECTOR // NODE_00</span>
+    <h2 style="font-family:'Orbitron',sans-serif;color:var(--cyan);letter-spacing:2px;">Why are you here?</h2>
+    <p style="color:var(--muted);">There is nothing here. <em>Yet.</em></p>
+    <button type="button" class="cyber-flip-btn" id="unflipPageBtn">
+      <span class="flip-prefix">//</span> FLIP BACK? <span class="flip-dot"></span>
+    </button>
+  </div>
+  <!-- LORE OF BOB MODAL -->
+  <div class="bob-lore-overlay" id="bobLoreModal" aria-hidden="true">
+    <div class="bob-lore-window">
+      <div class="bob-lore-header">
+        <div class="bob-lore-badge"><span class="lore-dot"></span> ARCHIVE // LORE OF BOB</div>
+        <button type="button" class="bob-lore-close" id="bobLoreClose">[X]</button>
+      </div>
+      <div class="bob-lore-screen">
+        <canvas id="bobLoreCanvas" width="320" height="140"></canvas>
+        <div class="bob-lore-chapter-tag" id="bobLoreTag">LOG 01 // MARS COLONY</div>
+      </div>
+      <div class="bob-lore-body">
+        <h3 id="bobLoreTitle">A QUIET HOME ON THE RED PLANET</h3>
+        <p id="bobLoreText"></p>
+        <div class="bob-debt-box" id="bobDebtBox">
+          <div class="bob-debt-row">
+            <span>MARS DEBT REMAINING</span>
+            <strong id="bobDebtAmount">2,000,000 ZN</strong>
+          </div>
+          <div class="bob-debt-track">
+            <div class="bob-debt-fill" id="bobDebtFill" style="width:0%"></div>
+          </div>
+          <div class="bob-debt-hint" id="bobDebtHint">LET BOB STEAL VAULT CARDS (-125K ZN) OR RUSTED DRONES (-250K ZN)</div>
+        </div>
+      </div>
+      <div class="bob-lore-footer">
+        <button type="button" class="lore-nav-btn" id="bobLorePrev">&lt; PREV</button>
+        <div class="bob-lore-dots" id="bobLoreDots"></div>
+        <button type="button" class="lore-nav-btn" id="bobLoreNext">NEXT &gt;</button>
+      </div>
     </div>
   </div>
 
