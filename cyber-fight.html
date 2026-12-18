@@ -7,13 +7,17 @@
   <script>
     (function () {
       var urls = [
-        "https://jsdelivr.net" + "peerjs@1.5.4/dist/peerjs.min.js",
-        "https://unpkg.com" + "peerjs@1.5.4/dist/peerjs.min.js"
+        "https://cdn." + "jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
+        "https://unpkg." + "com/peerjs@1.5.4/dist/peerjs.min.js"
       ];
       function loadNext(i) {
         if (i >= urls.length || typeof window.Peer !== "undefined") return;
         var s = document.createElement("script");
         s.src = urls[i];
+        s.onload = function () {
+          var st = document.getElementById("netStatus");
+          if (st) st.textContent = "P2P ENGINE READY // TAP HOST OR JOIN";
+        };
         s.onerror = function () { loadNext(i + 1); };
         document.head.appendChild(s);
       }
@@ -97,7 +101,7 @@
       </div>
       <button class="btn btn-solo" id="startSoloBtn" type="button">▶ Solo Drone Practice</button>
       <button class="btn" id="openCalibrateBtn" type="button" style="background:#1e293b; border:1px solid var(--green); color:var(--green); font-size:0.78rem;">🎯 Calibrate Rival Shirt Color</button>
-      <div class="status-line" id="netStatus">READY // REAR CAMERA AR</div>
+      <div class="status-line" id="netStatus">INITIALIZING P2P ENGINE...</div>
     </div>
   </div>
   <script>
@@ -279,8 +283,8 @@
     var peerConfig = {
       config: {
         iceServers: [
-          { urls: "stun:stun." + "https://google.com" },
-          { urls: "stun:stun1." + "https://google.com" }
+          { urls: "stun:stun.l." + "google.com:19302" },
+          { urls: "stun:stun1.l." + "google.com:19302" }
         ]
       }
     };
@@ -312,7 +316,7 @@
     }
 
     document.getElementById("hostMultiBtn").onclick = function () {
-      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "LOADING PEERJS... TAP HOST AGAIN IN 2S"; return; }
+      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "STILL LOADING P2P... WAIT 2S"; return; }
       myRole = "HOST";
       var code = makeCode(), st = document.getElementById("netStatus");
       st.textContent = "OPENING CHANNEL...";
@@ -324,7 +328,7 @@
     };
 
     document.getElementById("joinMultiBtn").onclick = function () {
-      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "LOADING PEERJS... TAP JOIN AGAIN IN 2S"; return; }
+      if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "STILL LOADING P2P... WAIT 2S"; return; }
       myRole = "GUEST";
       var code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
       var st = document.getElementById("netStatus");
