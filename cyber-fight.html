@@ -42,20 +42,24 @@
     .gun-btn, .reload-btn, .fire-btn { pointer-events: auto; font-family: inherit; font-weight: bold; cursor: pointer; text-transform: uppercase; }
     .gun-btn { background: rgba(4, 6, 11, 0.92); border: 1px solid var(--cyan); color: var(--cyan); padding: 11px 10px; font-size: 0.74rem; }
     .reload-btn { background: rgba(255, 42, 133, 0.22); border: 2px solid var(--magenta); color: var(--magenta); padding: 12px 14px; font-size: 0.82rem; }
-    .reload-btn:active { background: var(--magenta); color: #fff; }
     .fire-btn { background: var(--green); border: 2px solid #fff; color: #04060b; padding: 14px 24px; font-size: 0.98rem; letter-spacing: 1px; box-shadow: 0 0 18px rgba(0, 255, 157, 0.65); }
-    .fire-btn:active { transform: scale(0.94); background: #6bffc4; }
+    .fire-btn:active { transform: scale(0.94); }
     .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(4, 6, 11, 0.95); display: flex; align-items: center; justify-content: center; padding: 1.2rem; }
     .overlay.hidden { display: none; }
     .panel { width: 100%; max-width: 400px; background: #080e1a; border: 2px solid var(--cyan); padding: 1.35rem; text-align: center; }
     .panel h1 { color: var(--cyan); font-size: 1.35rem; letter-spacing: 2px; margin-bottom: 0.5rem; }
     .panel p { font-size: 0.8rem; color: #94a3b8; margin-bottom: 1rem; line-height: 1.45; }
     .btn { display: block; width: 100%; padding: 0.8rem; margin-bottom: 0.6rem; font-family: inherit; font-weight: bold; font-size: 0.84rem; border: none; cursor: pointer; text-transform: uppercase; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .btn-host { background: var(--cyan); color: #04060b; }
     .btn-solo { background: var(--green); color: #04060b; }
     .btn-join { background: rgba(255, 42, 133, 0.22); border: 1px solid var(--magenta); color: var(--magenta); }
     .room-row { display: flex; gap: 6px; margin-bottom: 0.6rem; }
     .room-input { flex: 1; background: #04060b; border: 1px solid var(--magenta); color: #fff; padding: 0.7rem; font-family: inherit; font-size: 0.95rem; text-align: center; text-transform: uppercase; }
+    .code-box { background: #04060b; border: 2px dashed var(--green); padding: 0.8rem; margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
+    .code-big { font-size: 1.65rem; font-weight: 900; color: var(--green); letter-spacing: 5px; }
+    .copy-btn { background: var(--cyan); color: #04060b; border: none; padding: 6px 10px; font-family: inherit; font-weight: bold; font-size: 0.75rem; cursor: pointer; }
+    .slot-box { background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25); padding: 0.65rem; margin-bottom: 0.75rem; font-size: 0.78rem; text-align: left; line-height: 1.6; }
     .status-line { font-size: 0.75rem; color: var(--green); min-height: 1.2rem; margin-top: 0.35rem; word-break: break-word; }
   </style>
 </head>
@@ -68,7 +72,7 @@
     <div class="pill">HP: <strong id="myHp">100</strong> | KILLS: <strong id="myScore">0</strong></div>
     <div class="pill" id="rivalHud" style="display:none; border-color: var(--magenta);">RIVAL: <strong id="rivalHp" style="color:var(--magenta);">100</strong></div>
     <div class="pill" id="beaconHud" style="border-color: var(--green); display:inline-flex; align-items:center; gap:5px;">
-      <span>RIVAL:</span>
+      <span>TARGET:</span>
       <span id="targetSwatch" style="width:12px; height:12px; background:#ff2a85; border:1px solid #fff; display:inline-block;"></span>
       <button id="hudCalibrateBtn" type="button" style="pointer-events:auto; background:var(--cyan); color:#04060b; border:none; padding:2px 6px; font-family:inherit; font-weight:bold; font-size:0.68rem; cursor:pointer;">LOCK</button>
     </div>
@@ -90,18 +94,39 @@
     </div>
   </div>
 
+  <!-- MAIN MENU OVERLAY -->
   <div class="overlay" id="menuOverlay">
     <div class="panel" id="menuPanel">
       <h1>CYBER-FIGHT AR</h1>
-      <p>Mobile Rear-Camera Laser Tag. Calibrate your rival's shirt color, aim the reticle, and tap FIRE!</p>
+      <p>Mobile Rear-Camera Laser Tag. Host a room, share the code, calibrate shirts, and battle!</p>
       <button class="btn btn-host" id="hostMultiBtn" type="button">📡 Host 2P Laser Tag Room</button>
       <div class="room-row">
         <input class="room-input" id="roomCodeInput" maxlength="4" placeholder="CODE" />
         <button class="btn btn-join" id="joinMultiBtn" type="button" style="width:auto; margin:0; padding:0 1rem;">Join 2P</button>
       </div>
       <button class="btn btn-solo" id="startSoloBtn" type="button">▶ Solo Drone Practice</button>
-      <button class="btn" id="openCalibrateBtn" type="button" style="background:#1e293b; border:1px solid var(--green); color:var(--green); font-size:0.78rem;">🎯 Calibrate Rival Shirt Color</button>
       <div class="status-line" id="netStatus">INITIALIZING P2P ENGINE...</div>
+    </div>
+  </div>
+
+  <!-- LIVE ROOM LOBBY OVERLAY -->
+  <div class="overlay hidden" id="lobbyOverlay">
+    <div class="panel">
+      <h1>ARENA LOBBY</h1>
+      <div class="code-box">
+        <span class="code-big" id="lobbyCodeText">----</span>
+        <button class="copy-btn" id="copyCodeBtn" type="button">📋 COPY CODE</button>
+      </div>
+      <div class="slot-box">
+        <div>YOU: <strong id="youSlotStatus" style="color:var(--green);">CONNECTED</strong></div>
+        <div>RIVAL: <strong id="rivalSlotStatus" style="color:#ff2a85;">WAITING FOR PLAYER 2...</strong></div>
+        <div>YOUR SHIRT LOCK: <strong id="youCalStatus" style="color:#ff2a85;">NOT CALIBRATED</strong></div>
+        <div>RIVAL SHIRT LOCK: <strong id="rivalCalStatus" style="color:#ff2a85;">NOT CALIBRATED</strong></div>
+      </div>
+      <button class="btn btn-host" id="lobbyCalibrateBtn" type="button">🎯 Calibrate Rival Shirt Color</button>
+      <button class="btn btn-solo" id="lobbyStartBtn" type="button" disabled>▶ Start Match (Calibrate Both First)</button>
+      <button class="btn btn-join" id="leaveLobbyBtn" type="button" style="margin-bottom:0;">✕ Leave Room</button>
+      <div class="status-line" id="lobbyStatus">SHARE THE CODE ABOVE WITH YOUR RIVAL</div>
     </div>
   </div>
   <script>
@@ -132,16 +157,12 @@
       var fill = document.getElementById("ammoFill");
       var txt = document.getElementById("ammoText");
       if (isReloading) {
-        fill.style.width = "100%";
-        fill.style.background = "#ff2a85";
-        txt.textContent = "RELOADING...";
-        txt.style.color = "#ff2a85";
+        fill.style.width = "100%"; fill.style.background = "#ff2a85";
+        txt.textContent = "RELOADING..."; txt.style.color = "#ff2a85";
       } else {
         var pct = Math.round((g.ammo / g.maxAmmo) * 100);
-        fill.style.width = pct + "%";
-        fill.style.background = pct <= 25 ? "#ff2a85" : "#00ff9d";
-        txt.textContent = g.ammo + "/" + g.maxAmmo;
-        txt.style.color = pct <= 25 ? "#ff2a85" : "#00ff9d";
+        fill.style.width = pct + "%"; fill.style.background = pct <= 25 ? "#ff2a85" : "#00ff9d";
+        txt.textContent = g.ammo + "/" + g.maxAmmo; txt.style.color = pct <= 25 ? "#ff2a85" : "#00ff9d";
       }
     }
 
@@ -158,11 +179,8 @@
       playSFX(320, 620, 0.25);
       updateAmmoHUD();
       reloadTimer = setTimeout(function () {
-        g.ammo = g.maxAmmo;
-        isReloading = false;
-        statusBanner = "AMMO FULL!";
-        playSFX(680, 1100, 0.14);
-        updateAmmoHUD();
+        g.ammo = g.maxAmmo; isReloading = false; statusBanner = "AMMO FULL!";
+        playSFX(680, 1100, 0.14); updateAmmoHUD();
       }, g.reloadMs);
     }
 
@@ -182,14 +200,11 @@
       }
       ctx.fillStyle = "#0f172a"; ctx.strokeStyle = g.col; ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(cx - g.w * 1.15, by);
-      ctx.lineTo(cx - g.w * 0.55, ty);
-      ctx.lineTo(cx + g.w * 0.55, ty);
-      ctx.lineTo(cx + g.w * 1.15, by);
+      ctx.moveTo(cx - g.w * 1.15, by); ctx.lineTo(cx - g.w * 0.55, ty);
+      ctx.lineTo(cx + g.w * 0.55, ty); ctx.lineTo(cx + g.w * 1.15, by);
       ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = g.col;
-      ctx.fillRect(cx - 4, ty + 8, 8, g.len - 18);
+      ctx.fillStyle = g.col; ctx.fillRect(cx - 4, ty + 8, 8, g.len - 18);
       ctx.fillStyle = g.accent;
       for (var b = 0; b < g.barrels; b++) {
         var bx = cx - (g.barrels - 1) * 8 + b * 16;
@@ -216,11 +231,9 @@
         if (audioCtx.state === "suspended") audioCtx.resume();
         var now = audioCtx.currentTime;
         var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(f1, now);
+        osc.type = "sawtooth"; osc.frequency.setValueAtTime(f1, now);
         osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(now); osc.stop(now + dur);
       } catch (e) {}
@@ -242,7 +255,36 @@
     }
     initRearCam();
 
-    var targetRGB = null, calibratingMode = false;
+    var targetRGB = null, calibratingMode = false, inLobby = false;
+    var rivalConnected = false, youCalibrated = false, rivalCalibrated = false, currentRoomCode = "";
+
+    function updateLobbyUI() {
+      document.getElementById("lobbyCodeText").textContent = currentRoomCode || "----";
+      var rEl = document.getElementById("rivalSlotStatus");
+      rEl.textContent = rivalConnected ? "CONNECTED ✅" : "WAITING FOR PLAYER 2...";
+      rEl.style.color = rivalConnected ? "#00ff9d" : "#ff2a85";
+
+      var yc = document.getElementById("youCalStatus");
+      yc.textContent = youCalibrated ? "LOCKED ✅" : "NOT CALIBRATED";
+      yc.style.color = youCalibrated ? "#00ff9d" : "#ff2a85";
+
+      var rc = document.getElementById("rivalCalStatus");
+      rc.textContent = rivalCalibrated ? "LOCKED ✅" : "NOT CALIBRATED";
+      rc.style.color = rivalCalibrated ? "#00ff9d" : "#ff2a85";
+
+      var startBtn = document.getElementById("lobbyStartBtn");
+      var canStart = rivalConnected && youCalibrated && rivalCalibrated;
+      startBtn.disabled = !canStart;
+      startBtn.textContent = canStart ? "▶ START LASER TAG MATCH" : "▶ WAITING FOR BOTH CALIBRATIONS";
+    }
+
+    function openLobby(code) {
+      currentRoomCode = code;
+      inLobby = true;
+      document.getElementById("menuOverlay").classList.add("hidden");
+      document.getElementById("lobbyOverlay").classList.remove("hidden");
+      updateLobbyUI();
+    }
 
     function sampleCenterColor() {
       if (video.readyState < 2) return null;
@@ -256,35 +298,35 @@
     function applyCalibratedColor(rgb) {
       if (!rgb) return;
       targetRGB = rgb;
+      youCalibrated = true;
       var hex = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
       document.getElementById("targetSwatch").style.background = hex;
-      document.getElementById("netStatus").textContent = "LOCKED RIVAL COLOR: " + hex;
       playSFX(1100, 650, 0.15);
+      if (conn && conn.open) conn.send({ type: "calibrated", val: true });
+      updateLobbyUI();
     }
 
-    function checkRivalCameraHit(fallbackColor) {
-      if (video.readyState < 2) return false;
+    function checkRivalCameraHit() {
+      if (video.readyState < 2 || !targetRGB) return false;
       scanCtx.drawImage(video, 0, 0, 32, 32);
       var data = scanCtx.getImageData(11, 11, 10, 10).data;
       var matches = 0;
       for (var i = 0; i < data.length; i += 4) {
-        var r = data[i], g = data[i + 1], b = data[i + 2];
-        if (targetRGB) {
-          if (Math.hypot(r - targetRGB.r, g - targetRGB.g, b - targetRGB.b) < 68) matches++;
-        } else {
-          if (fallbackColor === "RED" && r > 130 && r > g * 1.45 && r > b * 1.45) matches++;
-          if (fallbackColor === "CYAN" && (b > 125 || g > 125) && b > r * 1.35) matches++;
-        }
+        var dist = Math.hypot(data[i] - targetRGB.r, data[i + 1] - targetRGB.g, data[i + 2] - targetRGB.b);
+        if (dist < 68) matches++;
       }
       return matches >= 14;
     }
 
-    var peer = null, conn = null, isMulti = false, myRole = "HOST";
+    var peer = null, conn = null, isMulti = false;
     var peerConfig = {
+      debug: 1,
       config: {
         iceServers: [
           { urls: "stun:stun.l." + "google.com:19302" },
-          { urls: "stun:stun1.l." + "google.com:19302" }
+          { urls: "stun:stun1.l." + "google.com:19302" },
+          { urls: "turn:openrelay." + "metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+          { urls: "turn:openrelay." + "metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }
         ]
       }
     };
@@ -296,9 +338,11 @@
     }
 
     function bindConn(c) {
-      conn = c; isMulti = true;
+      conn = c; isMulti = true; rivalConnected = true;
+      updateLobbyUI();
       conn.on("data", function (m) {
-        if (m.type === "start") startMatch(true);
+        if (m.type === "calibrated") { rivalCalibrated = !!m.val; updateLobbyUI(); }
+        if (m.type === "start") { startMatch(true); }
         if (m.type === "hit") {
           myHp = Math.max(0, myHp - m.dmg);
           hitFlash = 0.65; playSFX(180, 55, 0.25);
@@ -313,51 +357,92 @@
           if (rivalHp <= 0) { myScore++; document.getElementById("myScore").textContent = myScore; finishMatch("RIVAL ELIMINATED // YOU WIN!"); }
         }
       });
+      conn.on("close", function () {
+        rivalConnected = false; rivalCalibrated = false;
+        if (running) finishMatch("RIVAL DISCONNECTED");
+        else updateLobbyUI();
+      });
     }
-
     document.getElementById("hostMultiBtn").onclick = function () {
       if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "STILL LOADING P2P... WAIT 2S"; return; }
-      myRole = "HOST";
       var code = makeCode(), st = document.getElementById("netStatus");
-      st.textContent = "OPENING CHANNEL...";
-      if (peer) peer.destroy();
+      st.textContent = "CREATING ROOM...";
+      rivalConnected = false; youCalibrated = false; rivalCalibrated = false;
+      if (peer) { try { peer.destroy(); } catch (e) {} }
       peer = new Peer("dd3vv-cf-" + code, peerConfig);
-      peer.on("open", function () { st.textContent = "ROOM CODE: " + code + " (SHARE WITH P2)"; });
-      peer.on("connection", function (c) { bindConn(c); c.on("open", function () { c.send({ type: "start" }); startMatch(true); }); });
-      peer.on("error", function (err) { st.textContent = "HOST ERR (" + err.type + ") // TAP HOST AGAIN"; });
+      peer.on("open", function () {
+        openLobby(code);
+        document.getElementById("lobbyStatus").textContent = "ROOM OPEN! SHARE CODE " + code + " WITH PLAYER 2";
+      });
+      peer.on("connection", function (c) {
+        bindConn(c);
+        c.on("open", function () {
+          rivalConnected = true;
+          if (youCalibrated) c.send({ type: "calibrated", val: true });
+          document.getElementById("lobbyStatus").textContent = "PLAYER 2 JOINED! CALIBRATE SHIRTS TO START";
+          updateLobbyUI();
+        });
+      });
+      peer.on("error", function (err) { st.textContent = "HOST ERR: " + err.type; });
     };
 
     document.getElementById("joinMultiBtn").onclick = function () {
       if (typeof Peer === "undefined") { document.getElementById("netStatus").textContent = "STILL LOADING P2P... WAIT 2S"; return; }
-      myRole = "GUEST";
-      var code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+      var code = document.getElementById("roomCodeInput").value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
       var st = document.getElementById("netStatus");
       if (code.length < 4) { st.textContent = "ENTER 4-LETTER CODE"; return; }
-      st.textContent = "LINKING TO " + code + "...";
-      if (peer) peer.destroy();
+      st.textContent = "JOINING ROOM " + code + "...";
+      rivalConnected = false; youCalibrated = false; rivalCalibrated = false;
+      if (peer) { try { peer.destroy(); } catch (e) {} }
       peer = new Peer(peerConfig);
       peer.on("open", function () {
-        var c = peer.connect("dd3vv-cf-" + code, { reliable: true });
+        var c = peer.connect("dd3vv-cf-" + code, { reliable: true, serialization: "json" });
         bindConn(c);
-        c.on("open", function () { startMatch(true); });
+        c.on("open", function () {
+          rivalConnected = true;
+          openLobby(code);
+          document.getElementById("lobbyStatus").textContent = "JOINED ROOM " + code + "! CALIBRATE RIVAL SHIRT";
+          updateLobbyUI();
+        });
       });
-      peer.on("error", function (err) { st.textContent = "JOIN ERR (" + err.type + ")"; });
+      peer.on("error", function (err) {
+        st.textContent = err.type === "peer-unavailable" ? "ROOM " + code + " NOT FOUND" : "JOIN ERR: " + err.type;
+      });
     };
+
+    document.getElementById("copyCodeBtn").onclick = function () {
+      if (!currentRoomCode) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(currentRoomCode);
+      document.getElementById("lobbyStatus").textContent = "COPIED CODE: " + currentRoomCode + "!";
+    };
+
+    document.getElementById("lobbyCalibrateBtn").onclick = function () {
+      calibratingMode = true;
+      statusBanner = "AIM RETICLE AT RIVAL SHIRT & TAP FIRE";
+      document.getElementById("lobbyOverlay").classList.add("hidden");
+    };
+
+    document.getElementById("lobbyStartBtn").onclick = function () {
+      if (conn && conn.open) conn.send({ type: "start" });
+      startMatch(true);
+    };
+
+    document.getElementById("leaveLobbyBtn").onclick = function () {
+      inLobby = false;
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      document.getElementById("lobbyOverlay").classList.add("hidden");
+      document.getElementById("menuOverlay").classList.remove("hidden");
+    };
+
     var running = false, myHp = 100, rivalHp = 100, myScore = 0, hitFlash = 0, statusBanner = "";
     var drones = [], fireHoldInt = null;
 
     function spawnSoloDrone() {
-      drones.push({
-        x: 50 + Math.random() * (canvas.width - 100),
-        y: 80 + Math.random() * (canvas.height - 250),
-        vx: (Math.random() - 0.5) * 4,
-        vy: (Math.random() - 0.5) * 3,
-        hp: 30, r: 34
-      });
+      drones.push({ x: 50 + Math.random() * (canvas.width - 100), y: 80 + Math.random() * (canvas.height - 250), vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 3, hp: 30, r: 34 });
     }
 
     function startMatch(multi) {
-      isMulti = !!multi; running = true;
+      isMulti = !!multi; running = true; inLobby = false;
       myHp = 100; rivalHp = 100; drones = []; statusBanner = "";
       cancelReload();
       for (var k = 0; k < GUNS.length; k++) GUNS[k].ammo = GUNS[k].maxAmmo;
@@ -366,28 +451,23 @@
       document.getElementById("rivalHp").textContent = "100";
       document.getElementById("rivalHud").style.display = isMulti ? "block" : "none";
       document.getElementById("menuOverlay").classList.add("hidden");
+      document.getElementById("lobbyOverlay").classList.add("hidden");
       if (!isMulti) { for (var i = 0; i < 3; i++) spawnSoloDrone(); }
     }
 
     function finishMatch(msg) {
-      running = false;
-      clearInterval(fireHoldInt);
+      running = false; clearInterval(fireHoldInt);
       document.getElementById("netStatus").textContent = msg;
+      document.getElementById("lobbyOverlay").classList.add("hidden");
       document.getElementById("menuOverlay").classList.remove("hidden");
     }
 
     document.getElementById("startSoloBtn").onclick = function () { startMatch(false); };
 
-    document.getElementById("openCalibrateBtn").onclick = function () {
-      calibratingMode = true;
-      statusBanner = "AIM RETICLE AT RIVAL SHIRT & TAP FIRE";
-      document.getElementById("menuOverlay").classList.add("hidden");
-    };
-
     document.getElementById("hudCalibrateBtn").onclick = function (e) {
       e.stopPropagation();
       var sampled = sampleCenterColor();
-      if (sampled) { applyCalibratedColor(sampled); statusBanner = "RIVAL COLOR LOCKED!"; }
+      if (sampled) { applyCalibratedColor(sampled); statusBanner = "RIVAL COLOR RE-LOCKED!"; }
     };
 
     function fireWeapon() {
@@ -395,45 +475,30 @@
         var sampled = sampleCenterColor();
         if (sampled) applyCalibratedColor(sampled);
         calibratingMode = false; statusBanner = "";
-        document.getElementById("menuOverlay").classList.remove("hidden");
+        if (inLobby) document.getElementById("lobbyOverlay").classList.remove("hidden");
         return;
       }
       if (!running || isReloading) return;
       var g = GUNS[gunIdx], now = performance.now();
       if (now - lastShotTime < g.rate) return;
-      if (g.ammo <= 0) {
-        statusBanner = "OUT OF AMMO! TAP RELOAD";
-        playSFX(150, 90, 0.1);
-        return;
-      }
+      if (g.ammo <= 0) { statusBanner = "OUT OF AMMO! TAP RELOAD"; playSFX(150, 90, 0.1); return; }
 
-      lastShotTime = now;
-      g.ammo--;
-      recoil = 18; flashAlpha = 0.85;
-      playSFX(980, 140, 0.13);
-      updateAmmoHUD();
+      lastShotTime = now; g.ammo--; recoil = 18; flashAlpha = 0.85;
+      playSFX(980, 140, 0.13); updateAmmoHUD();
 
       var cx = canvas.width * 0.5, cy = canvas.height * 0.5;
       if (isMulti) {
-        var fallback = myRole === "HOST" ? "RED" : "CYAN";
-        if (checkRivalCameraHit(fallback)) {
+        if (checkRivalCameraHit()) {
           statusBanner = "DIRECT HIT! -" + g.dmg + " HP";
           playSFX(1400, 420, 0.18);
           if (conn && conn.open) conn.send({ type: "hit", dmg: g.dmg });
-        } else {
-          statusBanner = "MISSED TARGET!";
-        }
+        } else { statusBanner = "MISSED TARGET!"; }
       } else {
         for (var i = drones.length - 1; i >= 0; i--) {
           var d = drones[i];
           if (Math.hypot(cx - d.x, cy - d.y) <= d.r + 22) {
-            d.hp -= g.dmg;
-            statusBanner = "HIT DRONE! -" + g.dmg;
-            if (d.hp <= 0) {
-              drones.splice(i, 1); myScore++;
-              document.getElementById("myScore").textContent = myScore;
-              spawnSoloDrone();
-            }
+            d.hp -= g.dmg; statusBanner = "HIT DRONE! -" + g.dmg;
+            if (d.hp <= 0) { drones.splice(i, 1); myScore++; document.getElementById("myScore").textContent = myScore; spawnSoloDrone(); }
             break;
           }
         }
@@ -443,10 +508,8 @@
 
     var fireBtn = document.getElementById("fireBtn");
     fireBtn.addEventListener("pointerdown", function (e) {
-      e.preventDefault();
-      fireWeapon();
-      clearInterval(fireHoldInt);
-      fireHoldInt = setInterval(fireWeapon, 85);
+      e.preventDefault(); fireWeapon();
+      clearInterval(fireHoldInt); fireHoldInt = setInterval(fireWeapon, 85);
     });
     window.addEventListener("pointerup", function () { clearInterval(fireHoldInt); });
     window.addEventListener("pointercancel", function () { clearInterval(fireHoldInt); });
@@ -463,8 +526,7 @@
 
       if (running && !isMulti) {
         for (var i = 0; i < drones.length; i++) {
-          var d = drones[i];
-          d.x += d.vx; d.y += d.vy;
+          var d = drones[i]; d.x += d.vx; d.y += d.vy;
           if (d.x < d.r || d.x > canvas.width - d.r) d.vx *= -1;
           if (d.y < 70 || d.y > canvas.height - 200) d.vy *= -1;
           ctx.strokeStyle = "#ff2a85"; ctx.lineWidth = 3;
