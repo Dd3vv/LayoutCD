@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoonus Core Miner // Cyber Vault</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root { --bg: #04060b; --panel: rgba(10, 16, 28, 0.92); --cyan: #00f0ff; --magenta: #ff2a85; --green: #00ff9d; --text: #e2e8f0; --muted: #7c8da6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); background-image: linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px); background-size: 36px 36px; color: var(--text); font-family: 'JetBrains Mono', monospace; min-height: 100vh; padding: 2rem 1.25rem; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,240,255,0.28); padding-bottom: 1rem; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem; }
+    .topbar h1 { font-family: 'Orbitron', sans-serif; font-size: 1.55rem; color: var(--cyan); letter-spacing: 2px; }
+    .back-btn { text-decoration: none; color: var(--cyan); border: 1px solid rgba(0,240,255,0.45); padding: 0.5rem 0.9rem; font-size: 0.78rem; transition: 0.2s; }
+    .back-btn:hover { background: var(--cyan); color: #04060b; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .panel { background: var(--panel); border: 1px solid rgba(0,240,255,0.28); padding: 1.4rem; }
+    .tag { font-size: 0.7rem; color: var(--magenta); border: 1px solid rgba(255,42,133,0.45); padding: 3px 8px; display: inline-block; margin-bottom: 0.8rem; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; background: rgba(0,240,255,0.05); padding: 0.75rem; border: 1px solid rgba(0,240,255,0.18); text-align: center; margin-bottom: 1.1rem; }
+    .stats small { display: block; font-size: 0.65rem; color: var(--muted); }
+    .stats strong { font-size: 0.95rem; color: var(--green); }
+    .core-box { text-align: center; padding: 0.5rem 0; }
+    .core-btn { width: 145px; height: 145px; border-radius: 50%; background: radial-gradient(circle, rgba(0,240,255,0.25), rgba(4,6,11,0.96)); border: 2px solid var(--cyan); color: #fff; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 0.95rem; cursor: pointer; box-shadow: 0 0 24px rgba(0,240,255,0.35); transition: transform 0.08s ease, border-color 0.2s; }
+    .core-btn:active { transform: scale(0.93); }
+    .core-btn.overclock { border-color: var(--green); box-shadow: 0 0 32px rgba(0,255,157,0.65); }
+    .core-btn.meltdown { border-color: var(--magenta); color: var(--magenta); cursor: not-allowed; }
+    .heat-wrap { height: 11px; background: #111827; border: 1px solid rgba(255,255,255,0.18); margin: 1.1rem 0 0.45rem; overflow: hidden; }
+    .heat-fill { height: 100%; width: 0%; background: var(--cyan); transition: width 0.1s; }
+    .heat-label { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.8px; }
+    .upgs { display: flex; flex-direction: column; gap: 0.6rem; }
+    .upg-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(0,240,255,0.22); padding: 0.65rem 0.8rem; font-size: 0.78rem; gap: 0.5rem; }
+    .upg-buy { background: var(--cyan); color: #04060b; border: none; padding: 0.45rem 0.75rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .upg-buy:disabled { opacity: 0.35; cursor: not-allowed; }
+    .wire-btn { width: 100%; margin-top: 1.1rem; background: var(--green); color: #04060b; border: none; padding: 0.85rem; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 0.8rem; letter-spacing: 1px; cursor: pointer; box-shadow: 0 0 18px rgba(0,255,157,0.35); }
+    .wire-btn:hover { background: #6bffc4; }
+    .status-msg { margin-top: 0.7rem; font-size: 0.74rem; color: var(--green); text-align: center; min-height: 1.1rem; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>ZOONUS CORE MINER</h1>
+      <a class="back-btn" href="./index.html">← RETURN TO CYBER VAULT</a>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <span class="tag">QUANTUM REACTOR // 2X OVERCLOCK</span>
+        <div class="stats">
+          <div><small>MINED WALLET</small><strong id="znBalance">0 ZN</strong></div>
+          <div><small>PASSIVE OUTPUT</small><strong id="znPerSec">0 ZN/s</strong></div>
+        </div>
+        <div class="core-box">
+          <button id="mineCoreBtn" class="core-btn" type="button">MINE ZN</button>
+          <div class="heat-wrap"><div id="heatFill" class="heat-fill"></div></div>
+          <div id="heatLabel" class="heat-label">CORE TEMP: 0% (NORMAL)</div>
+        </div>
+        <button id="wireDebtBtn" class="wire-btn" type="button">⚡ WIRE ALL ZN TO BOB'S MARS DEBT</button>
+        <div id="wireStatus" class="status-msg"></div>
+      </div>
+
+      <div class="panel">
+        <span class="tag">RIG UPGRADES // BOB DEBT UPLINK</span>
+        <div class="stats">
+          <div><small>CLICK POWER</small><strong id="znClickPow">10 ZN</strong></div>
+          <div><small>BOB DEBT REMAINING</small><strong id="bobDebtDisplay">2,000,000 ZN</strong></div>
+        </div>
+        <div id="minerUpgrades" class="upgs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var audioCtx = null;
+    function playTone(freq, type, dur) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || "square";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {}
+    }
+
+    var minerState = {
+      zn: 0,
+      heat: 0,
+      overheated: false,
+      upgs: [
+        { name: "Pulse Injector (+25/click)", base: 50, lvl: 0, type: "click", val: 25 },
+        { name: "Packet Scraper (+40 ZN/s)", base: 150, lvl: 0, type: "ps", val: 40 },
+        { name: "Cryo-Cooler (-4% Heat/s)", base: 300, lvl: 0, type: "cool", val: 4 },
+        { name: "Mars Relay (+350 ZN/s)", base: 1200, lvl: 0, type: "ps", val: 350 }
+      ]
+    };
+
+    function loadSave() {
+      try {
+        var saved = JSON.parse(localStorage.getItem("dd3vv_zoonus_miner") || "{}");
+        minerState.zn = saved.zn || 0;
+        if (saved.lvls) {
+          for (var i = 0; i < minerState.upgs.length; i++) {
+            minerState.upgs[i].lvl = saved.lvls[i] || 0;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveGame() {
+      var lvls = [];
+      for (var i = 0; i < minerState.upgs.length; i++) lvls.push(minerState.upgs[i].lvl);
+      localStorage.setItem("dd3vv_zoonus_miner", JSON.stringify({ zn: minerState.zn, lvls: lvls }));
+    }
+    function getStats() {
+      var clickPower = 10, perSec = 0, coolRate = 14;
+      for (var i = 0; i < minerState.upgs.length; i++) {
+        var u = minerState.upgs[i];
+        if (u.type === "click") clickPower += u.lvl * u.val;
+        if (u.type === "ps") perSec += u.lvl * u.val;
+        if (u.type === "cool") coolRate += u.lvl * u.val;
+      }
+      return { clickPower: clickPower, perSec: perSec, coolRate: coolRate };
+    }
+
+    function getCost(u) {
+      return Math.floor(u.base * Math.pow(1.45, u.lvl));
+    }
+
+    function getBobDebt() {
+      var raw = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt"), 10);
+      return Number.isNaN(raw) || raw < 0 ? 2000000 : raw;
+    }
+
+    function renderUI() {
+      var stats = getStats();
+      var debt = getBobDebt();
+      document.getElementById("znBalance").textContent = Math.floor(minerState.zn).toLocaleString() + " ZN";
+      document.getElementById("znPerSec").textContent = stats.perSec.toLocaleString() + " ZN/s";
+      document.getElementById("znClickPow").textContent = stats.clickPower.toLocaleString() + " ZN";
+      document.getElementById("bobDebtDisplay").textContent = debt === 0 ? "0 ZN [CLEARED!]" : debt.toLocaleString() + " ZN";
+
+      var fill = document.getElementById("heatFill");
+      var lbl = document.getElementById("heatLabel");
+      var btn = document.getElementById("mineCoreBtn");
+      fill.style.width = Math.min(100, minerState.heat) + "%";
+      btn.className = "core-btn";
+
+      if (minerState.overheated) {
+        fill.style.background = "var(--magenta)";
+        lbl.textContent = "THERMAL MELTDOWN! COOLING (" + Math.ceil(minerState.heat) + "%)";
+        btn.className = "core-btn meltdown";
+      } else if (minerState.heat >= 70) {
+        fill.style.background = "var(--green)";
+        lbl.textContent = "OVERCLOCK ZONE: " + Math.floor(minerState.heat) + "% (2X ZN!)";
+        btn.className = "core-btn overclock";
+      } else {
+        fill.style.background = "var(--cyan)";
+        lbl.textContent = "CORE TEMP: " + Math.floor(minerState.heat) + "% (NORMAL)";
+      }
+
+      var box = document.getElementById("minerUpgrades");
+      var html = "";
+      for (var i = 0; i < minerState.upgs.length; i++) {
+        var u = minerState.upgs[i];
+        var cost = getCost(u);
+        var dis = minerState.zn < cost ? " disabled" : "";
+        html += "<div class='upg-row'><span>" + u.name + " [Lv." + u.lvl + "]</span>";
+        html += "<button class='upg-buy' data-idx='" + i + "'" + dis + ">" + cost.toLocaleString() + " ZN</button></div>";
+      }
+      box.innerHTML = html;
+    }
+
+    document.getElementById("mineCoreBtn").onclick = function () {
+      if (minerState.overheated) return;
+      var stats = getStats();
+      var hot = minerState.heat >= 70;
+      minerState.zn += stats.clickPower * (hot ? 2 : 1);
+      minerState.heat += 11;
+      if (minerState.heat >= 100) {
+        minerState.heat = 100;
+        minerState.overheated = true;
+        playTone(120, "sawtooth", 0.35);
+      } else {
+        playTone(hot ? 880 : 520, "square", 0.08);
+      }
+      saveGame();
+      renderUI();
+    };
+
+    document.getElementById("minerUpgrades").onclick = function (e) {
+      var idx = e.target.getAttribute("data-idx");
+      if (idx === null) return;
+      var u = minerState.upgs[parseInt(idx, 10)];
+      var cost = getCost(u);
+      if (minerState.zn >= cost) {
+        minerState.zn -= cost;
+        u.lvl += 1;
+        playTone(740, "triangle", 0.14);
+        saveGame();
+        renderUI();
+      }
+    };
+
+    document.getElementById("wireDebtBtn").onclick = function () {
+      var send = Math.floor(minerState.zn);
+      if (send <= 0) return;
+      var debt = getBobDebt();
+      var nextDebt = Math.max(0, debt - send);
+      localStorage.setItem("dd3vv_bob_zoonus_debt", String(nextDebt));
+      minerState.zn -= send;
+      playTone(980, "triangle", 0.25);
+      document.getElementById("wireStatus").textContent = "WIRED " + send.toLocaleString() + " ZN TO BOB ON MARS!";
+      saveGame();
+      renderUI();
+    };
+
+    loadSave();
+    renderUI();
+    setInterval(function () {
+      var stats = getStats();
+      minerState.zn += stats.perSec / 10;
+      minerState.heat = Math.max(0, minerState.heat - stats.coolRate / 10);
+      if (minerState.overheated && minerState.heat <= 25) minerState.overheated = false;
+      saveGame();
+      renderUI();
+    }, 100);
+  </script>
+</body>
+</html>
