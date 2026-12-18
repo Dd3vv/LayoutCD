@@ -7,25 +7,32 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body { background: #04060b; color: #00f0ff; font-family: "JetBrains Mono", monospace; overflow: hidden; width: 100vw; height: 100vh; }
-  #desktopGate { display: none; position: fixed; inset: 0; background: #04060b; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; }
+  #desktopGate { display: none; position: fixed; inset: 0; background: radial-gradient(circle at center, #0d1629 0%, #04060b 80%); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; gap: 16px; border: 2px solid #ff2a85; }
   @media (min-width: 900px) and (pointer: fine) { #desktopGate { display: flex; } }
   #camFeed, #arCanvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #arCanvas { z-index: 2; pointer-events: none; }
   .hud-top { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .pill { background: rgba(4, 6, 11, 0.84); border: 1px solid #00f0ff; padding: 6px 9px; border-radius: 6px; font-size: 12px; color: #00f0ff; }
-  .btn { background: rgba(0, 240, 255, 0.14); border: 1px solid #00f0ff; color: #00f0ff; padding: 8px 10px; border-radius: 6px; font-family: inherit; font-weight: bold; cursor: pointer; text-decoration: none; }
-  .btn:active { background: #00f0ff; color: #04060b; }
-  .btn-mag { border-color: #ff2a85; color: #ff2a85; background: rgba(255, 42, 133, 0.14); }
-  .btn-grn { border-color: #00ff9d; color: #00ff9d; background: rgba(0, 255, 157, 0.14); }
-  .btn:disabled { opacity: 0.38; pointer-events: none; }
+  .pill { background: rgba(4, 6, 11, 0.86); border: 1px solid #00f0ff; padding: 6px 9px; border-radius: 6px; font-size: 11px; color: #00f0ff; box-shadow: 0 0 10px rgba(0, 240, 255, 0.25); }
+  .btn { background: rgba(0, 240, 255, 0.14); border: 1px solid #00f0ff; color: #00f0ff; padding: 8px 11px; border-radius: 6px; font-family: inherit; font-weight: bold; cursor: pointer; text-decoration: none; transition: 0.12s; }
+  .btn:active { background: #00f0ff; color: #04060b; transform: scale(0.96); }
+  .btn-mag { border-color: #ff2a85; color: #ff2a85; background: rgba(255, 42, 133, 0.15); }
+  .btn-mag:active { background: #ff2a85; color: #04060b; }
+  .btn-grn { border-color: #00ff9d; color: #00ff9d; background: rgba(0, 255, 157, 0.15); }
+  .btn-grn:active { background: #00ff9d; color: #04060b; }
+  .btn:disabled { opacity: 0.35; pointer-events: none; }
+  .gun-chip { white-space: nowrap; font-size: 11px; padding: 7px 11px; border-radius: 5px; background: rgba(4, 6, 11, 0.85); border: 1px solid #1e293b; color: #94a3b8; font-family: inherit; font-weight: bold; }
+  .gun-chip.active { border-color: #00ff9d; color: #00ff9d; box-shadow: 0 0 12px rgba(0, 255, 157, 0.35); background: rgba(0, 255, 157, 0.16); }
 </style>
 </head>
+
 <body>
 <div id="desktopGate">
-  <h1 style="color:#ff2a85;font-size:26px;">[ MOBILE ONLY // REAR CAMERA AR ]</h1>
-  <p style="max-width:420px;line-height:1.5;">Open Cyber-Fight AR on a smartphone to activate the rear-camera laser tag combat visor.</p>
-  <a href="./index.html" class="btn">&#8592; RETURN TO CYBER VAULT</a>
+  <div style="font-size:12px;letter-spacing:3px;color:#00ff9d;">// HARDWARE LOCK ENGAGED //</div>
+  <h1 style="color:#ff2a85;font-size:28px;text-shadow:0 0 16px rgba(255,42,133,0.6);">MOBILE ONLY // REAR-CAM AR</h1>
+  <p style="max-width:440px;line-height:1.6;color:#cbd5e1;font-size:13px;">Cyber-Fight AR requires a smartphone rear camera and touch combat controls. Open this page on your mobile device to enter the arena.</p>
+  <a href="./index.html" class="btn">&#8592; RETURN TO CYBER VAULT HUB</a>
 </div>
+
 <video id="camFeed" autoplay playsinline muted></video>
 <canvas id="arCanvas"></canvas>
 
@@ -33,48 +40,56 @@
   <a href="./index.html" class="btn" style="font-size:11px;">&#8592; HUB</a>
   <div class="pill" id="hpText">HP: 100</div>
   <div class="pill" id="scoreText">KILLS: 0</div>
+  <div class="pill" id="swatchPill" style="display:flex;align-items:center;gap:5px;">
+    <span id="swatchDot" style="width:10px;height:10px;border-radius:50%;background:#ff2a85;display:inline-block;"></span>
+    <span id="lockLabel">UNLOCKED</span>
+  </div>
   <button class="btn btn-mag" id="hudLockBtn" style="font-size:11px;">LOCK</button>
   <button class="btn" id="scopeBtn" style="font-size:11px;">4X</button>
 </div>
 
-<div id="gunBar" style="position:fixed;bottom:108px;left:8px;right:8px;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:4px;"></div>
+<div id="gunBar" style="position:fixed;bottom:106px;left:8px;right:8px;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:4px;"></div>
 
 <div style="position:fixed;bottom:14px;left:12px;right:12px;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-  <button class="btn btn-grn" id="reloadBtn" style="height:64px;min-width:92px;">&#8635; RELOAD</button>
-  <div style="flex:1;text-align:center;">
-    <div id="weaponLabel" style="font-size:13px;font-weight:bold;color:#00ff9d;margin-bottom:4px;">PULSE PISTOL [12/12]</div>
+  <button class="btn btn-grn" id="reloadBtn" style="height:66px;min-width:94px;font-size:12px;">&#8635; RELOAD</button>
+  <div style="flex:1;text-align:center;background:rgba(4,6,11,0.78);padding:8px 10px;border-radius:8px;border:1px solid rgba(0,240,255,0.35);">
+    <div id="weaponLabel" style="font-size:12px;font-weight:bold;color:#00ff9d;margin-bottom:5px;">PULSE PISTOL [12/12]</div>
     <div style="height:10px;background:#0b1220;border:1px solid #00f0ff;border-radius:5px;overflow:hidden;">
-      <div id="ammoFill" style="height:100%;width:100%;background:#00ff9d;"></div>
+      <div id="ammoFill" style="height:100%;width:100%;background:linear-gradient(90deg,#00f0ff,#00ff9d);transition:width 0.08s;"></div>
     </div>
+    <div id="weaponDesc" style="font-size:10px;color:#94a3b8;margin-top:4px;">SEMI-AUTO // HIGH PRECISION</div>
   </div>
-  <button class="btn btn-mag" id="fireBtn" style="height:74px;min-width:110px;font-size:16px;">&#128293; FIRE</button>
+  <button class="btn btn-mag" id="fireBtn" style="height:76px;min-width:112px;font-size:16px;box-shadow:0 0 18px rgba(255,42,133,0.4);">&#128293; FIRE</button>
 </div>
 
-<div id="lobbyOverlay" style="position:fixed;inset:0;z-index:50;background:rgba(4,6,11,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:10px;">
-  <h2 style="color:#00f0ff;letter-spacing:2px;">CYBER-FIGHT AR LOBBY</h2>
-  <div id="lobbyStatus" style="font-size:12px;color:#00ff9d;">INITIALIZING P2P LINK...</div>
+<div id="lobbyOverlay" style="position:fixed;inset:0;z-index:50;background:rgba(4,6,11,0.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:11px;">
+  <div style="font-size:11px;letter-spacing:3px;color:#ff2a85;">// TACTICAL AR LINK //</div>
+  <h2 style="color:#00f0ff;letter-spacing:2px;font-size:22px;">CYBER-FIGHT AR LOBBY</h2>
+  <div id="lobbyStatus" style="font-size:12px;color:#00ff9d;max-width:340px;">BOOTING PEERJS TRANSCEIVER...</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-    <button class="btn" id="hostBtn">HOST ROOM</button>
+    <button class="btn" id="hostBtn">CREATE ROOM</button>
     <button class="btn btn-grn" id="copyCodeBtn" disabled>COPY CODE</button>
   </div>
-  <div style="display:flex;gap:8px;">
-    <input id="joinInput" maxlength="4" placeholder="CODE" style="width:90px;text-align:center;text-transform:uppercase;background:#090d16;border:1px solid #00f0ff;color:#00ff9d;font-family:inherit;font-size:16px;padding:8px;border-radius:6px;">
-    <button class="btn btn-mag" id="joinBtn">JOIN</button>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <input id="joinInput" maxlength="4" placeholder="CODE" style="width:96px;text-align:center;text-transform:uppercase;background:#090d16;border:1px solid #00f0ff;color:#00ff9d;font-family:inherit;font-size:17px;padding:8px;border-radius:6px;letter-spacing:3px;">
+    <button class="btn btn-mag" id="joinBtn">JOIN ROOM</button>
   </div>
-  <button class="btn btn-grn" id="lobbyCalibrateBtn">1. CALIBRATE RIVAL SHIRT COLOR</button>
-  <button class="btn" id="startMatchBtn" disabled>2. START LASER TAG MATCH</button>
-  <button class="btn btn-mag" id="soloPracticeBtn" style="font-size:11px;margin-top:4px;">SOLO PRACTICE</button>
+  <div style="width:260px;height:1px;background:rgba(0,240,255,0.25);margin:4px 0;"></div>
+  <button class="btn btn-grn" id="lobbyCalibrateBtn" style="width:280px;">1. CALIBRATE RIVAL SHIRT COLOR</button>
+  <button class="btn" id="startMatchBtn" style="width:280px;" disabled>2. START LASER TAG MATCH</button>
+  <button class="btn btn-mag" id="soloPracticeBtn" style="font-size:11px;margin-top:6px;">SOLO TARGET PRACTICE</button>
 </div>
+
 <script>
 var WEAPONS = [
-  { id: "pistol", name: "PULSE PISTOL", dmg: 22, rate: 220, mag: 12, reload: 1000, auto: false, color: "#00f0ff", trim: "#00ff9d", model: "pistol", freq: 260 },
-  { id: "viper", name: "TWIN VIPER", dmg: 14, rate: 85, mag: 32, reload: 1300, auto: true, color: "#ff2a85", trim: "#00f0ff", model: "dual", freq: 340 },
-  { id: "shotgun", name: "MAGMA SHOTGUN", dmg: 68, rate: 620, mag: 6, reload: 1650, auto: false, color: "#ff5500", trim: "#ff2a85", model: "shotgun", freq: 95 },
-  { id: "sniper", name: "RAIL SNIPER", dmg: 95, rate: 1000, mag: 5, reload: 2000, auto: false, color: "#00ff9d", trim: "#00f0ff", model: "sniper", freq: 75 },
-  { id: "smg", name: "PLASMA SMG", dmg: 15, rate: 75, mag: 36, reload: 1350, auto: true, color: "#00f0ff", trim: "#ff2a85", model: "smg", freq: 290 },
-  { id: "tesla", name: "TESLA CANNON", dmg: 38, rate: 310, mag: 15, reload: 1550, auto: true, color: "#a855f7", trim: "#00f0ff", model: "tesla", freq: 180 },
-  { id: "void", name: "VOID BLASTER", dmg: 52, rate: 430, mag: 8, reload: 1500, auto: false, color: "#ff2a85", trim: "#a855f7", model: "void", freq: 120 },
-  { id: "gatling", name: "OMEGA GATLING", dmg: 13, rate: 55, mag: 100, reload: 2400, auto: true, color: "#00ff9d", trim: "#ff2a85", model: "gatling", freq: 150 }
+  { id: "pistol", name: "PULSE PISTOL", desc: "SEMI-AUTO // BALANCED SIDEARM", dmg: 22, rate: 210, mag: 12, reload: 1000, auto: false, color: "#00f0ff", trim: "#00ff9d", core: "#ffffff", model: "pistol", freq: 270, recoilMax: 24 },
+  { id: "viper", name: "TWIN VIPER", desc: "AKIMBO SMG // RAPID BURST", dmg: 14, rate: 80, mag: 36, reload: 1300, auto: true, color: "#ff2a85", trim: "#00f0ff", core: "#ffe4f0", model: "dual", freq: 350, recoilMax: 16 },
+  { id: "shotgun", name: "MAGMA SHOTGUN", desc: "HEAVY SCATTER // CLOSE QUARTERS", dmg: 68, rate: 640, mag: 6, reload: 1650, auto: false, color: "#ff5500", trim: "#ff2a85", core: "#fff7ed", model: "shotgun", freq: 92, recoilMax: 42 },
+  { id: "sniper", name: "RAIL SNIPER", desc: "4X OPTIC // ONE-SHOT RAILGUN", dmg: 96, rate: 1050, mag: 5, reload: 2050, auto: false, color: "#00ff9d", trim: "#00f0ff", core: "#ecfdf5", model: "sniper", freq: 72, recoilMax: 48 },
+  { id: "smg", name: "PLASMA SMG", desc: "FULL-AUTO // LOW RECOIL CARBINE", dmg: 16, rate: 75, mag: 40, reload: 1350, auto: true, color: "#00f0ff", trim: "#ff2a85", core: "#e0f2fe", model: "smg", freq: 300, recoilMax: 15 },
+  { id: "tesla", name: "TESLA CANNON", desc: "ARC BEAM // SHIELD DISRUPTOR", dmg: 38, rate: 300, mag: 15, reload: 1550, auto: true, color: "#a855f7", trim: "#00f0ff", core: "#f3e8ff", model: "tesla", freq: 185, recoilMax: 22 },
+  { id: "void", name: "VOID BLASTER", desc: "DARK MATTER // HEAVY PLASMA ORB", dmg: 54, rate: 440, mag: 8, reload: 1500, auto: false, color: "#ff2a85", trim: "#a855f7", core: "#fae8ff", model: "void", freq: 115, recoilMax: 34 },
+  { id: "gatling", name: "OMEGA GATLING", desc: "ROTARY BARREL // 100-ROUND DRUM", dmg: 13, rate: 52, mag: 100, reload: 2450, auto: true, color: "#00ff9d", trim: "#ff2a85", core: "#ffffff", model: "gatling", freq: 155, recoilMax: 14 }
 ];
 
 var video = document.getElementById("camFeed");
@@ -82,21 +97,22 @@ var canvas = document.getElementById("arCanvas");
 var ctx = canvas.getContext("2d");
 var curIdx = 0, ammo = WEAPONS[0].mag, isReloading = false, firing = false, lastShot = 0;
 var hp = 100, kills = 0, streak = 0, targetRgb = null, calibrating = false, scopeOn = false;
-var conn = null, peer = null, soloMode = false;
-var recoilAmt = 0, flashAmt = 0, beamTimer = 0, swayT = 0, hitMarkerT = 0, hurtFlashT = 0;
-var floaters = [], bannerText = "", bannerT = 0, audioCtx = null;
+var conn = null, peer = null, roomCode = "", soloMode = false, dualToggle = false;
+var recoilAmt = 0, flashAmt = 0, beamTimer = 0, swayT = 0, barrelSpin = 0, reloadAnim = 0;
+var hitMarkerT = 0, hurtFlashT = 0, floaters = [], sparks = [], bannerText = "", bannerT = 0;
+var audioCtx = null;
 
-function playTone(freqStart, freqEnd, dur, type, vol) {
+function playTone(f1, f2, dur, wave, vol) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
     var now = audioCtx.currentTime;
     var osc = audioCtx.createOscillator();
     var gain = audioCtx.createGain();
-    osc.type = type || "square";
-    osc.frequency.setValueAtTime(freqStart, now);
-    osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
-    gain.gain.setValueAtTime(vol || 0.2, now);
+    osc.type = wave || "square";
+    osc.frequency.setValueAtTime(f1, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+    gain.gain.setValueAtTime(vol || 0.18, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -104,132 +120,236 @@ function playTone(freqStart, freqEnd, dur, type, vol) {
     osc.stop(now + dur);
   } catch (e) {}
 }
-function drawCyberGunPart(x, y, w, h, fill, neon) {
-  ctx.fillStyle = fill;
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = neon;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x, y, w, h);
+
+function playGunFireSfx(w) {
+  var wave = (w.model === "sniper" || w.model === "shotgun" || w.model === "void") ? "sawtooth" : "square";
+  playTone(w.freq * 2.6, 38, 0.15, wave, 0.22);
+  playTone(w.freq * 1.1, 28, 0.11, "triangle", 0.16);
 }
 
-function drawPseudo3DGuns(W, H, w) {
-  if (scopeOn && w.id === "sniper") return;
-  swayT += 0.06;
-  recoilAmt *= 0.78;
-  flashAmt *= 0.55;
-  beamTimer *= 0.65;
+function poly3D(pts, fill, stroke, lineW) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW || 1.8; ctx.stroke(); }
+}
 
-  var sx = Math.cos(swayT * 0.5) * 6;
-  var sy = Math.abs(Math.sin(swayT * 0.5)) * 7 + recoilAmt * 26 + (isReloading ? 65 : 0);
-  var cx = W * 0.5 + sx;
-  var by = H + sy;
-
-  if (beamTimer > 0.08) {
-    ctx.save();
-    ctx.strokeStyle = w.color;
-    ctx.lineWidth = 4 * beamTimer;
-    ctx.beginPath();
-    if (w.model === "dual") {
-      ctx.moveTo(W * 0.25, H * 0.72); ctx.lineTo(W * 0.5, H * 0.5);
-      ctx.moveTo(W * 0.75, H * 0.72); ctx.lineTo(W * 0.5, H * 0.5);
-    } else {
-      ctx.moveTo(cx + 35, H * 0.72); ctx.lineTo(W * 0.5, H * 0.5);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
+function drawGlowingCore(x, y, w, h, col, coreCol) {
   ctx.save();
-  if (w.model === "dual") {
-    drawCyberGunPart(W * 0.16 + sx, by - 155, 44, 155, "#0d1322", w.color);
-    drawCyberGunPart(W * 0.175 + sx, by - 140, 14, 95, "#162038", w.trim);
-    drawCyberGunPart(W * 0.84 - 44 + sx, by - 155, 44, 155, "#0d1322", w.color);
-    drawCyberGunPart(W * 0.84 - 29 + sx, by - 140, 14, 95, "#162038", w.trim);
-  } else if (w.model === "sniper") {
-    drawCyberGunPart(cx - 18, by - 230, 36, 230, "#0b101d", w.color);
-    drawCyberGunPart(cx - 28, by - 165, 56, 70, "#131c31", w.trim);
-    drawCyberGunPart(cx - 12, by - 255, 24, 30, "#090d16", w.trim);
-  } else if (w.model === "gatling" || w.model === "tesla") {
-    drawCyberGunPart(cx - 42, by - 195, 84, 195, "#0b101d", w.color);
-    var spin = Math.sin(swayT * 4) * 8;
-    drawCyberGunPart(cx - 26 + spin, by - 215, 16, 130, "#162038", w.trim);
-    drawCyberGunPart(cx + 10 - spin, by - 215, 16, 130, "#162038", w.trim);
-  } else if (w.model === "shotgun" || w.model === "void") {
-    drawCyberGunPart(cx - 30, by - 190, 60, 190, "#0d1322", w.color);
-    drawCyberGunPart(cx - 16, by - 205, 32, 110, "#182238", w.trim);
-  } else {
-    drawCyberGunPart(cx - 22, by - 175, 44, 175, "#0d1322", w.color);
-    drawCyberGunPart(cx - 10, by - 190, 20, 90, "#182238", w.trim);
-  }
-
-  if (flashAmt > 0.08) {
-    var r = 34 * flashAmt;
-    ctx.fillStyle = w.color;
-    ctx.beginPath();
-    if (w.model === "dual") {
-      ctx.arc(W * 0.16 + 22 + sx, by - 165, r, 0, Math.PI * 2);
-      ctx.arc(W * 0.84 - 22 + sx, by - 165, r, 0, Math.PI * 2);
-    } else {
-      ctx.arc(cx, by - 210, r, 0, Math.PI * 2);
-    }
-    ctx.fill();
-  }
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = col;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = coreCol;
+  ctx.fillRect(x + 2, y + 2, Math.max(2, w - 4), Math.max(2, h - 4));
   ctx.restore();
 }
 
-function draw4xScope(W, H) {
-  var radius = Math.min(W, H) * 0.38;
-  ctx.fillStyle = "rgba(4, 6, 11, 0.92)";
+function drawLaserBeam(W, H, w, bx, by) {
+  if (beamTimer <= 0.06) return;
+  ctx.save();
+  ctx.globalAlpha = beamTimer;
+  ctx.shadowColor = w.color;
+  ctx.shadowBlur = 18;
+  ctx.strokeStyle = w.color;
+  ctx.lineWidth = (w.model === "sniper" || w.model === "void") ? 9 * beamTimer : 5 * beamTimer;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.lineTo(W * 0.5, H * 0.5);
+  ctx.stroke();
+
+  ctx.strokeStyle = w.core;
+  ctx.lineWidth = 2 * beamTimer;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.lineTo(W * 0.5, H * 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMuzzleFlash(x, y, w) {
+  if (flashAmt <= 0.08) return;
+  var r = (36 + Math.random() * 18) * flashAmt;
+  ctx.save();
+  var g = ctx.createRadialGradient(x, y, 2, x, y, r);
+  g.addColorStop(0, "#ffffff");
+  g.addColorStop(0.35, w.color);
+  g.addColorStop(0.75, w.trim);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderWeaponModel(W, H, w) {
+  if (scopeOn && w.id === "sniper") return;
+  swayT += 0.055;
+  recoilAmt *= 0.76;
+  flashAmt *= 0.54;
+  beamTimer *= 0.64;
+  barrelSpin += (firing && w.id === "gatling") ? 0.45 : 0.04;
+  reloadAnim += ((isReloading ? 1 : 0) - reloadAnim) * 0.16;
+
+  var sx = Math.cos(swayT * 0.5) * 7;
+  var sy = Math.abs(Math.sin(swayT * 0.5)) * 8 + recoilAmt * w.recoilMax + reloadAnim * 85;
+  var cx = W * 0.54 + sx;
+  var by = H + sy;
+
+  if (w.model === "dual") {
+    var lx = W * 0.22 + sx, rx = W * 0.78 + sx;
+    var ly = by - (dualToggle ? recoilAmt * 18 : 0);
+    var ry = by - (!dualToggle ? recoilAmt * 18 : 0);
+    drawLaserBeam(W, H, w, dualToggle ? lx : rx, (dualToggle ? ly : ry) - 165);
+    [lx, rx].forEach(function(gx, idx) {
+      var gy = idx === 0 ? ly : ry;
+      poly3D([[gx - 26, gy], [gx - 18, gy - 155], [gx + 18, gy - 155], [gx + 26, gy]], "#0b1120", w.color, 2);
+      poly3D([[gx - 12, gy - 155], [gx - 8, gy - 185], [gx + 8, gy - 185], [gx + 12, gy - 155]], "#162038", w.trim, 1.5);
+      drawGlowingCore(gx - 4, gy - 135, 8, 82, w.color, w.core);
+    });
+    drawMuzzleFlash(dualToggle ? lx : rx, (dualToggle ? ly : ry) - 188, w);
+    return;
+  }
+
+  var muzzleX = cx - 4;
+  var muzzleY = by - 225;
+  drawLaserBeam(W, H, w, muzzleX, muzzleY);
+
+  if (w.model === "sniper") {
+    poly3D([[cx - 34, by], [cx - 20, by - 210], [cx + 24, by - 210], [cx + 42, by]], "#080d18", w.color, 2);
+    poly3D([[cx - 9, by - 210], [cx - 5, by - 285], [cx + 5, by - 285], [cx + 9, by - 210]], "#131c31", w.trim, 2);
+    poly3D([[cx - 24, by - 195], [cx - 20, by - 245], [cx - 6, by - 245], [cx - 4, by - 195]], "#0f172a", "#00f0ff", 1.8);
+    drawGlowingCore(cx + 2, by - 190, 7, 130, w.color, w.core);
+    muzzleY = by - 285;
+  } else if (w.model === "gatling") {
+    poly3D([[cx - 56, by], [cx - 46, by - 175], [cx + 46, by - 175], [cx + 58, by]], "#090e1a", w.color, 2.2);
+    for (var b = -1; b <= 1; b++) {
+      var bx = cx + b * 20 + Math.sin(barrelSpin + b) * 6;
+      poly3D([[bx - 6, by - 175], [bx - 4, by - 235], [bx + 4, by - 235], [bx + 6, by - 175]], "#1e293b", w.trim, 1.5);
+    }
+    drawGlowingCore(cx - 28, by - 140, 56, 18, w.color, w.core);
+    muzzleY = by - 238;
+  } else if (w.model === "shotgun" || w.model === "void") {
+    poly3D([[cx - 42, by], [cx - 32, by - 185], [cx + 32, by - 185], [cx + 46, by]], "#0b1120", w.color, 2);
+    poly3D([[cx - 22, by - 185], [cx - 16, by - 225], [cx + 16, by - 225], [cx + 22, by - 185]], "#172036", w.trim, 2);
+    drawGlowingCore(cx - 10, by - 160, 20, 95, w.color, w.core);
+    muzzleY = by - 228;
+  } else if (w.model === "tesla") {
+    poly3D([[cx - 40, by], [cx - 28, by - 180], [cx + 28, by - 180], [cx + 42, by]], "#0d0b1e", w.color, 2);
+    for (var r = 0; r < 3; r++) {
+      var ry = by - 192 - r * 14;
+      drawGlowingCore(cx - 22 + r * 3, ry, 44 - r * 6, 6, w.color, w.core);
+    }
+    muzzleY = by - 230;
+  } else {
+    poly3D([[cx - 32, by], [cx - 22, by - 180], [cx + 22, by - 180], [cx + 34, by]], "#0b1120", w.color, 2);
+    poly3D([[cx - 14, by - 180], [cx - 10, by - 215], [cx + 10, by - 215], [cx + 14, by - 180]], "#162038", w.trim, 1.8);
+    drawGlowingCore(cx - 5, by - 155, 10, 105, w.color, w.core);
+    muzzleY = by - 218;
+  }
+  drawMuzzleFlash(muzzleX, muzzleY, w);
+}
+
+function draw4xOpticalScope(W, H) {
+  var radius = Math.min(W, H) * 0.39;
+  ctx.fillStyle = "rgba(4, 6, 11, 0.94)";
   ctx.fillRect(0, 0, W, H);
   ctx.save();
   ctx.beginPath();
   ctx.arc(W / 2, H / 2, radius, 0, Math.PI * 2);
   ctx.clip();
+
   if (video.readyState >= 2) {
     var vw = video.videoWidth, vh = video.videoHeight;
     var cw = vw * 0.25, ch = vh * 0.25;
     ctx.drawImage(video, (vw - cw) * 0.5, (vh - ch) * 0.5, cw, ch, W / 2 - radius, H / 2 - radius, radius * 2, radius * 2);
   }
-  ctx.strokeStyle = "#00ff9d";
-  ctx.lineWidth = 1.5;
+
+  ctx.strokeStyle = "rgba(0, 255, 157, 0.75)";
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(W / 2 - radius, H / 2); ctx.lineTo(W / 2 + radius, H / 2);
   ctx.moveTo(W / 2, H / 2 - radius); ctx.lineTo(W / 2, H / 2 + radius);
+  for (var m = -3; m <= 3; m++) {
+    if (m === 0) continue;
+    var off = m * (radius * 0.22);
+    ctx.moveTo(W / 2 + off, H / 2 - 6); ctx.lineTo(W / 2 + off, H / 2 + 6);
+    ctx.moveTo(W / 2 - 6, H / 2 + off); ctx.lineTo(W / 2 + 6, H / 2 + off);
+  }
   ctx.stroke();
   ctx.restore();
+
   ctx.strokeStyle = "#00f0ff";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(W / 2, H / 2, radius, 0, Math.PI * 2);
   ctx.stroke();
 }
+
+function drawTacticalReticle(W, H) {
+  if (scopeOn && WEAPONS[curIdx].id === "sniper") {
+    draw4xOpticalScope(W, H);
+    return;
+  }
+  var cx = W / 2, cy = H / 2;
+  var r = calibrating ? 28 : 22 + recoilAmt * 10;
+  ctx.save();
+  ctx.strokeStyle = calibrating ? "#ff2a85" : "#00f0ff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx - r - 8, cy); ctx.lineTo(cx - r + 4, cy);
+  ctx.moveTo(cx + r - 4, cy); ctx.lineTo(cx + r + 8, cy);
+  ctx.moveTo(cx, cy - r - 8); ctx.lineTo(cx, cy - r + 4);
+  ctx.moveTo(cx, cy + r - 4); ctx.lineTo(cx, cy + r + 8);
+  ctx.stroke();
+
+  ctx.fillStyle = calibrating ? "#ff2a85" : "#00ff9d";
+  ctx.fillRect(cx - 2, cy - 2, 4, 4);
+  ctx.restore();
+}
+
 function drawCombatFeedback(W, H) {
   if (hurtFlashT > 0.02) {
     hurtFlashT *= 0.88;
-    ctx.fillStyle = "rgba(255, 42, 133, " + (hurtFlashT * 0.45).toFixed(2) + ")";
+    ctx.fillStyle = "rgba(255, 42, 133, " + (hurtFlashT * 0.48).toFixed(2) + ")";
     ctx.fillRect(0, 0, W, H);
   }
   if (hitMarkerT > 0.05) {
-    hitMarkerT *= 0.84;
+    hitMarkerT *= 0.82;
     ctx.save();
     ctx.strokeStyle = "#ff2a85";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.2;
     var cx = W / 2, cy = H / 2;
     ctx.beginPath();
-    ctx.moveTo(cx - 16, cy - 16); ctx.lineTo(cx - 6, cy - 6);
-    ctx.moveTo(cx + 16, cy - 16); ctx.lineTo(cx + 6, cy - 6);
-    ctx.moveTo(cx - 16, cy + 16); ctx.lineTo(cx - 6, cy + 6);
-    ctx.moveTo(cx + 16, cy + 16); ctx.lineTo(cx + 6, cy + 6);
+    ctx.moveTo(cx - 18, cy - 18); ctx.lineTo(cx - 7, cy - 7);
+    ctx.moveTo(cx + 18, cy - 18); ctx.lineTo(cx + 7, cy - 7);
+    ctx.moveTo(cx - 18, cy + 18); ctx.lineTo(cx - 7, cy + 7);
+    ctx.moveTo(cx + 18, cy + 18); ctx.lineTo(cx + 7, cy + 7);
     ctx.stroke();
     ctx.restore();
   }
-  ctx.font = "bold 16px JetBrains Mono, monospace";
+  for (var i = sparks.length - 1; i >= 0; i--) {
+    var sp = sparks[i];
+    sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.25; sp.life -= 0.04;
+    if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+    ctx.fillStyle = sp.color;
+    ctx.globalAlpha = sp.life;
+    ctx.fillRect(sp.x, sp.y, 4, 4);
+    ctx.globalAlpha = 1;
+  }
+  ctx.font = "bold 17px JetBrains Mono, monospace";
   ctx.textAlign = "center";
-  for (var i = floaters.length - 1; i >= 0; i--) {
-    var f = floaters[i];
-    f.y -= 1.4;
-    f.life -= 0.03;
-    if (f.life <= 0) { floaters.splice(i, 1); continue; }
+  for (var j = floaters.length - 1; j >= 0; j--) {
+    var f = floaters[j];
+    f.y -= 1.5; f.life -= 0.028;
+    if (f.life <= 0) { floaters.splice(j, 1); continue; }
     ctx.fillStyle = f.color;
     ctx.globalAlpha = Math.max(0, f.life);
     ctx.fillText(f.text, f.x, f.y);
@@ -239,25 +359,21 @@ function drawCombatFeedback(W, H) {
     bannerT *= 0.96;
     ctx.fillStyle = "#00ff9d";
     ctx.font = "bold 20px JetBrains Mono, monospace";
-    ctx.fillText(bannerText, W / 2, H * 0.24);
+    ctx.fillText(bannerText, W / 2, H * 0.23);
   }
-}
-
-function registerKill() {
-  kills++;
-  streak++;
-  updateHud();
-  bannerText = streak >= 3 ? "CYBER RAMPAGE x" + streak + "!" : "TARGET ELIMINATED!";
-  bannerT = 1.0;
-  playTone(520, 980, 0.22, "triangle", 0.25);
 }
 
 function updateHud() {
   var w = WEAPONS[curIdx];
   document.getElementById("weaponLabel").textContent = w.name + " [" + ammo + "/" + w.mag + "]";
+  document.getElementById("weaponDesc").textContent = w.desc;
   document.getElementById("ammoFill").style.width = Math.round((ammo / w.mag) * 100) + "%";
   document.getElementById("hpText").textContent = "HP: " + hp;
   document.getElementById("scoreText").textContent = "KILLS: " + kills;
+  var chips = document.querySelectorAll(".gun-chip");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].className = i === curIdx ? "gun-chip active" : "gun-chip";
+  }
 }
 
 function sampleCenterRgb() {
@@ -274,40 +390,69 @@ function sampleCenterRgb() {
   return { r: 255, g: 42, b: 133 };
 }
 
+function spawnHitSparks(W, H, col) {
+  for (var i = 0; i < 10; i++) {
+    sparks.push({
+      x: W * 0.5, y: H * 0.5,
+      vx: (Math.random() - 0.5) * 9,
+      vy: (Math.random() - 0.7) * 9,
+      color: col, life: 1.0
+    });
+  }
+}
+
+function registerKill() {
+  kills++;
+  streak++;
+  updateHud();
+  bannerText = streak >= 3 ? "CYBER RAMPAGE x" + streak + "!" : "TARGET ELIMINATED!";
+  bannerT = 1.0;
+  playTone(540, 1020, 0.24, "triangle", 0.25);
+}
+
 function fireWeapon() {
   var w = WEAPONS[curIdx];
   var now = Date.now();
   if (calibrating) {
     targetRgb = sampleCenterRgb();
     calibrating = false;
-    document.getElementById("lobbyStatus").textContent = "SHIRT LOCKED RGB(" + targetRgb.r + "," + targetRgb.g + "," + targetRgb.b + ")";
+    var rgbCss = "rgb(" + targetRgb.r + "," + targetRgb.g + "," + targetRgb.b + ")";
+    document.getElementById("swatchDot").style.background = rgbCss;
+    document.getElementById("lockLabel").textContent = "LOCKED";
+    document.getElementById("lobbyStatus").textContent = "SHIRT LOCKED " + rgbCss.toUpperCase();
     document.getElementById("startMatchBtn").disabled = false;
+    playTone(620, 920, 0.14, "sine", 0.22);
     if (conn && conn.open) conn.send({ type: "calibrated", calibrated: true });
     return;
   }
   if (isReloading || ammo <= 0 || now - lastShot < w.rate) return;
   lastShot = now;
   ammo--;
+  dualToggle = !dualToggle;
   recoilAmt = 1.0; flashAmt = 1.0; beamTimer = 1.0;
-  playTone(w.freq * 2.4, 42, 0.14, (w.model === "sniper" || w.model === "shotgun") ? "sawtooth" : "square", 0.2);
+  playGunFireSfx(w);
   updateHud();
+
   var curRgb = sampleCenterRgb();
   var hit = soloMode;
-  if (targetRgb && Math.hypot(curRgb.r - targetRgb.r, curRgb.g - targetRgb.g, curRgb.b - targetRgb.b) < 68) hit = true;
+  if (targetRgb && Math.hypot(curRgb.r - targetRgb.r, curRgb.g - targetRgb.g, curRgb.b - targetRgb.b) < 70) hit = true;
   if (hit) {
     hitMarkerT = 1.0;
-    floaters.push({ x: window.innerWidth * 0.5 + (Math.random() * 40 - 20), y: window.innerHeight * 0.44, text: "-" + w.dmg, color: w.color, life: 1.0 });
-    playTone(880, 1240, 0.06, "sine", 0.18);
+    spawnHitSparks(window.innerWidth, window.innerHeight, w.color);
+    floaters.push({ x: window.innerWidth * 0.5 + (Math.random() * 44 - 22), y: window.innerHeight * 0.43, text: "-" + w.dmg, color: w.color, life: 1.0 });
+    playTone(900, 1280, 0.06, "sine", 0.18);
     if (conn && conn.open) conn.send({ type: "hit", dmg: w.dmg });
     if (soloMode) registerKill();
   }
   if (ammo === 0) reloadWeapon();
 }
+
 function reloadWeapon() {
   var w = WEAPONS[curIdx];
   if (isReloading || ammo === w.mag) return;
   isReloading = true;
   document.getElementById("weaponLabel").textContent = "RELOADING " + w.name + "...";
+  playTone(220, 440, 0.18, "triangle", 0.14);
   setTimeout(function() { ammo = w.mag; isReloading = false; updateHud(); }, w.reload);
 }
 
@@ -316,16 +461,8 @@ function renderLoop() {
   canvas.height = window.innerHeight;
   var W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
-  if (scopeOn && WEAPONS[curIdx].id === "sniper") {
-    draw4xScope(W, H);
-  } else {
-    ctx.strokeStyle = calibrating ? "#ff2a85" : "#00f0ff";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(W / 2, H / 2, 22, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  drawPseudo3DGuns(W, H, WEAPONS[curIdx]);
+  drawTacticalReticle(W, H);
+  renderWeaponModel(W, H, WEAPONS[curIdx]);
   drawCombatFeedback(W, H);
   if (firing && WEAPONS[curIdx].auto) fireWeapon();
   requestAnimationFrame(renderLoop);
@@ -344,14 +481,23 @@ function initPeer(onReady) {
   document.head.appendChild(s);
 }
 
+function buildIceConfig() {
+  return {
+    iceServers: [
+      { urls: "stun:stun.l." + "google.com:19302" },
+      { urls: "stun:stun1.l." + "google.com:19302" },
+      { urls: "turn:openrelay." + "metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay." + "metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }
+    ]
+  };
+}
+
 window.addEventListener("load", function() {
   var bar = document.getElementById("gunBar");
   for (var i = 0; i < WEAPONS.length; i++) {
     (function(idx) {
       var b = document.createElement("button");
-      b.className = "btn";
-      b.style.fontSize = "11px";
-      b.style.whiteSpace = "nowrap";
+      b.className = "gun-chip";
       b.textContent = WEAPONS[idx].name;
       b.onclick = function() { curIdx = idx; ammo = WEAPONS[idx].mag; isReloading = false; scopeOn = false; updateHud(); };
       bar.appendChild(b);
@@ -360,48 +506,63 @@ window.addEventListener("load", function() {
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false })
       .then(function(stream) { video.srcObject = stream; })
-      .catch(function() { document.getElementById("lobbyStatus").textContent = "CAMERA PERMISSION NEEDED"; });
+      .catch(function() { document.getElementById("lobbyStatus").textContent = "CAMERA PERMISSION REQUIRED"; });
   }
   var fireBtn = document.getElementById("fireBtn");
   fireBtn.addEventListener("pointerdown", function() { firing = true; fireWeapon(); });
   window.addEventListener("pointerup", function() { firing = false; });
   document.getElementById("reloadBtn").onclick = reloadWeapon;
   document.getElementById("scopeBtn").onclick = function() { if (WEAPONS[curIdx].id === "sniper") scopeOn = !scopeOn; };
-  document.getElementById("hudLockBtn").onclick = function() { calibrating = true; };
+  document.getElementById("hudLockBtn").onclick = function() { calibrating = true; document.getElementById("lockLabel").textContent = "AIM+FIRE"; };
   document.getElementById("lobbyCalibrateBtn").onclick = function() {
     calibrating = true;
-    document.getElementById("lobbyOverlay").style.background = "rgba(4,6,11,0.22)";
-    document.getElementById("lobbyStatus").textContent = "AIM AT RIVAL SHIRT & TAP FIRE TO LOCK";
+    document.getElementById("lobbyOverlay").style.background = "rgba(4,6,11,0.20)";
+    document.getElementById("lobbyStatus").textContent = "AIM RETICLE AT RIVAL SHIRT & TAP FIRE";
   };
   document.getElementById("startMatchBtn").onclick = function() { document.getElementById("lobbyOverlay").style.display = "none"; };
   document.getElementById("soloPracticeBtn").onclick = function() { soloMode = true; document.getElementById("lobbyOverlay").style.display = "none"; };
-  initPeer(function() {
-    var code = Math.random().toString(36).substring(2, 6).toUpperCase();
-    peer = new Peer("dd3vv-" + code, { config: { iceServers: [{ urls: "stun:stun.l." + "google.com:19302" }] } });
-    peer.on("open", function() { document.getElementById("lobbyStatus").textContent = "READY // ROOM: " + code; document.getElementById("copyCodeBtn").disabled = false; });
-    peer.on("connection", function(c) { conn = c; bindConn(); });
-    document.getElementById("copyCodeBtn").onclick = function() { navigator.clipboard.writeText(code); };
-    document.getElementById("joinBtn").onclick = function() {
-      var target = document.getElementById("joinInput").value.trim().toUpperCase();
-      if (target.length === 4) { conn = peer.connect("dd3vv-" + target, { serialization: "json" }); bindConn(); }
-    };
-  });
+
   function bindConn() {
-    conn.on("open", function() { document.getElementById("lobbyStatus").textContent = "RIVAL CONNECTED! CALIBRATE SHIRT."; });
+    conn.on("open", function() { document.getElementById("lobbyStatus").textContent = "RIVAL LINKED! CALIBRATE SHIRT."; });
     conn.on("data", function(d) {
       if (d.type === "hit") {
         hp = Math.max(0, hp - d.dmg);
         hurtFlashT = 1.0;
-        playTone(160, 55, 0.18, "sawtooth", 0.25);
+        playTone(165, 50, 0.18, "sawtooth", 0.25);
         updateHud();
-        if (hp === 0 && conn.open) { conn.send({ type: "ko" }); hp = 100; streak = 0; bannerText = "RESPAWNED!"; bannerT = 1.0; updateHud(); }
+        if (hp === 0 && conn.open) {
+          conn.send({ type: "ko" });
+          hp = 100; streak = 0; bannerText = "RESPAWNED!"; bannerT = 1.0; updateHud();
+        }
       }
       if (d.type === "ko") registerKill();
     });
   }
+
+  initPeer(function() {
+    document.getElementById("hostBtn").onclick = function() {
+      roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
+      peer = new Peer("dd3vv-" + roomCode, { config: buildIceConfig() });
+      peer.on("open", function() {
+        document.getElementById("lobbyStatus").textContent = "ROOM HOSTED // CODE: " + roomCode;
+        document.getElementById("copyCodeBtn").disabled = false;
+      });
+      peer.on("connection", function(c) { conn = c; bindConn(); });
+    };
+    document.getElementById("copyCodeBtn").onclick = function() { if (roomCode) navigator.clipboard.writeText(roomCode); };
+    document.getElementById("joinBtn").onclick = function() {
+      var target = document.getElementById("joinInput").value.trim().toUpperCase();
+      if (target.length !== 4) return;
+      if (!peer) peer = new Peer(undefined, { config: buildIceConfig() });
+      var connectNow = function() { conn = peer.connect("dd3vv-" + target, { serialization: "json" }); bindConn(); };
+      if (peer.open) connectNow(); else peer.on("open", connectNow);
+    };
+    document.getElementById("lobbyStatus").textContent = "TRANSCEIVER READY // HOST OR JOIN";
+  });
   updateHud();
   renderLoop();
 });
 </script>
 </body>
 </html>
+
