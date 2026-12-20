@@ -669,3 +669,61 @@ footer {
 .bob-lore-dots { display: flex; gap: 7px; }
 .lore-step-dot { width: 8px; height: 8px; background: rgba(124, 141, 166, 0.35); border: 1px solid rgba(0, 240, 255, 0.4); cursor: pointer; }
 .lore-step-dot.active { background: #00ff9d; border-color: #00ff9d; box-shadow: 0 0 8px #00ff9d; }
+.neal-cyber-footer {
+  width: 100%;
+  margin-top: 48px;
+  padding: 28px 16px 36px;
+  border-top: 1px solid rgba(0, 240, 255, 0.18);
+  background: linear-gradient(180deg, rgba(4, 6, 11, 0) 0%, rgba(6, 12, 24, 0.96) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  font-family: "Courier New", Courier, monospace;
+}
+.neal-made-by {
+  font-size: 13px;
+  color: #8fb3d1;
+  letter-spacing: 0.5px;
+}
+.neal-made-by b {
+  color: #00f0ff;
+}
+.neal-kofi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  background: #071020;
+  color: #e2f1ff;
+  border: 1.5px solid #00f0ff;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+}
+.neal-kofi-pill:hover {
+  transform: translateY(-2px);
+  border-color: #ff2a85;
+  color: #00ff9d;
+  box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+}
+.neal-kofi-pill:active {
+  transform: scale(0.97);
+}
+.neal-mug {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ff2a85;
+  color: #ffffff;
+  font-size: 11px;
+  box-shadow: 0 0 8px rgba(255, 42, 133, 0.6);
+}
