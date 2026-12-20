@@ -304,17 +304,20 @@
       </div>
     </div>
   </div>
-  <!-- 2. Lightweight Custom Neon Ko-fi Button -->
+<!-- Bottom-of-Page Inline Ko-fi Footer -->
 <style>
+  .cyber-kofi-footer {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 36px;
+    margin-top: 12px;
+  }
   .cyber-kofi-btn {
-    position: fixed;
-    bottom: 18px;
-    right: 18px;
-    z-index: 9999;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 16px;
+    padding: 10px 18px;
     background: #04060b;
     color: #00f0ff;
     border: 1px solid #00f0ff;
@@ -322,9 +325,10 @@
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
     font-weight: 700;
+    letter-spacing: 0.05em;
     text-decoration: none;
     box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
   .cyber-kofi-btn:hover {
     transform: translateY(-2px);
@@ -334,10 +338,12 @@
   }
 </style>
 
-<a class="cyber-kofi-btn" href="https://ko-fi.com/dd3vv" target="_blank" rel="noopener noreferrer">
-  <span>☕</span>
-  <span>SUPPORT ON KO-FI</span>
-</a>
+<div class="cyber-kofi-footer">
+  <a class="cyber-kofi-btn" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
+    <span>☕</span>
+    <span>SUPPORT ON KO-FI</span>
+  </a>
+</div>
   <script src="script.js"></script>
 </body>
 </html>
