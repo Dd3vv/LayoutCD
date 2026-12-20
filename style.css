@@ -669,37 +669,3 @@ footer {
 .bob-lore-dots { display: flex; gap: 7px; }
 .lore-step-dot { width: 8px; height: 8px; background: rgba(124, 141, 166, 0.35); border: 1px solid rgba(0, 240, 255, 0.4); cursor: pointer; }
 .lore-step-dot.active { background: #00ff9d; border-color: #00ff9d; box-shadow: 0 0 8px #00ff9d; }
-    canvas {
-      position: fixed; inset: 0;
-      display: block; width: 100%; height: 100%; z-index: 1;
-    }
-    .Dd3vv-cyber-footer {
-      position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
-      z-index: 14; pointer-events: none;
-      display: flex; align-items: center; gap: 10px;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 12px; color: #8fb3d1; white-space: nowrap;
-    }
-    .Dd3vv-cyber-footer b { color: #00f0ff; }
-    .Dd3vv-kofi-pill {
-      pointer-events: auto;
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 14px;
-      background: rgba(4, 6, 11, 0.92);
-      color: #e2f1ff;
-      border: 1.5px solid #00f0ff;
-      border-radius: 999px;
-      font-size: 12px; font-weight: bold; text-decoration: none;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
-      transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-    }
-    .Dd3vv-kofi-pill:hover {
-      transform: translateY(-2px);
-      border-color: #ff2a85; color: #00ff9d;
-      box-shadow: 0 0 16px rgba(255, 42, 133, 0.4);
-    }
-    .Dd3vv-mug {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 18px; height: 18px; border-radius: 50%;
-      background: #ff2a85; color: #ffffff; font-size: 10px;
-    }
