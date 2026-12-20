@@ -304,22 +304,73 @@
       </div>
     </div>
   </div>
-<!-- Cyber-Vault Tip Terminal + Goal Tracker (https://ko-fi.com) -->
+<!-- Cyber-Vault Big "Buy Me a Coffee" Button + Dedicated Support View -->
 <style>
-  .cv-tip-wrapper {
+  /* Big Bottom CTA Button */
+  .cv-bmc-footer {
     width: 100%;
     max-width: 560px;
-    margin: 32px auto 48px;
+    margin: 36px auto 56px;
     padding: 0 16px;
     box-sizing: border-box;
+    text-align: center;
     font-family: "JetBrains Mono", monospace;
   }
-  .cv-tip-terminal {
+  .cv-bmc-big-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 20px 28px;
     background: #070b14;
     border: 2px solid #00f0ff;
-    border-radius: 14px;
-    padding: 24px 20px;
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.2), inset 0 0 16px rgba(0, 240, 255, 0.08);
+    border-radius: 12px;
+    color: #00f0ff;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.25), inset 0 0 12px rgba(0, 240, 255, 0.08);
+    transition: all 0.18s ease;
+  }
+  .cv-bmc-big-btn:hover {
+    background: #00f0ff;
+    color: #04060b;
+    transform: translateY(-3px);
+    box-shadow: 0 0 32px rgba(0, 240, 255, 0.75);
+  }
+
+  /* Full-Screen Dedicated Tip Page Overlay (Neal.fun Style) */
+  .cv-support-page {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #04060b;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.12), transparent 60%),
+      linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .cv-support-page.active {
+    display: flex;
+  }
+  .cv-tip-terminal {
+    width: 100%;
+    max-width: 540px;
+    background: #070b14;
+    border: 2px solid #00f0ff;
+    border-radius: 16px;
+    padding: 26px 22px;
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.25), inset 0 0 20px rgba(0, 240, 255, 0.08);
     text-align: center;
     color: #e2e8f0;
   }
@@ -330,18 +381,32 @@
     font-size: 11px;
     color: #00f0ff;
     border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-    padding-bottom: 10px;
-    margin-bottom: 18px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
     letter-spacing: 0.08em;
+  }
+  .cv-back-btn {
+    background: transparent;
+    border: 1px solid rgba(0, 240, 255, 0.5);
+    color: #00f0ff;
+    font-family: inherit;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .cv-back-btn:hover {
+    background: #00f0ff;
+    color: #04060b;
   }
   .cv-tip-title {
     margin: 0 0 6px;
-    font-size: 22px;
+    font-size: 26px;
     color: #ffffff;
     letter-spacing: 0.04em;
   }
   .cv-tip-sub {
-    margin: 0 0 18px;
+    margin: 0 0 20px;
     font-size: 12px;
     color: #94a3b8;
   }
@@ -352,7 +417,7 @@
     border: 1px solid rgba(0, 240, 255, 0.35);
     border-radius: 8px;
     padding: 12px 14px;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     text-align: left;
   }
   .cv-goal-header {
@@ -381,7 +446,7 @@
     transition: width 0.5s ease;
   }
 
-  /* Tip Grid & Buttons */
+  /* Tier Cards & Wide Buttons */
   .cv-tip-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -393,13 +458,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 18px 8px;
+    padding: 20px 8px;
     background: rgba(0, 240, 255, 0.08);
     border: 1px solid #00f0ff;
-    border-radius: 6px;
+    border-radius: 8px;
     color: #00f0ff;
     text-decoration: none;
-    cursor: pointer;
     transition: all 0.15s ease;
   }
   .cv-tip-card:hover {
@@ -409,23 +473,23 @@
     transform: translateY(-2px);
   }
   .cv-tip-amount {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 800;
     line-height: 1.1;
   }
   .cv-tip-label {
     font-size: 11px;
-    margin-top: 4px;
+    margin-top: 5px;
     opacity: 0.9;
   }
   .cv-tip-wide {
     display: block;
     width: 100%;
-    padding: 13px;
+    padding: 14px;
     margin-bottom: 10px;
     background: rgba(0, 240, 255, 0.08);
     border: 1px solid #00f0ff;
-    border-radius: 6px;
+    border-radius: 8px;
     color: #00f0ff;
     font-family: inherit;
     font-size: 13px;
@@ -453,25 +517,27 @@
     color: #ffffff;
     box-shadow: 0 0 18px rgba(255, 42, 85, 0.6);
   }
-  .cv-tip-status {
-    margin-top: 14px;
-    font-size: 11px;
-    color: #ff2a55;
-    min-height: 16px;
-  }
 </style>
 
-<div class="cv-tip-wrapper">
+<!-- 1. Big Button at Bottom of Main Page -->
+<div class="cv-bmc-footer">
+  <button type="button" class="cv-bmc-big-btn" id="openSupportPageBtn">
+    <span>☕</span>
+    <span>BUY ME A COFFEE</span>
+  </button>
+</div>
+
+<!-- 2. Dedicated Support Page View (#support) -->
+<div class="cv-support-page" id="cvSupportPage" aria-hidden="true">
   <div class="cv-tip-terminal">
     <div class="cv-tip-topbar">
-      <span>🛸 BOB_OS // CREDIT TERMINAL</span>
-      <span>KO-FI // DD3VV</span>
+      <span>🛸 BOB_OS // SUPPORT NODE</span>
+      <button type="button" class="cv-back-btn" id="closeSupportPageBtn">← BACK TO VAULT</button>
     </div>
 
-    <h3 class="cv-tip-title">ADD A TIP?</h3>
+    <h2 class="cv-tip-title">ADD A TIP?</h2>
     <p class="cv-tip-sub">Your support funds new web builds &amp; Bob's Mars debt.</p>
 
-    <!-- Goal Display -->
     <div class="cv-goal-box">
       <div class="cv-goal-header">
         <span id="cvGoalTitle">GOAL // SERVER &amp; DEV UPGRADE</span>
@@ -482,31 +548,28 @@
       </div>
     </div>
 
-    <!-- Neal.fun Style Tier Buttons -->
     <div class="cv-tip-grid">
-      <a class="cv-tip-card kofi-link" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
+      <a class="cv-tip-card" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
         <span class="cv-tip-amount">$3</span>
         <span class="cv-tip-label">1 Coffee</span>
       </a>
-      <a class="cv-tip-card kofi-link" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
+      <a class="cv-tip-card" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
         <span class="cv-tip-amount">$9</span>
         <span class="cv-tip-label">3 Coffees</span>
       </a>
-      <a class="cv-tip-card kofi-link" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
+      <a class="cv-tip-card" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
         <span class="cv-tip-amount">$15</span>
         <span class="cv-tip-label">5 Coffees</span>
       </a>
     </div>
 
-    <a class="cv-tip-wide kofi-link" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
+    <a class="cv-tip-wide" href="https://ko-fi.com" target="_blank" rel="noopener noreferrer">
       CUSTOM AMOUNT
     </a>
 
     <button type="button" class="cv-tip-wide cv-tip-notip" id="cvNoTipBtn">
       NO TIP
     </button>
-
-    <div class="cv-tip-status" id="cvTipStatus"></div>
   </div>
 </div>
 
@@ -514,8 +577,8 @@
   (function () {
     // --- EDIT YOUR GOAL SETTINGS HERE ---
     const GOAL_NAME = "GOAL // SERVER & DEV UPGRADE";
-    const GOAL_CURRENT = 0;   // Update as you receive tips
-    const GOAL_TARGET = 100;  // Your Ko-fi goal target
+    const GOAL_CURRENT = 0;
+    const GOAL_TARGET = 100;
     const CURRENCY = "$";
     // ------------------------------------
 
@@ -525,22 +588,40 @@
       CURRENCY + GOAL_CURRENT + " / " + CURRENCY + GOAL_TARGET + " (" + pct + "%)";
     document.getElementById("cvGoalFill").style.width = pct + "%";
 
-    // Interactive "No tip" responses
+    const supportPage = document.getElementById("cvSupportPage");
+    const openBtn = document.getElementById("openSupportPageBtn");
+    const closeBtn = document.getElementById("closeSupportPageBtn");
     const noTipBtn = document.getElementById("cvNoTipBtn");
-    const statusEl = document.getElementById("cvTipStatus");
-    const lines = [
-      "// BOB ACKNOWLEDGES. ZERO CREDITS TRANSFERRED.",
-      "// MARS DEBT REMAINS AT 2,000,000 ZN.",
-      "// SYSTEM: NO PROBLEM, ENJOY THE VAULT!"
-    ];
-    let idx = 0;
-    noTipBtn.addEventListener("click", function () {
-      statusEl.textContent = lines[idx % lines.length];
-      idx++;
+
+    function openSupport() {
+      supportPage.classList.add("active");
+      supportPage.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      if (location.hash !== "#support") {
+        history.pushState(null, "", "#support");
+      }
+    }
+
+    function closeSupport() {
+      supportPage.classList.remove("active");
+      supportPage.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (location.hash === "#support") {
+        history.pushState(null, "", location.pathname + location.search);
+      }
+    }
+
+    openBtn.addEventListener("click", openSupport);
+    closeBtn.addEventListener("click", closeSupport);
+    noTipBtn.addEventListener("click", closeSupport);
+
+    // Support direct links to cyber-vault-9ts.pages.dev/#support & browser Back button
+    if (location.hash === "#support") openSupport();
+    window.addEventListener("hashchange", function () {
+      if (location.hash === "#support") openSupport();
+      else closeSupport();
     });
   })();
 </script>
-</div>
-  <script src="script.js"></script>
 </body>
 </html>
