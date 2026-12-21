@@ -5,27 +5,27 @@
     const style = document.createElement("style");
     style.id = "cvWinterStyles";
     style.textContent = [
-      "body { background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 60%), linear-gradient(rgba(186, 230, 253, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(186, 230, 253, 0.05) 1px, transparent 1px) !important; }",
-      ".card { border-color: rgba(125, 211, 252, 0.38) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }",
-      ".card:hover { border-color: #7dd3fc !important; box-shadow: 0 14px 36px rgba(56, 189, 248, 0.28), inset 0 0 18px rgba(186, 230, 253, 0.12) !important; }",
-      ".card::after { content: '❄'; position: absolute; top: 8px; left: 10px; font-size: 0.75rem; color: #bae6fd; opacity: 0.75; pointer-events: none; z-index: 3; }",
-      ".cv-winter-tag { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 8px; font-family: 'Orbitron', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 1.2px; color: #bae6fd; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(125, 211, 252, 0.5); }",
-      "#cvSnowToggle { background: rgba(56, 189, 248, 0.14); border: 1px solid #38bdf8; color: #bae6fd; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; cursor: pointer; transition: 0.15s; }",
+      "body { background-color: #030814 !important; background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.32), transparent 65%), radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.14), transparent 45%), linear-gradient(rgba(186, 230, 253, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(186, 230, 253, 0.06) 1px, transparent 1px) !important; }",
+      "header { border-bottom: 2px solid rgba(186, 230, 253, 0.45) !important; box-shadow: 0 6px 24px rgba(56, 189, 248, 0.14); }",
+      ".card { border: 1px solid rgba(186, 230, 253, 0.52) !important; box-shadow: inset 0 4px 0 rgba(240, 249, 255, 0.65), 0 8px 24px rgba(2, 132, 199, 0.18) !important; }",
+      ".card:hover { border-color: #e0f2fe !important; box-shadow: inset 0 4px 0 #ffffff, 0 16px 38px rgba(56, 189, 248, 0.35) !important; }",
+      ".card::after { content: '❄'; position: absolute; top: 8px; left: 10px; font-size: 0.95rem; color: #e0f2fe; text-shadow: 0 0 8px #38bdf8; pointer-events: none; z-index: 4; }",
+      ".uplink-note { border-color: rgba(125, 211, 252, 0.55) !important; border-left: 4px solid #38bdf8 !important; background: rgba(7, 20, 36, 0.9) !important; }",
+      ".cv-winter-tag { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 9px; font-family: 'Orbitron', sans-serif; font-size: 0.64rem; font-weight: 800; letter-spacing: 1.2px; color: #e0f2fe; background: rgba(56, 189, 248, 0.22); border: 1px solid #7dd3fc; }",
+      "#cvSnowToggle { background: rgba(56, 189, 248, 0.18); border: 1px solid #38bdf8; color: #e0f2fe; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; cursor: pointer; transition: 0.15s; }",
       "#cvSnowToggle.off { opacity: 0.45; border-color: rgba(124, 141, 166, 0.4); color: #7c8da6; }"
     ].join("\n");
     document.head.appendChild(style);
 
-    // Add Winter Overdrive badge to header status
     const statusEl = document.querySelector(".status");
     if (statusEl && !document.getElementById("cvWinterBadge")) {
       const badge = document.createElement("span");
       badge.id = "cvWinterBadge";
       badge.className = "cv-winter-tag";
-      badge.textContent = "❄ WINTER_OS // HOLIDAY";
+      badge.textContent = "❄ WINTER_OS // BLIZZARD";
       statusEl.appendChild(badge);
     }
 
-    // Add Snow Toggle button inside Drone Controls if available
     let snowEnabled = true;
     const droneControls = document.querySelector(".drone-controls");
     if (droneControls && !document.getElementById("cvSnowToggle")) {
@@ -41,7 +41,81 @@
       droneControls.appendChild(snowBtn);
     }
 
-    // Fullscreen lightweight snowfall canvas behind UI cards
+    // Pre-render 3 intricate 6-pointed snowflake sprites for 60 FPS rotation & scaling
+    function buildSnowflakeSprite(variant, strokeColor, coreColor) {
+      const size = 48;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const c = off.getContext("2d");
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 19;
+
+      c.translate(cx, cy);
+      c.strokeStyle = strokeColor;
+      c.lineCap = "round";
+
+      for (let arm = 0; arm < 6; arm++) {
+        c.save();
+        c.rotate((Math.PI / 3) * arm);
+
+        // Main crystal spine
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(0, -radius);
+        c.stroke();
+
+        // Outer V-branches
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(0, -radius * 0.68);
+        c.lineTo(-5.5, -radius * 0.88);
+        c.moveTo(0, -radius * 0.68);
+        c.lineTo(5.5, -radius * 0.88);
+        c.stroke();
+
+        // Inner V-branches
+        c.beginPath();
+        c.moveTo(0, -radius * 0.38);
+        c.lineTo(-4.5, -radius * 0.55);
+        c.moveTo(0, -radius * 0.38);
+        c.lineTo(4.5, -radius * 0.55);
+        c.stroke();
+
+        // Variant crystal tips
+        if (variant === 1) {
+          c.fillStyle = coreColor;
+          c.beginPath();
+          c.arc(0, -radius, 1.8, 0, Math.PI * 2);
+          c.fill();
+        } else if (variant === 2) {
+          c.beginPath();
+          c.moveTo(-2.5, -radius * 0.85);
+          c.lineTo(0, -radius - 1.5);
+          c.lineTo(2.5, -radius * 0.85);
+          c.stroke();
+        }
+
+        c.restore();
+      }
+
+      // Hexagonal center ice core
+      c.fillStyle = coreColor;
+      c.beginPath();
+      c.arc(0, 0, 2.6, 0, Math.PI * 2);
+      c.fill();
+
+      return off;
+    }
+
+    const flakeSprites = new Array(
+      buildSnowflakeSprite(0, "rgba(240, 249, 255, 0.92)", "#ffffff"),
+      buildSnowflakeSprite(1, "rgba(125, 211, 252, 0.92)", "#e0f2fe"),
+      buildSnowflakeSprite(2, "rgba(0, 240, 255, 0.85)", "#ffffff")
+    );
+
     const snowCanvas = document.createElement("canvas");
     snowCanvas.id = "cvWinterSnowCanvas";
     snowCanvas.style.position = "fixed";
@@ -57,16 +131,19 @@
     function resizeSnow() {
       snowCanvas.width = window.innerWidth;
       snowCanvas.height = window.innerHeight;
-      const count = Math.min(95, Math.floor((snowCanvas.width * snowCanvas.height) / 14000));
+      const count = Math.min(75, Math.max(36, Math.floor((snowCanvas.width * snowCanvas.height) / 18000)));
       flakes = Array.from({ length: count }, function () {
         return {
           x: Math.random() * snowCanvas.width,
           y: Math.random() * snowCanvas.height,
-          r: Math.random() > 0.72 ? 3 : 2,
-          vy: 0.55 + Math.random() * 1.15,
+          scale: 0.34 + Math.random() * 0.44, // 16px to 37px detailed crystals
+          vy: 0.65 + Math.random() * 1.25,
           vx: (Math.random() - 0.5) * 0.45,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.022,
           phase: Math.random() * Math.PI * 2,
-          cyan: Math.random() > 0.78
+          alpha: 0.55 + Math.random() * 0.42,
+          sprite: flakeSprites[Math.floor(Math.random() * flakeSprites.length)]
         };
       });
     }
@@ -77,28 +154,33 @@
     function renderSnow() {
       sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
       if (snowEnabled) {
-        snowTick += 0.02;
+        snowTick += 0.018;
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
           f.y += f.vy;
-          f.x += f.vx + Math.sin(snowTick + f.phase) * 0.35;
+          f.x += f.vx + Math.sin(snowTick + f.phase) * 0.55;
+          f.rot += f.vRot;
 
-          if (f.y > snowCanvas.height + 6) {
-            f.y = -6;
+          if (f.y > snowCanvas.height + 24) {
+            f.y = -24;
             f.x = Math.random() * snowCanvas.width;
           }
-          if (f.x > snowCanvas.width + 6) f.x = -6;
-          if (f.x < -6) f.x = snowCanvas.width + 6;
+          if (f.x > snowCanvas.width + 24) f.x = -24;
+          if (f.x < -24) f.x = snowCanvas.width + 24;
 
-          sCtx.fillStyle = f.cyan ? "rgba(0, 240, 255, 0.72)" : "rgba(241, 245, 249, 0.82)";
-          sCtx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
+          const drawSize = 48 * f.scale;
+          sCtx.save();
+          sCtx.globalAlpha = f.alpha;
+          sCtx.translate(f.x, f.y);
+          sCtx.rotate(f.rot);
+          sCtx.drawImage(f.sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+          sCtx.restore();
         }
       }
       requestAnimationFrame(renderSnow);
     }
     renderSnow();
 
-    // Draw Pixel Santa Hat right on top of Bob's UFO (#ufoCanvas)
     const ufoCanvas = document.getElementById("ufoCanvas");
     const ufoWidget = document.getElementById("ufoWidget");
     const bobSpeechEl = document.getElementById("bobSpeech");
@@ -131,7 +213,6 @@
       let hatTick = 0;
       function overlayBobSantaHat() {
         hatTick++;
-        // Sync with Bob's hover & hit shake from script.js
         const isExploded = typeof ufoState !== "undefined" && ufoState === "exploded";
         const isMiniPod = typeof ufoState !== "undefined" && ufoState === "mini_pod";
 
@@ -164,7 +245,6 @@
       requestAnimationFrame(overlayBobSantaHat);
     }
 
-    // Draw Santa Hat on the Flying Quadcopter Drone (#droneOverlayCanvas)
     const dCanvas = document.getElementById("droneOverlayCanvas");
     if (dCanvas) {
       const dCtx = dCanvas.getContext("2d");
@@ -184,7 +264,7 @@
           dCtx.scale(scale, scale);
           dCtx.rotate(tilt);
 
-          // Red Hat Body sitting on drone top canopy
+          // Red Hat Body
           dCtx.fillStyle = "#ff2a55";
           dCtx.beginPath();
           dCtx.moveTo(-10, -7);
@@ -227,3 +307,4 @@
     initCyberWinter();
   }
 })();
+
