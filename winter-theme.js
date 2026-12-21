@@ -36,7 +36,6 @@
       droneControls.appendChild(snowBtn);
     }
 
-    // Pre-render 3 intricate 6-pointed snowflake sprites for 60 FPS rotation & scaling
     function buildSnowflakeSprite(variant, strokeColor, coreColor) {
       const size = 48;
       const off = document.createElement("canvas");
@@ -55,14 +54,12 @@
         c.save();
         c.rotate((Math.PI / 3) * arm);
 
-        // Main crystal spine
         c.lineWidth = 2;
         c.beginPath();
         c.moveTo(0, 0);
         c.lineTo(0, -radius);
         c.stroke();
 
-        // Outer V-branches
         c.lineWidth = 1.5;
         c.beginPath();
         c.moveTo(0, -radius * 0.68);
@@ -71,7 +68,6 @@
         c.lineTo(5.5, -radius * 0.88);
         c.stroke();
 
-        // Inner V-branches
         c.beginPath();
         c.moveTo(0, -radius * 0.38);
         c.lineTo(-4.5, -radius * 0.55);
@@ -79,7 +75,6 @@
         c.lineTo(4.5, -radius * 0.55);
         c.stroke();
 
-        // Variant crystal tips
         if (variant === 1) {
           c.fillStyle = coreColor;
           c.beginPath();
@@ -96,7 +91,6 @@
         c.restore();
       }
 
-      // Hexagonal center ice core
       c.fillStyle = coreColor;
       c.beginPath();
       c.arc(0, 0, 2.6, 0, Math.PI * 2);
@@ -131,7 +125,7 @@
         return {
           x: Math.random() * snowCanvas.width,
           y: Math.random() * snowCanvas.height,
-          scale: 0.34 + Math.random() * 0.44, // 16px to 37px detailed crystals
+          scale: 0.34 + Math.random() * 0.44, 
           vy: 0.65 + Math.random() * 1.25,
           vx: (Math.random() - 0.5) * 0.45,
           rot: Math.random() * Math.PI * 2,
@@ -222,17 +216,14 @@
           const hy = 5 + hoverY + offY;
           const pomSwing = Math.round(Math.sin(hatTick * 0.14) * 1.5);
 
-          // Red Santa Cap Cone
           wpx(hx + 2, hy - 3, 8, 2, "#ff2a55");
           wpx(hx + 3, hy - 5, 6, 2, "#ff2a55");
           wpx(hx + 5, hy - 6, 5, 2, "#e11d48");
           wpx(hx + 8, hy - 5 + pomSwing, 3, 2, "#e11d48");
 
-          // White Fur Trim Band
           wpx(hx + 1, hy - 1, 10, 2, "#ffffff");
           wpx(hx + 2, hy - 1, 8, 1, "#e0f2fe");
 
-          // Dangling White Pom-Pom
           wpx(hx + 10, hy - 4 + pomSwing, 2, 2, "#ffffff");
         }
         requestAnimationFrame(overlayBobSantaHat);
@@ -259,7 +250,6 @@
           dCtx.scale(scale, scale);
           dCtx.rotate(tilt);
 
-          // Red Hat Body
           dCtx.fillStyle = "#ff2a55";
           dCtx.beginPath();
           dCtx.moveTo(-10, -7);
@@ -269,7 +259,6 @@
           dCtx.closePath();
           dCtx.fill();
 
-          // Drooping Tail
           const sway = Math.sin(dHatTick * 0.16) * 2.5 - vx * 0.8;
           dCtx.fillStyle = "#e11d48";
           dCtx.beginPath();
@@ -279,11 +268,9 @@
           dCtx.closePath();
           dCtx.fill();
 
-          // White Fur Brim
           dCtx.fillStyle = "#ffffff";
           dCtx.fillRect(-11, -9, 22, 3.5);
 
-          // White Pom-Pom
           dCtx.beginPath();
           dCtx.arc(12 + sway, -12, 3.2, 0, Math.PI * 2);
           dCtx.fill();
