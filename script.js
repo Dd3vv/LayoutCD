@@ -1,6 +1,3 @@
-// ==========================================
-// 1. MATRIX RAIN BACKGROUND
-// ==========================================
 const rainCanvas = document.getElementById("matrixRain");
 const rCtx = rainCanvas.getContext("2d");
 const fontSize = 15;
@@ -35,9 +32,6 @@ window.addEventListener("resize", resizeRain);
 resizeRain();
 drawRain();
 
-// ==========================================
-// 2. RETRO 8-BIT LASER, EXPLOSION, POD & DOGFIGHT AUDIO
-// ==========================================
 let audioCtx = null;
 
 function initAudio() {
@@ -181,9 +175,7 @@ function playBobPlasmaShot() {
     osc.stop(now + 0.13);
   } catch (e) {}
 }
-// ==========================================
-// 3. DAILY COUNTER, SPEECH BUBBLE & MOBILE SYNC
-// ==========================================
+
 const ufoCanvas = document.getElementById("ufoCanvas");
 const uCtx = ufoCanvas.getContext("2d");
 const ufoWidget = document.getElementById("ufoWidget");
@@ -501,9 +493,7 @@ function triggerLaser(isMega) {
     });
   }
 }
-// ==========================================
-// 4. PIXEL RENDER LOOP & VISITOR COUNTER
-// ==========================================
+
 function drawBobUFO() {
   uCtx.clearRect(0, 0, ufoCanvas.width, ufoCanvas.height);
   tick++;
@@ -873,9 +863,6 @@ ufoWidget.addEventListener("pointerleave", cancelBobHold);
 
 drawBobUFO();
 
-// ==========================================
-// 5. LIVE TOTAL VAULT VISITORS COUNTER
-// ==========================================
 const visitorEl = document.getElementById("totalVisitors");
 
 async function trackVaultVisitor() {
@@ -911,9 +898,7 @@ async function trackVaultVisitor() {
 }
 
 trackVaultVisitor();
-// ==========================================
-// 6. QUADCOPTER DRONE, IDLE RUST DECAY, DOGFIGHT & FLYING HEIST
-// ==========================================
+
 const droneBar = document.getElementById("droneBar");
 const dronePowerBtn = document.getElementById("dronePowerBtn");
 const droneHullInput = document.getElementById("droneHullColor");
@@ -2125,9 +2110,7 @@ function renderCyberDrone() {
 }
 
 renderCyberDrone();
-// ==========================================
-// 7. HIDDEN "FLIP?" EASTER EGG (50/50 TWIST)
-// ==========================================
+
 const flipPageBtn = document.getElementById("flipPageBtn");
 const unflipPageBtn = document.getElementById("unflipPageBtn");
 const mainVaultContainer = document.querySelector(".container:not(#vaultBackside)");
@@ -2199,9 +2182,6 @@ if (unflipPageBtn && mainVaultContainer && vaultBackside) {
     });
   });
 }
-// ==========================================
-// 8. LORE OF BOB // PIXEL MEMORY ARCHIVE & ZOONUS DEBT
-// ==========================================
 const INITIAL_MARS_DEBT = 2000000;
 let bobMarsDebt = parseInt(localStorage.getItem("dd3vv_bob_zoonus_debt"), 10);
 if (Number.isNaN(bobMarsDebt) || bobMarsDebt < 0) {
