@@ -17,7 +17,7 @@
       const badge = document.createElement("span");
       badge.id = "cvWinterBadge";
       badge.className = "cv-winter-tag";
-      badge.textContent = "❄ WINTER_OS // BLIZZARD";
+      badge.textContent = "❄ WINTER_OS // MERRY XMAS";
       statusEl.appendChild(badge);
     }
 
