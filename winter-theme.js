@@ -1,0 +1,229 @@
+(function () {
+  function initCyberWinter() {
+    if (document.getElementById("cvWinterSnowCanvas")) return;
+
+    const style = document.createElement("style");
+    style.id = "cvWinterStyles";
+    style.textContent = [
+      "body { background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 60%), linear-gradient(rgba(186, 230, 253, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(186, 230, 253, 0.05) 1px, transparent 1px) !important; }",
+      ".card { border-color: rgba(125, 211, 252, 0.38) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }",
+      ".card:hover { border-color: #7dd3fc !important; box-shadow: 0 14px 36px rgba(56, 189, 248, 0.28), inset 0 0 18px rgba(186, 230, 253, 0.12) !important; }",
+      ".card::after { content: '❄'; position: absolute; top: 8px; left: 10px; font-size: 0.75rem; color: #bae6fd; opacity: 0.75; pointer-events: none; z-index: 3; }",
+      ".cv-winter-tag { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 8px; font-family: 'Orbitron', sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 1.2px; color: #bae6fd; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(125, 211, 252, 0.5); }",
+      "#cvSnowToggle { background: rgba(56, 189, 248, 0.14); border: 1px solid #38bdf8; color: #bae6fd; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; cursor: pointer; transition: 0.15s; }",
+      "#cvSnowToggle.off { opacity: 0.45; border-color: rgba(124, 141, 166, 0.4); color: #7c8da6; }"
+    ].join("\n");
+    document.head.appendChild(style);
+
+    // Add Winter Overdrive badge to header status
+    const statusEl = document.querySelector(".status");
+    if (statusEl && !document.getElementById("cvWinterBadge")) {
+      const badge = document.createElement("span");
+      badge.id = "cvWinterBadge";
+      badge.className = "cv-winter-tag";
+      badge.textContent = "❄ WINTER_OS // HOLIDAY";
+      statusEl.appendChild(badge);
+    }
+
+    // Add Snow Toggle button inside Drone Controls if available
+    let snowEnabled = true;
+    const droneControls = document.querySelector(".drone-controls");
+    if (droneControls && !document.getElementById("cvSnowToggle")) {
+      const snowBtn = document.createElement("button");
+      snowBtn.id = "cvSnowToggle";
+      snowBtn.type = "button";
+      snowBtn.textContent = "❄ SNOW: ON";
+      snowBtn.addEventListener("click", function () {
+        snowEnabled = !snowEnabled;
+        snowBtn.textContent = snowEnabled ? "❄ SNOW: ON" : "❄ SNOW: OFF";
+        snowBtn.classList.toggle("off", !snowEnabled);
+      });
+      droneControls.appendChild(snowBtn);
+    }
+
+    // Fullscreen lightweight snowfall canvas behind UI cards
+    const snowCanvas = document.createElement("canvas");
+    snowCanvas.id = "cvWinterSnowCanvas";
+    snowCanvas.style.position = "fixed";
+    snowCanvas.style.inset = "0";
+    snowCanvas.style.width = "100vw";
+    snowCanvas.style.height = "100vh";
+    snowCanvas.style.pointerEvents = "none";
+    snowCanvas.style.zIndex = "0";
+    document.body.insertBefore(snowCanvas, document.body.firstChild);
+    const sCtx = snowCanvas.getContext("2d");
+
+    let flakes = new Array();
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      const count = Math.min(95, Math.floor((snowCanvas.width * snowCanvas.height) / 14000));
+      flakes = Array.from({ length: count }, function () {
+        return {
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() > 0.72 ? 3 : 2,
+          vy: 0.55 + Math.random() * 1.15,
+          vx: (Math.random() - 0.5) * 0.45,
+          phase: Math.random() * Math.PI * 2,
+          cyan: Math.random() > 0.78
+        };
+      });
+    }
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+
+    let snowTick = 0;
+    function renderSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (snowEnabled) {
+        snowTick += 0.02;
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(snowTick + f.phase) * 0.35;
+
+          if (f.y > snowCanvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowCanvas.width + 6;
+
+          sCtx.fillStyle = f.cyan ? "rgba(0, 240, 255, 0.72)" : "rgba(241, 245, 249, 0.82)";
+          sCtx.fillRect(Math.round(f.x), Math.round(f.y), f.r, f.r);
+        }
+      }
+      requestAnimationFrame(renderSnow);
+    }
+    renderSnow();
+
+    // Draw Pixel Santa Hat right on top of Bob's UFO (#ufoCanvas)
+    const ufoCanvas = document.getElementById("ufoCanvas");
+    const ufoWidget = document.getElementById("ufoWidget");
+    const bobSpeechEl = document.getElementById("bobSpeech");
+
+    if (ufoWidget && bobSpeechEl) {
+      const XMAS_QUOTES = new Array(
+        "MY SANTA HAT!!",
+        "HO-HO-OUCH!!",
+        "NOT ON THE NICE LIST!",
+        "FROSTBITE!!",
+        "MY POM-POM!!"
+      );
+      ufoWidget.addEventListener("pointerdown", function () {
+        if (Math.random() < 0.45 && bobSpeechEl) {
+          setTimeout(function () {
+            bobSpeechEl.textContent = XMAS_QUOTES[Math.floor(Math.random() * XMAS_QUOTES.length)];
+          }, 15);
+        }
+      });
+    }
+
+    if (ufoCanvas) {
+      const uCtx = ufoCanvas.getContext("2d");
+      const P = 2;
+      function wpx(x, y, w, h, color) {
+        uCtx.fillStyle = color;
+        uCtx.fillRect(Math.round(x) * P, Math.round(y) * P, Math.round(w) * P, Math.round(h) * P);
+      }
+
+      let hatTick = 0;
+      function overlayBobSantaHat() {
+        hatTick++;
+        // Sync with Bob's hover & hit shake from script.js
+        const isExploded = typeof ufoState !== "undefined" && ufoState === "exploded";
+        const isMiniPod = typeof ufoState !== "undefined" && ufoState === "mini_pod";
+
+        if (!isExploded && !isMiniPod) {
+          const hoverY = (typeof ufoState === "undefined" || ufoState === "hover")
+            ? Math.round(Math.sin(hatTick * 0.08) * 2)
+            : 0;
+          const offY = typeof ufoOffsetY !== "undefined" ? Math.round(ufoOffsetY) : 0;
+          const tiltX = typeof ufoTilt !== "undefined" ? ufoTilt : 0;
+
+          const hx = 24 + tiltX;
+          const hy = 5 + hoverY + offY;
+          const pomSwing = Math.round(Math.sin(hatTick * 0.14) * 1.5);
+
+          // Red Santa Cap Cone
+          wpx(hx + 2, hy - 3, 8, 2, "#ff2a55");
+          wpx(hx + 3, hy - 5, 6, 2, "#ff2a55");
+          wpx(hx + 5, hy - 6, 5, 2, "#e11d48");
+          wpx(hx + 8, hy - 5 + pomSwing, 3, 2, "#e11d48");
+
+          // White Fur Trim Band
+          wpx(hx + 1, hy - 1, 10, 2, "#ffffff");
+          wpx(hx + 2, hy - 1, 8, 1, "#e0f2fe");
+
+          // Dangling White Pom-Pom
+          wpx(hx + 10, hy - 4 + pomSwing, 2, 2, "#ffffff");
+        }
+        requestAnimationFrame(overlayBobSantaHat);
+      }
+      requestAnimationFrame(overlayBobSantaHat);
+    }
+
+    // Draw Santa Hat on the Flying Quadcopter Drone (#droneOverlayCanvas)
+    const dCanvas = document.getElementById("droneOverlayCanvas");
+    if (dCanvas) {
+      const dCtx = dCanvas.getContext("2d");
+      let dHatTick = 0;
+
+      function overlayDroneSantaHat() {
+        dHatTick++;
+        if (typeof droneOn !== "undefined" && droneOn && typeof droneCrashed !== "undefined" && !droneCrashed) {
+          const x = typeof dX !== "undefined" ? dX : 0;
+          const y = typeof dY !== "undefined" ? dY : 0;
+          const vx = typeof dVx !== "undefined" ? dVx : 0;
+          const scale = typeof droneHeistScale !== "undefined" ? droneHeistScale : 1;
+          const tilt = Math.max(-0.35, Math.min(0.35, vx * 0.032));
+
+          dCtx.save();
+          dCtx.translate(x, y);
+          dCtx.scale(scale, scale);
+          dCtx.rotate(tilt);
+
+          // Red Hat Body sitting on drone top canopy
+          dCtx.fillStyle = "#ff2a55";
+          dCtx.beginPath();
+          dCtx.moveTo(-10, -7);
+          dCtx.lineTo(10, -7);
+          dCtx.lineTo(2, -21);
+          dCtx.lineTo(-4, -18);
+          dCtx.closePath();
+          dCtx.fill();
+
+          // Drooping Tail
+          const sway = Math.sin(dHatTick * 0.16) * 2.5 - vx * 0.8;
+          dCtx.fillStyle = "#e11d48";
+          dCtx.beginPath();
+          dCtx.moveTo(-2, -19);
+          dCtx.lineTo(3, -19);
+          dCtx.lineTo(11 + sway, -13);
+          dCtx.closePath();
+          dCtx.fill();
+
+          // White Fur Brim
+          dCtx.fillStyle = "#ffffff";
+          dCtx.fillRect(-11, -9, 22, 3.5);
+
+          // White Pom-Pom
+          dCtx.beginPath();
+          dCtx.arc(12 + sway, -12, 3.2, 0, Math.PI * 2);
+          dCtx.fill();
+
+          dCtx.restore();
+        }
+        requestAnimationFrame(overlayDroneSantaHat);
+      }
+      requestAnimationFrame(overlayDroneSantaHat);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCyberWinter);
+  } else {
+    initCyberWinter();
+  }
+})();
