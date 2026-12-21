@@ -188,7 +188,6 @@
       letter-spacing: 0.8px;
     }
 
-    /* Dynamic Keypad (QWERTY or Numeric/Hex) */
     .keypad-flex {
       display: flex;
       flex-direction: column;
@@ -248,7 +247,6 @@
       <div class="meta-card"><div class="meta-label">PROTOCOL</div><div class="meta-val" id="nodeIdEl">WORD-5</div></div>
     </div>
 
-    <!-- Primary Mode Switch: Word vs Code-Lover + Daily vs Practice -->
     <div class="mode-row">
       <button type="button" class="mode-btn active" id="wordTypeBtn">WORD MODE</button>
       <button type="button" class="mode-btn" id="codeTypeBtn">CODE-LOVER</button>
@@ -256,7 +254,6 @@
       <button type="button" class="mode-btn" id="practiceCycleBtn">PRACTICE</button>
     </div>
 
-    <!-- Code-Lover Sub-Modes: Binary, Octal, Decimal, Hexadecimal -->
     <div class="base-row hidden" id="baseRow">
       <button type="button" class="base-btn active" data-base="BIN">BINARY (0-1)</button>
       <button type="button" class="base-btn" data-base="OCT">OCTAL (0-7)</button>
@@ -350,9 +347,9 @@
       ["DEL", "Z", "X", "C", "V", "B", "N", "M", "EXEC"]
     ];
 
-    let gameCategory = "WORD"; // "WORD" | "CODE"
-    let codeBase = "BIN";      // "BIN" | "OCT" | "DEC" | "HEX"
-    let cycleMode = "DAILY";   // "DAILY" | "PRACTICE"
+    let gameCategory = "WORD"; 
+    let codeBase = "BIN";     
+    let cycleMode = "DAILY";   
 
     let secretCode = [];
     let guesses = [];
