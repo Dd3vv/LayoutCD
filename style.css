@@ -669,3 +669,324 @@ footer {
 .bob-lore-dots { display: flex; gap: 7px; }
 .lore-step-dot { width: 8px; height: 8px; background: rgba(124, 141, 166, 0.35); border: 1px solid rgba(0, 240, 255, 0.4); cursor: pointer; }
 .lore-step-dot.active { background: #00ff9d; border-color: #00ff9d; box-shadow: 0 0 8px #00ff9d; }
+<style>
+  :root {
+    --bg-void: #04060b;
+    --bg-panel: #0a0f1d;
+    --bg-card: #0f172a;
+    --cyan: #00f0ff;
+    --magenta: #ff2a85;
+    --emerald: #00ff9d;
+    --gold: #ffaa00;
+    --text-main: #e2e8f0;
+    --text-dim: #94a3b8;
+  }
+
+  /* Trigger Pill (Matches your neal.fun-style Cyber Vault footer) */
+  .kofi-trigger-pill {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(10, 15, 29, 0.94);
+    border: 1px solid var(--cyan);
+    border-radius: 999px;
+    padding: 8px 18px;
+    color: var(--text-main);
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .kofi-trigger-pill:hover {
+    transform: translateX(-50%) translateY(-2px);
+    border-color: var(--magenta);
+  }
+  .kofi-trigger-pill span.accent { color: var(--cyan); font-weight: bold; }
+
+  /* Fullscreen Modal Overlay */
+  .bob-kofi-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(4, 6, 11, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  .bob-kofi-overlay.open { display: flex; }
+
+  /* Terminal Container */
+  .bob-terminal {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    background: var(--bg-panel);
+    border: 2px solid var(--cyan);
+    border-radius: 12px;
+    overflow: hidden;
+    color: var(--text-main);
+  }
+
+  /* Glitch animation on No Tip */
+  .bob-terminal.glitch-hit {
+    animation: terminalGlitch 0.42s steps(2, end);
+    border-color: var(--magenta);
+  }
+  @keyframes terminalGlitch {
+    0%   { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+    20%  { transform: translate(-8px, 4px) skew(-4deg); filter: hue-rotate(90deg); }
+    40%  { transform: translate(8px, -4px) skew(5deg); filter: hue-rotate(180deg); }
+    60%  { transform: translate(-6px, -2px) skew(-3deg); filter: hue-rotate(270deg); }
+    80%  { transform: translate(5px, 3px) skew(2deg); }
+    100% { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+  }
+
+  /* Header Bar */
+  .bob-term-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #070b16;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.28);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+  }
+  .bob-close-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 42, 133, 0.6);
+    color: var(--magenta);
+    font-family: inherit;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .bob-close-btn:hover { background: var(--magenta); color: #fff; }
+
+  /* Live Bob Canvas Stage */
+  .bob-stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 165px;
+    background: #03050a;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+  }
+  #bobStageCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .stage-badge {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 11px;
+    color: var(--emerald);
+    background: rgba(4, 6, 11, 0.78);
+    padding: 2px 7px;
+    border: 1px solid rgba(0, 255, 157, 0.35);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  /* Cracked Glass Overlay */
+  #crackOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  #crackOverlay.active { opacity: 1; }
+
+  /* Terminal Body */
+  .bob-term-body {
+    position: relative;
+    z-index: 10;
+    padding: 22px 20px 24px;
+    text-align: center;
+  }
+  .bob-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  .bob-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+
+  /* Mars Debt / Goal Bar */
+  .goal-box {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .goal-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  .goal-track {
+    width: 100%;
+    height: 8px;
+    background: #04060b;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 240, 255, 0.2);
+  }
+  .goal-fill {
+    height: 100%;
+    width: 12%;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald));
+  }
+
+  /* Preset 3-Column Grid */
+  .tip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .tip-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    padding: 14px 8px;
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .tip-btn:hover {
+    background: rgba(0, 240, 255, 0.14);
+    border-color: var(--emerald);
+    transform: translateY(-2px);
+  }
+  .tip-btn .price {
+    display: block;
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--cyan);
+    margin-bottom: 4px;
+  }
+  .tip-btn .label {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* Full-width Action Buttons */
+  .wide-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .wide-btn.primary {
+    background: var(--cyan);
+    color: #04060b;
+    border: none;
+  }
+  .wide-btn.primary:hover {
+    background: var(--emerald);
+    transform: translateY(-1px);
+  }
+  .wide-btn.secondary {
+    background: rgba(255, 42, 133, 0.1);
+    color: var(--magenta);
+    border: 1px solid rgba(255, 42, 133, 0.55);
+  }
+  .wide-btn.secondary:hover {
+    background: rgba(255, 42, 133, 0.22);
+  }
+  .wide-btn.kofi-pay {
+    background: var(--gold);
+    color: #04060b;
+    border: none;
+    font-size: 15px;
+  }
+  .wide-btn.kofi-pay:hover {
+    background: #ffc233;
+  }
+
+  .back-link {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .back-link:hover { color: #fff; }
+
+  /* Custom Coffee Counter */
+  .custom-counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 18px 0 8px;
+    font-size: 20px;
+    color: #fff;
+  }
+  .custom-counter input {
+    width: 84px;
+    padding: 8px;
+    font-size: 20px;
+    font-family: inherit;
+    font-weight: bold;
+    text-align: center;
+    background: #04060b;
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+    border-radius: 6px;
+  }
+  .custom-total {
+    font-size: 18px;
+    color: var(--emerald);
+    font-weight: bold;
+    margin-bottom: 18px;
+  }
+
+  /* Cutscene Banner */
+  .reunion-banner {
+    background: rgba(0, 255, 157, 0.12);
+    border: 1px solid var(--emerald);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--emerald);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
