@@ -187,9 +187,7 @@
     </div>
   </div>
   <script>
-    // ==========================================
-    // 8-BIT MECHANICAL KEYSTROKE SYNTHESIZER
-    // ==========================================
+
     let audioCtx = null;
 
     function initAudio() {
@@ -207,7 +205,6 @@
         const now = audioCtx.currentTime;
 
         if (type === "hit") {
-          // 1. Tactile mechanical switch click (short filtered noise burst)
           const bufferSize = Math.floor(audioCtx.sampleRate * 0.018);
           const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
           const output = noiseBuffer.getChannelData(0);
@@ -231,7 +228,6 @@
           clickGain.connect(audioCtx.destination);
           noise.start(now);
 
-          // 2. Subtle 8-bit square wave terminal blip
           const osc = audioCtx.createOscillator();
           const oscGain = audioCtx.createGain();
           osc.type = "square";
@@ -247,7 +243,6 @@
           osc.start(now);
           osc.stop(now + 0.035);
         } else if (type === "error") {
-          // Low 8-bit error buzz
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "sawtooth";
@@ -262,7 +257,6 @@
           osc.start(now);
           osc.stop(now + 0.095);
         } else if (type === "clear") {
-          // Rising 8-bit line-complete chime
           [587.33, 880, 1174.66].forEach((freq, i) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
@@ -281,9 +275,6 @@
       } catch (e) {}
     }
 
-    // ==========================================
-    // CYBER-TYPER GAME LOGIC
-    // ==========================================
     const PROMPTS = {
       cyber: [
         "Bypassing mainframe firewall protocols via encrypted quantum relay node seven.",
