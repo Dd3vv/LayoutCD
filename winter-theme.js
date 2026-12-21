@@ -5,12 +5,7 @@
     const style = document.createElement("style");
     style.id = "cvWinterStyles";
     style.textContent = [
-      "body { background-color: #030814 !important; background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.32), transparent 65%), radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.14), transparent 45%), linear-gradient(rgba(186, 230, 253, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(186, 230, 253, 0.06) 1px, transparent 1px) !important; }",
-      "header { border-bottom: 2px solid rgba(186, 230, 253, 0.45) !important; box-shadow: 0 6px 24px rgba(56, 189, 248, 0.14); }",
-      ".card { border: 1px solid rgba(186, 230, 253, 0.52) !important; box-shadow: inset 0 4px 0 rgba(240, 249, 255, 0.65), 0 8px 24px rgba(2, 132, 199, 0.18) !important; }",
-      ".card:hover { border-color: #e0f2fe !important; box-shadow: inset 0 4px 0 #ffffff, 0 16px 38px rgba(56, 189, 248, 0.35) !important; }",
-      ".card::after { content: '❄'; position: absolute; top: 8px; left: 10px; font-size: 0.95rem; color: #e0f2fe; text-shadow: 0 0 8px #38bdf8; pointer-events: none; z-index: 4; }",
-      ".uplink-note { border-color: rgba(125, 211, 252, 0.55) !important; border-left: 4px solid #38bdf8 !important; background: rgba(7, 20, 36, 0.9) !important; }",
+      ".card::after { content: '❄'; position: absolute; top: 8px; left: 10px; font-size: 0.95rem; color: #e0f2fe; pointer-events: none; z-index: 4; }",
       ".cv-winter-tag { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 9px; font-family: 'Orbitron', sans-serif; font-size: 0.64rem; font-weight: 800; letter-spacing: 1.2px; color: #e0f2fe; background: rgba(56, 189, 248, 0.22); border: 1px solid #7dd3fc; }",
       "#cvSnowToggle { background: rgba(56, 189, 248, 0.18); border: 1px solid #38bdf8; color: #e0f2fe; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; cursor: pointer; transition: 0.15s; }",
       "#cvSnowToggle.off { opacity: 0.45; border-color: rgba(124, 141, 166, 0.4); color: #7c8da6; }"
