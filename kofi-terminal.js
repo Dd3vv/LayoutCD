@@ -6,31 +6,63 @@
   function initBobKofiTerminal() {
     if (document.getElementById("cvKofiRoot")) return;
 
-    // Scoped styles only — zero :root overrides
     const style = document.createElement("style");
     style.id = "cvKofiStyles";
     style.textContent = `
-      .cv-kofi-pill {
-        position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-        z-index: 900; display: inline-flex; align-items: center; gap: 10px;
-        background: rgba(10, 15, 29, 0.94); border: 1px solid #00f0ff;
-        border-radius: 999px; padding: 8px 18px; color: #e2e8f0;
-        font-family: 'Courier New', Courier, monospace; font-size: 13px;
-        cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+      .cv-kofi-footer-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-top: 0.75rem;
       }
-      .cv-kofi-pill:hover { transform: translateX(-50%) translateY(-2px); border-color: #ff2a85; }
-      .cv-kofi-pill .cv-accent { color: #00f0ff; font-weight: bold; }
+      .cv-kofi-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(10, 16, 28, 0.92);
+        border: 1px solid rgba(0, 240, 255, 0.45);
+        padding: 0.55rem 1.25rem;
+        color: #e2e8f0;
+        font-family: 'Orbitron', 'JetBrains Mono', monospace;
+        font-size: 0.75rem;
+        letter-spacing: 1.2px;
+        cursor: pointer;
+        clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        transition: all 0.2s ease;
+      }
+      .cv-kofi-pill:hover {
+        border-color: #00ff9d;
+        background: rgba(0, 255, 157, 0.12);
+        box-shadow: 0 0 18px rgba(0, 255, 157, 0.35);
+        transform: translateY(-2px);
+      }
+      .cv-kofi-pill .cv-accent { color: #00f0ff; font-weight: 800; }
 
       .cv-kofi-overlay {
-        position: fixed; inset: 0; z-index: 9999; background: rgba(4, 6, 11, 0.9);
-        display: none; align-items: center; justify-content: center; padding: 16px;
-        font-family: 'Courier New', Courier, monospace;
+        position: fixed;
+        inset: 0;
+        z-index: 10002;
+        background: rgba(2, 4, 9, 0.9);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        font-family: 'JetBrains Mono', monospace;
       }
       .cv-kofi-overlay.open { display: flex; }
 
       .cv-kofi-term {
-        position: relative; width: 100%; max-width: 520px; background: #0a0f1d;
-        border: 2px solid #00f0ff; border-radius: 12px; overflow: hidden; color: #e2e8f0;
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+        background: #070c16;
+        border: 2px solid #00f0ff;
+        clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+        overflow: hidden;
+        color: #e2e8f0;
+        box-shadow: 0 0 32px rgba(0, 240, 255, 0.25);
       }
       .cv-kofi-term.glitch-hit { animation: cvTermGlitch 0.42s steps(2, end); border-color: #ff2a85; }
       @keyframes cvTermGlitch {
@@ -43,84 +75,137 @@
       }
 
       .cv-kofi-hdr {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 10px 14px; background: #070b16;
-        border-bottom: 1px solid rgba(0, 240, 255, 0.28);
-        font-size: 12px; letter-spacing: 0.08em; color: #00f0ff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: rgba(0, 240, 255, 0.08);
+        border-bottom: 1px solid rgba(0, 240, 255, 0.35);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #00f0ff;
       }
       .cv-kofi-close {
-        background: transparent; border: 1px solid rgba(255, 42, 133, 0.6);
-        color: #ff2a85; font-family: inherit; font-weight: bold;
-        padding: 2px 8px; border-radius: 4px; cursor: pointer;
+        background: rgba(255, 42, 85, 0.16);
+        border: 1px solid #ff2a55;
+        color: #ff2a55;
+        font-family: inherit;
+        font-weight: 700;
+        padding: 2px 8px;
+        cursor: pointer;
       }
-      .cv-kofi-close:hover { background: #ff2a85; color: #fff; }
+      .cv-kofi-close:hover { background: #ff2a55; color: #fff; }
 
       .cv-kofi-stage {
-        position: relative; width: 100%; height: 165px; background: #03050a;
+        position: relative;
+        width: 100%;
+        height: 165px;
+        background: #03050a;
         border-bottom: 1px solid rgba(0, 240, 255, 0.25);
       }
-      #cvKofiCanvas { width: 100%; height: 100%; display: block; }
+      #cvKofiCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
       .cv-kofi-badge {
-        position: absolute; top: 8px; left: 10px; font-size: 11px; color: #00ff9d;
-        background: rgba(4, 6, 11, 0.78); padding: 2px 7px;
-        border: 1px solid rgba(0, 255, 157, 0.35); border-radius: 4px; pointer-events: none;
+        position: absolute;
+        top: 8px;
+        left: 10px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #00ff9d;
+        background: rgba(4, 6, 11, 0.85);
+        padding: 2px 8px;
+        border: 1px solid rgba(0, 255, 157, 0.4);
+        pointer-events: none;
       }
 
       #cvKofiCrack {
-        position: absolute; inset: 0; width: 100%; height: 100%;
-        pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.15s ease;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 0.15s ease;
       }
       #cvKofiCrack.active { opacity: 1; }
 
-      .cv-kofi-body { position: relative; z-index: 10; padding: 22px 20px 24px; text-align: center; }
-      .cv-kofi-title { font-size: 24px; font-weight: bold; color: #fff; margin-bottom: 6px; }
-      .cv-kofi-sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+      .cv-kofi-body { position: relative; z-index: 10; padding: 20px; text-align: center; }
+      .cv-kofi-title { font-family: 'Orbitron', sans-serif; font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+      .cv-kofi-sub { font-size: 0.8rem; color: #94a3b8; margin-bottom: 16px; line-height: 1.5; }
 
       .cv-kofi-goal {
-        background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 240, 255, 0.25);
-        border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; text-align: left;
+        background: rgba(4, 6, 11, 0.85);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        text-align: left;
       }
-      .cv-kofi-goal-row { display: flex; justify-content: space-between; font-size: 11px; color: #00f0ff; margin-bottom: 6px; }
-      .cv-kofi-track { width: 100%; height: 8px; background: #04060b; border-radius: 999px; overflow: hidden; }
+      .cv-kofi-goal-row { display: flex; justify-content: space-between; font-size: 0.68rem; color: #00f0ff; margin-bottom: 6px; }
+      .cv-kofi-track { width: 100%; height: 7px; background: rgba(30, 41, 59, 0.9); overflow: hidden; }
       .cv-kofi-fill { height: 100%; background: linear-gradient(90deg, #00f0ff, #00ff9d); }
 
       .cv-kofi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
       .cv-kofi-preset {
-        background: #0f172a; border: 1px solid #00f0ff; border-radius: 8px;
-        padding: 14px 8px; color: #fff; font-family: inherit; cursor: pointer;
+        background: rgba(10, 16, 28, 0.95);
+        border: 1px solid #00f0ff;
+        padding: 12px 8px;
+        color: #fff;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s ease;
       }
-      .cv-kofi-preset:hover { background: rgba(0, 240, 255, 0.14); border-color: #00ff9d; }
-      .cv-kofi-preset .price { display: block; font-size: 22px; font-weight: bold; color: #00f0ff; margin-bottom: 4px; }
-      .cv-kofi-preset .label { font-size: 11px; color: #94a3b8; }
+      .cv-kofi-preset:hover { background: rgba(0, 240, 255, 0.15); border-color: #00ff9d; transform: translateY(-2px); }
+      .cv-kofi-preset .price { display: block; font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 800; color: #00f0ff; margin-bottom: 4px; }
+      .cv-kofi-preset .label { font-size: 0.68rem; color: #94a3b8; }
 
       .cv-kofi-btn {
-        width: 100%; padding: 13px 16px; border-radius: 8px; font-family: inherit;
-        font-size: 14px; font-weight: bold; cursor: pointer; margin-bottom: 10px;
+        width: 100%;
+        padding: 12px 16px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        cursor: pointer;
+        margin-bottom: 10px;
+        transition: all 0.15s ease;
       }
-      .cv-kofi-btn.primary { background: #00f0ff; color: #04060b; border: none; }
-      .cv-kofi-btn.primary:hover { background: #00ff9d; }
+      .cv-kofi-btn.primary { background: #00ff9d; color: #04060b; border: none; }
+      .cv-kofi-btn.primary:hover { background: #6bffc4; }
       .cv-kofi-btn.secondary { background: rgba(255, 42, 133, 0.1); color: #ff2a85; border: 1px solid rgba(255, 42, 133, 0.55); }
-      .cv-kofi-btn.pay { background: #ffaa00; color: #04060b; border: none; font-size: 15px; }
+      .cv-kofi-btn.secondary:hover { background: rgba(255, 42, 133, 0.22); }
+      .cv-kofi-btn.pay { background: #ffaa00; color: #04060b; border: none; font-size: 0.85rem; }
 
-      .cv-kofi-back { background: none; border: none; color: #94a3b8; font-family: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
-      .cv-kofi-counter { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 18px 0 8px; font-size: 20px; color: #fff; }
-      .cv-kofi-counter input { width: 84px; padding: 8px; font-size: 20px; font-family: inherit; font-weight: bold; text-align: center; background: #04060b; color: #00f0ff; border: 2px solid #00f0ff; border-radius: 6px; }
-      .cv-kofi-total { font-size: 18px; color: #00ff9d; font-weight: bold; margin-bottom: 18px; }
-      .cv-kofi-reunion { background: rgba(0, 255, 157, 0.12); border: 1px solid #00ff9d; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 12px; color: #00ff9d; }
+      .cv-kofi-back { background: none; border: none; color: #94a3b8; font-family: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
+      .cv-kofi-counter { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 16px 0 8px; font-size: 1.2rem; color: #fff; }
+      .cv-kofi-counter input { width: 84px; padding: 8px; font-size: 1.2rem; font-family: 'Orbitron', sans-serif; font-weight: 800; text-align: center; background: #04060b; color: #00f0ff; border: 2px solid #00f0ff; }
+      .cv-kofi-total { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; color: #00ff9d; font-weight: 800; margin-bottom: 16px; }
+      .cv-kofi-reunion { background: rgba(0, 255, 157, 0.12); border: 1px solid #00ff9d; padding: 10px 12px; margin-bottom: 14px; font-size: 0.72rem; color: #00ff9d; }
       .cv-kofi-view { display: none; }
       .cv-kofi-view.active { display: block; }
     `;
     document.head.appendChild(style);
+
     const pct = Math.min(100, Math.round((GOAL_CURRENT / GOAL_TARGET) * 100));
+
+    // Mount the Ko-fi button inside <footer> so it stays at the bottom (does not follow scroll)
+    const pillWrap = document.createElement("div");
+    pillWrap.className = "cv-kofi-footer-wrap";
+    pillWrap.innerHTML = `
+      <button class="cv-kofi-pill" id="cvKofiPillBtn">
+        <span>MADE BY <span class="cv-accent">DD3VV</span></span>
+        <span>•</span>
+        <span>🛸 BUY BOB A KO-FI</span>
+      </button>
+    `;
+    const footerEl = document.querySelector("footer") || document.querySelector(".container") || document.body;
+    footerEl.appendChild(pillWrap);
+
+    // Mount the modal overlay in document.body
     const root = document.createElement("div");
     root.id = "cvKofiRoot";
     root.innerHTML = `
-      <button class="cv-kofi-pill" id="cvKofiPillBtn">
-        <span>Made by <span class="cv-accent">Dd3vv</span></span>
-        <span>•</span>
-        <span>🛸 Buy Bob a Ko-fi</span>
-      </button>
-
       <div class="cv-kofi-overlay" id="cvKofiOverlay">
         <div class="cv-kofi-term" id="cvKofiTerm">
           <svg id="cvKofiCrack" viewBox="0 0 520 520" preserveAspectRatio="none">
@@ -148,7 +233,7 @@
 
           <div class="cv-kofi-body">
             <div class="cv-kofi-view active" id="cvViewMenu">
-              <div class="cv-kofi-title">Add a tip?</div>
+              <div class="cv-kofi-title">ADD A TIP?</div>
               <div class="cv-kofi-sub">Your support funds new Cyber Vault builds &amp; Bob's Mars debt.</div>
               <div class="cv-kofi-goal">
                 <div class="cv-kofi-goal-row">
@@ -167,7 +252,7 @@
             </div>
 
             <div class="cv-kofi-view" id="cvViewCustom">
-              <div class="cv-kofi-title">How many coffees?</div>
+              <div class="cv-kofi-title">HOW MANY COFFEES?</div>
               <div class="cv-kofi-sub">Engaging warp drive to Mars sector...</div>
               <div class="cv-kofi-counter">
                 <span>☕ ×</span>
@@ -181,24 +266,7 @@
             <div class="cv-kofi-view" id="cvViewCheckout">
               <div class="cv-kofi-reunion" id="cvReunionBanner" style="display:none;">
                 ★ SECRET CUTSCENE UNLOCKED: BOB REUNITED WITH HIS FAMILY ON MARS! ★
-              </div>
-              <div class="cv-kofi-title" id="cvCheckoutTitle">$3 tip</div>
-              <div class="cv-kofi-sub" id="cvCheckoutSub">One coffee, coming right up.</div>
-              <button class="cv-kofi-btn pay" id="cvPayBtn">⚡ COMPLETE TIP ON KO-FI</button>
-              <button class="cv-kofi-back" data-cv-back>Back</button>
-            </div>
-
-            <div class="cv-kofi-view" id="cvViewNoTip">
-              <div class="cv-kofi-title" style="color:#ff2a85;">HULL BREACH // NO WORRIES</div>
-              <div class="cv-kofi-sub">Cyber Vault is free either way — thanks for stopping by :)</div>
-              <button class="cv-kofi-btn primary" id="cvRepairBtn">ACTUALLY, LET ME TIP</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(root);
-    const overlay = document.getElementById("cvKofiOverlay");
+              </div>    const overlay = document.getElementById("cvKofiOverlay");
     const terminal = document.getElementById("cvKofiTerm");
     const crackOverlay = document.getElementById("cvKofiCrack");
     const stageStatus = document.getElementById("cvKofiStatus");
@@ -218,21 +286,21 @@
       size: Math.random() > 0.7 ? 2 : 1
     }));
 
-    let audioCtx = null;
+    let localAudioCtx = null;
     function playTone(freq, endFreq, duration, type = "square", gainVal = 0.06) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        if (!localAudioCtx) localAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = localAudioCtx.createOscillator();
+        const gain = localAudioCtx.createGain();
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), audioCtx.currentTime + duration);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.frequency.setValueAtTime(freq, localAudioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), localAudioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(gainVal, localAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, localAudioCtx.currentTime + duration);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(localAudioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        osc.stop(localAudioCtx.currentTime + duration);
       } catch (e) {}
     }
 
@@ -283,9 +351,10 @@
         stageStatus.textContent = "THRUSTERS: ASCENDING TO ORBIT";
         stageStatus.style.color = "#00f0ff";
         playTone(240, 880, 0.35, "sawtooth", 0.06);
+        if (typeof payDownBobDebt === "function") payDownBobDebt(250000);
         document.getElementById("cvReunionBanner").style.display = "none";
-        document.getElementById("cvCheckoutTitle").textContent = `$${btn.dataset.amount} tip`;
-        document.getElementById("cvCheckoutSub").textContent = `${btn.dataset.label}, coming right up.`;
+        document.getElementById("cvCheckoutTitle").textContent = `$${btn.dataset.amount} TIP`;
+        document.getElementById("cvCheckoutSub").textContent = `${btn.dataset.label}, coming right up (-250K ZN Mars Debt).`;
         showView("cvViewCheckout");
       });
     });
@@ -315,9 +384,10 @@
       stageStatus.textContent = "MARS COLONY // FAMILY REUNION";
       stageStatus.style.color = "#ffaa00";
       playReunionJingle();
+      if (typeof payDownBobDebt === "function") payDownBobDebt(500000);
       document.getElementById("cvReunionBanner").style.display = "block";
-      document.getElementById("cvCheckoutTitle").textContent = `$${count * 3} custom tip`;
-      document.getElementById("cvCheckoutSub").textContent = `${count} coffee${count > 1 ? "s" : ""} — Bob made it home!`;
+      document.getElementById("cvCheckoutTitle").textContent = `$${count * 3} CUSTOM TIP`;
+      document.getElementById("cvCheckoutSub").textContent = `${count} coffee${count > 1 ? "s" : ""} — Bob made it home (-500K ZN)!`;
       showView("cvViewCheckout");
     });
 
@@ -343,6 +413,7 @@
     document.getElementById("cvPayBtn").addEventListener("click", () => {
       window.open(KOFI_BASE_URL, "_blank", "noopener,noreferrer");
     });
+
     function spawnParticle(x, y, vx, vy, color, life = 35) {
       particles.push({ x, y, vx, vy, color, life, maxLife: life });
     }
@@ -502,3 +573,22 @@
     initBobKofiTerminal();
   }
 })();
+
+
+              <div class="cv-kofi-title" id="cvCheckoutTitle">$3 TIP</div>
+              <div class="cv-kofi-sub" id="cvCheckoutSub">One coffee, coming right up.</div>
+              <button class="cv-kofi-btn pay" id="cvPayBtn">⚡ COMPLETE TIP ON KO-FI</button>
+              <button class="cv-kofi-back" data-cv-back>Back</button>
+            </div>
+
+            <div class="cv-kofi-view" id="cvViewNoTip">
+              <div class="cv-kofi-title" style="color:#ff2a85;">HULL BREACH // NO WORRIES</div>
+              <div class="cv-kofi-sub">Cyber Vault is free either way — thanks for stopping by :)</div>
+              <button class="cv-kofi-btn primary" id="cvRepairBtn">ACTUALLY, LET ME TIP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(root);
+
