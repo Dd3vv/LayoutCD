@@ -2526,6 +2526,104 @@ function drawBobLoreScene() {
 
   loreRaf = requestAnimationFrame(drawBobLoreScene);
 }
+/* === BOB'S LORE MELANCHOLIC AMBIENT SYNTH ("MARTIAN LULLABY") === */
+let loreMusicTimer = null;
+let loreMusicStep = 0;
+let loreMasterGain = null;
+
+// Bittersweet minor-9th ambient progression (original composition)
+const LORE_AMBIENT_CHORDS = [
+  { bass: 110.00, pad: [220.00, 261.63, 329.63, 493.88] }, // Am9
+  { bass: 87.31,  pad: [174.61, 220.00, 261.63, 392.00] }, // Fmaj9
+  { bass: 65.41,  pad: [196.00, 246.94, 329.63, 392.00] }, // Cmaj7/G
+  { bass: 82.41,  pad: [164.81, 246.94, 293.66, 392.00] }  // Em7
+];
+
+function playLoreAmbientStep(step) {
+  try {
+    initAudio();
+    if (!loreMasterGain) {
+      loreMasterGain = audioCtx.createGain();
+      loreMasterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      loreMasterGain.connect(audioCtx.destination);
+    }
+
+    const now = audioCtx.currentTime;
+    const chord = LORE_AMBIENT_CHORDS[step % LORE_AMBIENT_CHORDS.length];
+    const duration = 3.4;
+
+    // Warm sub-bass note
+    const bassOsc = audioCtx.createOscillator();
+    const bassGain = audioCtx.createGain();
+    bassOsc.type = "sine";
+    bassOsc.frequency.setValueAtTime(chord.bass, now);
+    bassGain.gain.setValueAtTime(0.001, now);
+    bassGain.gain.linearRampToValueAtTime(0.09, now + 0.6);
+    bassGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    bassOsc.connect(bassGain);
+    bassGain.connect(loreMasterGain);
+    bassOsc.start(now);
+    bassOsc.stop(now + duration + 0.05);
+
+    // Floating emotional pad & bell arpeggio
+    chord.pad.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = idx % 2 === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.35);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(850, now);
+
+      gain.gain.setValueAtTime(0.001, now + idx * 0.35);
+      gain.gain.linearRampToValueAtTime(0.038, now + idx * 0.35 + 0.55);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(loreMasterGain);
+      osc.start(now + idx * 0.35);
+      osc.stop(now + duration + 0.05);
+    });
+  } catch (e) {}
+}
+
+function startLoreAmbientMusic() {
+  stopLoreAmbientMusic();
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    loreMasterGain = audioCtx.createGain();
+    loreMasterGain.gain.setValueAtTime(0.001, now);
+    loreMasterGain.gain.linearRampToValueAtTime(1.0, now + 0.8);
+    loreMasterGain.connect(audioCtx.destination);
+  } catch (e) {}
+
+  loreMusicStep = 0;
+  playLoreAmbientStep(0);
+  loreMusicTimer = setInterval(() => {
+    loreMusicStep++;
+    playLoreAmbientStep(loreMusicStep);
+  }, 3200);
+}
+
+function stopLoreAmbientMusic() {
+  if (loreMusicTimer) {
+    clearInterval(loreMusicTimer);
+    loreMusicTimer = null;
+  }
+  try {
+    if (loreMasterGain && audioCtx) {
+      const now = audioCtx.currentTime;
+      loreMasterGain.gain.cancelScheduledValues(now);
+      loreMasterGain.gain.setValueAtTime(loreMasterGain.gain.value, now);
+      loreMasterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    }
+  } catch (e) {}
+}
+
 function openBobLoreModal() {
   if (!bobLoreModal) return;
   loreIndex = 0;
@@ -2533,6 +2631,7 @@ function openBobLoreModal() {
   bobLoreModal.setAttribute("aria-hidden", "false");
   updateLoreChapter();
   refreshBobDebtUI();
+  startLoreAmbientMusic();
   cancelAnimationFrame(loreRaf);
   drawBobLoreScene();
 }
@@ -2541,53 +2640,6 @@ function closeBobLoreModal() {
   if (!bobLoreModal) return;
   bobLoreModal.classList.remove("open");
   bobLoreModal.setAttribute("aria-hidden", "true");
+  stopLoreAmbientMusic();
   cancelAnimationFrame(loreRaf);
 }
-
-if (bobLoreBtn) {
-  bobLoreBtn.addEventListener("pointerdown", (e) => {
-    e.stopPropagation();
-  });
-  bobLoreBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    openBobLoreModal();
-  });
-}
-
-if (bobLoreClose) {
-  bobLoreClose.addEventListener("click", closeBobLoreModal);
-}
-
-if (bobLoreModal) {
-  bobLoreModal.addEventListener("click", (e) => {
-    if (e.target === bobLoreModal) closeBobLoreModal();
-  });
-}
-
-if (bobLorePrev) {
-  bobLorePrev.addEventListener("click", () => {
-    if (loreIndex > 0) {
-      loreIndex--;
-      updateLoreChapter();
-    }
-  });
-}
-
-if (bobLoreNext) {
-  bobLoreNext.addEventListener("click", () => {
-    if (loreIndex < BOB_LORE_CHAPTERS.length - 1) {
-      loreIndex++;
-      updateLoreChapter();
-    } else {
-      closeBobLoreModal();
-    }
-  });
-}
-
-window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && bobLoreModal && bobLoreModal.classList.contains("open")) {
-    closeBobLoreModal();
-  }
-});
-
-refreshBobDebtUI();
