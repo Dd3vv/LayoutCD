@@ -1,0 +1,585 @@
+<!-- === SECTION 01/04: HEAD & CYBER CLASSROOM STYLES === -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROFESSOR_Z // NEURAL TUTOR</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #04060b;
+      --panel: rgba(10, 16, 28, 0.94);
+      --cyan: #00f0ff;
+      --magenta: #ff2a85;
+      --green: #00ff9d;
+      --amber: #ffbe0b;
+      --text: #e2e8f0;
+      --muted: #7c8da6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.14), transparent 60%),
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.25rem;
+    }
+
+    .classroom {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 1.75rem;
+      box-shadow: 0 0 38px rgba(0, 240, 255, 0.14);
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.78rem;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      padding: 0.4rem 0.85rem;
+      transition: 0.2s;
+    }
+
+    .back-link:hover { background: var(--cyan); color: #04060b; }
+
+    .subject-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(4, 6, 11, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--muted);
+      padding: 0.45rem 0.9rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(0, 255, 157, 0.1);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.2);
+    }
+
+    .tab-btn.locked { opacity: 0.45; cursor: not-allowed; }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 700px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    .bot-bay {
+      background: rgba(4, 6, 11, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    #botCanvas {
+      image-rendering: pixelated;
+      width: 160px;
+      height: 160px;
+      display: block;
+    }
+
+    .bot-dialogue {
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--cyan);
+      min-height: 54px;
+    }
+
+    .chalkboard {
+      background: rgba(3, 8, 14, 0.95);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 240px;
+      position: relative;
+    }
+
+    .topic-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .topic-select {
+      background: #04060b;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      outline: none;
+    }
+
+    .problem-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.2rem, 3vw, 1.75rem);
+      color: #ffffff;
+      text-align: center;
+      margin: 1rem 0;
+      letter-spacing: 1px;
+    }
+
+    .steps-box {
+      background: rgba(0, 240, 255, 0.06);
+      border-left: 3px solid var(--amber);
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #fde68a;
+      display: none;
+      margin-top: 0.5rem;
+    }
+
+    .steps-box.visible { display: block; }
+
+    .controls-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    #answerInput {
+      flex: 1;
+      min-width: 160px;
+      background: rgba(4, 6, 11, 0.95);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      padding: 0.8rem 1rem;
+      outline: none;
+    }
+
+    .btn {
+      border: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.8rem 1.2rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: 0.2s;
+    }
+
+    .btn-submit { background: var(--green); color: #04060b; }
+    .btn-submit:hover { background: #7affcb; box-shadow: 0 0 16px rgba(0, 255, 157, 0.6); }
+
+    .btn-step {
+      background: rgba(255, 190, 11, 0.14);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+    }
+    .btn-step:hover { background: var(--amber); color: #04060b; }
+
+    .btn-next {
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+    }
+    .btn-next:hover { background: var(--cyan); color: #04060b; }
+
+    .stats-strip {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(0, 240, 255, 0.2);
+      font-size: 0.75rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .stats-strip strong { color: var(--green); font-family: 'Orbitron', sans-serif; }
+  </style>
+</head>
+<!-- === SECTION 02/04: CLASSROOM HTML LAYOUT === -->
+<body>
+  <div class="classroom">
+    <div class="top-bar">
+      <h1>PROFESSOR_Z // NEURAL TUTOR</h1>
+      <a href="./index.html" class="back-link">← RETURN TO VAULT</a>
+    </div>
+
+    <!-- Modular Subject Selector (Ready for future subjects) -->
+    <div class="subject-tabs" id="subjectTabs">
+      <button class="tab-btn active" data-subject="math">01 // MATHEMATICS</button>
+      <button class="tab-btn locked" title="Module compiling...">02 // PHYSICS [SOON]</button>
+      <button class="tab-btn locked" title="Module compiling...">03 // CHEMISTRY [SOON]</button>
+      <button class="tab-btn locked" title="Module compiling...">04 // CODE LOGIC [SOON]</button>
+    </div>
+
+    <div class="stage">
+      <div class="bot-bay">
+        <canvas id="botCanvas" width="80" height="80"></canvas>
+        <div class="bot-dialogue" id="botSpeech">"Greetings, cadet. Select a math module and compute the output."</div>
+      </div>
+
+      <div class="chalkboard">
+        <div class="topic-bar">
+          <span>MODULE: <strong id="topicLabel" style="color:var(--green);">ARITHMETIC</strong></span>
+          <select id="topicSelect" class="topic-select">
+            <option value="arithmetic">Arithmetic & Order of Ops</option>
+            <option value="algebra">Linear Algebra (Solve for x)</option>
+            <option value="powers">Exponents & Square Roots</option>
+            <option value="geometry">Geometry & Triangles</option>
+          </select>
+        </div>
+
+        <div class="problem-text" id="problemDisplay">LOADING EQUATION...</div>
+        <div class="steps-box" id="stepsDisplay"></div>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <input type="text" id="answerInput" placeholder="Enter numeric answer (e.g. 42)..." autocomplete="off" />
+      <button class="btn btn-submit" id="submitBtn">VERIFY</button>
+      <button class="btn btn-step" id="stepBtn">SHOW STEPS</button>
+      <button class="btn btn-next" id="nextBtn">SKIP ↻</button>
+    </div>
+
+    <div class="stats-strip">
+      <span>SOLVED: <strong id="solvedCount">0</strong></span>
+      <span>STREAK: <strong id="streakCount">0x</strong></span>
+      <span>BOB'S DEBT PAID: <strong id="zoonusEarned">0 ZN</strong></span>
+    </div>
+  </div>
+<!-- === SECTION 03/04: PIXEL ROBOT TEACHER & VOICE SYNTH === -->
+  <script>
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function botVoiceChirp(mood = "talk") {
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const patterns = {
+          talk:,
+          happy: [523.25, 659.25, 783.99, 1046.5],
+          error:,
+          hint: [392, 493.88, 587.33]
+        };
+        const freqs = patterns[mood] || patterns.talk;
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = mood === "error" ? "sawtooth" : "square";
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          gain.gain.setValueAtTime(0.06, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.095);
+        });
+      } catch (e) {}
+    }
+
+    const botCanvas = document.getElementById("botCanvas");
+    const bCtx = botCanvas.getContext("2d");
+    let botTick = 0;
+    let botMood = "idle"; // idle | happy | error | hint
+    let botMoodTimer = 0;
+
+    function setBotMood(mood, text) {
+      botMood = mood;
+      botMoodTimer = 90;
+      const speechEl = document.getElementById("botSpeech");
+      if (speechEl && text) speechEl.textContent = `"${text}"`;
+      botVoiceChirp(mood === "idle" ? "talk" : mood);
+    }
+
+    function rpx(x, y, w, h, col) {
+      bCtx.fillStyle = col;
+      bCtx.fillRect(Math.round(x) * 2, Math.round(y) * 2, Math.round(w) * 2, Math.round(h) * 2);
+    }
+
+    function drawProfessorZ() {
+      bCtx.clearRect(0, 0, 80, 80);
+      botTick++;
+      if (botMoodTimer > 0) {
+        botMoodTimer--;
+        if (botMoodTimer === 0) botMood = "idle";
+      }
+
+      const hover = Math.round(Math.sin(botTick * 0.08) * 1.5);
+      const shake = botMood === "error" && botMoodTimer > 60 ? (botTick % 2 === 0 ? -1 : 1) : 0;
+      const ox = 8 + shake;
+      const oy = 4 + hover;
+
+      // Graduation Cap (Mortarboard)
+      rpx(ox + 6, oy + 2, 12, 2, "#1e293b");
+      rpx(ox + 3, oy + 4, 18, 2, "#334155");
+      rpx(ox + 19, oy + 5, 1, 5, "#ffbe0b"); // Gold tassel
+
+      // Robot Head Frame
+      rpx(ox + 5, oy + 6, 14, 11, "#94a3b8");
+      rpx(ox + 6, oy + 7, 12, 9, "#04060b"); // Dark LED screen
+
+      // LED Eyes based on mood
+      const eyeCol = botMood === "happy" ? "#00ff9d" : botMood === "error" ? "#ff2a85" : botMood === "hint" ? "#ffbe0b" : "#00f0ff";
+      if (botMood === "happy") {
+        rpx(ox + 8, oy + 9, 3, 1, eyeCol);
+        rpx(ox + 7, oy + 10, 1, 1, eyeCol);
+        rpx(ox + 11, oy + 10, 1, 1, eyeCol);
+        rpx(ox + 13, oy + 9, 3, 1, eyeCol);
+        rpx(ox + 12, oy + 10, 1, 1, eyeCol);
+        rpx(ox + 16, oy + 10, 1, 1, eyeCol);
+      } else if (botMood === "error") {
+        rpx(ox + 8, oy + 9, 1, 1, eyeCol);
+        rpx(ox + 10, oy + 9, 1, 1, eyeCol);
+        rpx(ox + 9, oy + 10, 1, 1, eyeCol);
+        rpx(ox + 8, oy + 11, 1, 1, eyeCol);
+        rpx(ox + 10, oy + 11, 1, 1, eyeCol);
+
+        rpx(ox + 14, oy + 9, 1, 1, eyeCol);
+        rpx(ox + 16, oy + 9, 1, 1, eyeCol);
+        rpx(ox + 15, oy + 10, 1, 1, eyeCol);
+        rpx(ox + 14, oy + 11, 1, 1, eyeCol);
+        rpx(ox + 16, oy + 11, 1, 1, eyeCol);
+      } else {
+        const blink = botTick % 90 < 4;
+        rpx(ox + 8, oy + 10, 3, blink ? 1 : 2, eyeCol);
+        rpx(ox + 13, oy + 10, 3, blink ? 1 : 2, eyeCol);
+      }
+
+      // Voice Waveform Mouth
+      const wave = botMoodTimer > 45 ? (botTick % 6 < 3 ? 2 : 1) : 1;
+      rpx(ox + 9, oy + 13, 6, wave, eyeCol);
+
+      // Torso & Chest Core
+      rpx(ox + 6, oy + 18, 12, 10, "#64748b");
+      rpx(ox + 8, oy + 20, 8, 6, "#1e293b");
+      rpx(ox + 10, oy + 21, 4, 4, eyeCol);
+
+      // Pointing Arm (points toward chalkboard when hinting)
+      const armLift = botMood === "hint" ? -3 : Math.round(Math.sin(botTick * 0.1) * 1);
+      rpx(ox + 3, oy + 19, 2, 6, "#94a3b8");
+      rpx(ox + 19, oy + 19 + armLift, 4, 2, "#94a3b8");
+      if (botMood === "hint") {
+        rpx(ox + 23, oy + 17 + armLift, 4, 1, "#ffbe0b"); // Laser pointer
+      }
+
+      // Hover Thruster Base
+      rpx(ox + 8, oy + 28, 8, 2, "#334155");
+      if (botTick % 4 < 2) {
+        rpx(ox + 9, oy + 30, 6, 2, "#00f0ff");
+      }
+
+      requestAnimationFrame(drawProfessorZ);
+    }
+    drawProfessorZ();
+<!-- === SECTION 04/04: MODULAR MATH ENGINE & VAULT SYNC === -->
+    const SUBJECTS = {
+      math: {
+        arithmetic() {
+          const a = Math.floor(Math.random() * 18) + 4;
+          const b = Math.floor(Math.random() * 12) + 3;
+          const c = Math.floor(Math.random() * 25) + 5;
+          const ans = a * b + c;
+          return {
+            question: `(${a} × ${b}) + ${c} = ?`,
+            answer: ans,
+            steps: [
+              `Step 1: Follow PEMDAS/BODMAS — multiply first: ${a} × ${b} = ${a * b}`,
+              `Step 2: Add the remaining term: ${a * b} + ${c} = ${ans}`
+            ]
+          };
+        },
+        algebra() {
+          const x = Math.floor(Math.random() * 14) + 2;
+          const m = Math.floor(Math.random() * 7) + 2;
+          const b = Math.floor(Math.random() * 20) + 1;
+          const total = m * x + b;
+          return {
+            question: `Solve for x:  ${m}x + ${b} = ${total}`,
+            answer: x,
+            steps: [
+              `Step 1: Subtract ${b} from both sides → ${m}x = ${total} - ${b} = ${total - b}`,
+              `Step 2: Divide both sides by ${m} → x = ${total - b} ÷ ${m} = ${x}`
+            ]
+          };
+        },
+        powers() {
+          const base = Math.floor(Math.random() * 11) + 3;
+          const sq = base * base;
+          const extra = Math.floor(Math.random() * 10) + 2;
+          const ans = base + extra;
+          return {
+            question: `√${sq} + ${extra} = ?`,
+            answer: ans,
+            steps: [
+              `Step 1: Find the square root: √${sq} = ${base} (since ${base} × ${base} = ${sq})`,
+              `Step 2: Add ${extra}: ${base} + ${extra} = ${ans}`
+            ]
+          };
+        },
+        geometry() {
+          const base = (Math.floor(Math.random() * 9) + 2) * 2;
+          const height = Math.floor(Math.random() * 12) + 3;
+          const area = 0.5 * base * height;
+          return {
+            question: `Triangle Area: base = ${base}, height = ${height}`,
+            answer: area,
+            steps: [
+              `Step 1: Use formula Area = ½ × base × height`,
+              `Step 2: ½ × ${base} × ${height} = ${0.5 * base} × ${height} = ${area}`
+            ]
+          };
+        }
+      }
+      // Future subjects (physics, chemistry, code) can be added right here!
+    };
+
+    let currentSubject = "math";
+    let currentTopic = "arithmetic";
+    let currentProblem = null;
+    let solved = 0;
+    let streak = 0;
+    let sessionZoonus = 0;
+
+    const problemDisplay = document.getElementById("problemDisplay");
+    const stepsDisplay = document.getElementById("stepsDisplay");
+    const answerInput = document.getElementById("answerInput");
+    const topicSelect = document.getElementById("topicSelect");
+    const topicLabel = document.getElementById("topicLabel");
+
+    function creditBobDebt(amount) {
+      sessionZoonus += amount;
+      document.getElementById("zoonusEarned").textContent = sessionZoonus.toLocaleString() + " ZN";
+      const key = "dd3vv_bob_zoonus_debt";
+      const cur = parseInt(localStorage.getItem(key), 10);
+      if (!Number.isNaN(cur) && cur > 0) {
+        localStorage.setItem(key, String(Math.max(0, cur - amount)));
+      }
+    }
+
+    function generateProblem() {
+      currentTopic = topicSelect.value;
+      topicLabel.textContent = currentTopic.toUpperCase();
+      currentProblem = SUBJECTS[currentSubject][currentTopic]();
+      problemDisplay.textContent = currentProblem.question;
+      stepsDisplay.classList.remove("visible");
+      stepsDisplay.innerHTML = currentProblem.steps.join("<br>");
+      answerInput.value = "";
+      answerInput.focus();
+    }
+
+    function checkAnswer() {
+      if (!currentProblem) return;
+      const userVal = parseFloat(answerInput.value.trim());
+      if (Number.isNaN(userVal)) {
+        setBotMood("error", "Input error: please enter a valid number.");
+        return;
+      }
+
+      if (Math.abs(userVal - currentProblem.answer) < 0.001) {
+        solved++;
+        streak++;
+        const reward = 15000 + streak * 2500;
+        creditBobDebt(reward);
+        document.getElementById("solvedCount").textContent = solved;
+        document.getElementById("streakCount").textContent = streak + "x";
+        setBotMood("happy", `Optimal! +${reward.toLocaleString()} ZN sent to Bob's Mars debt!`);
+        setTimeout(generateProblem, 1100);
+      } else {
+        streak = 0;
+        document.getElementById("streakCount").textContent = "0x";
+        stepsDisplay.classList.add("visible");
+        setBotMood("error", "Calculation mismatch. Review the breakdown on the board.");
+      }
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", checkAnswer);
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkAnswer();
+    });
+
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      stepsDisplay.classList.add("visible");
+      setBotMood("hint", "Displaying step-by-step neural derivation.");
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      streak = 0;
+      document.getElementById("streakCount").textContent = "0x";
+      setBotMood("idle", "Loading next equation...");
+      generateProblem();
+    });
+
+    topicSelect.addEventListener("change", () => {
+      setBotMood("idle", `Switching module to ${topicSelect.value.toUpperCase()}.`);
+      generateProblem();
+    });
+
+    generateProblem();
+  </script>
+</body>
+</html>
