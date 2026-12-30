@@ -1,4 +1,4 @@
-<!-- === SECTION 01/04: HEAD & CYBER CLASSROOM STYLES === -->
+<!-- === SECTION 01/12: HEAD & CYBER VARIABLES === -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,10 +35,10 @@
       align-items: center;
       padding: 1.25rem;
     }
-
+/* === SECTION 02/12: CLASSROOM CONTAINER, HEADER & SUBJECT TABS === */
     .classroom {
       width: 100%;
-      max-width: 920px;
+      max-width: 940px;
       background: var(--panel);
       border: 1px solid rgba(0, 240, 255, 0.35);
       padding: 1.75rem;
@@ -88,13 +88,15 @@
       background: rgba(4, 6, 11, 0.85);
       border: 1px solid rgba(0, 240, 255, 0.3);
       color: var(--muted);
-      padding: 0.45rem 0.9rem;
+      padding: 0.48rem 0.85rem;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 1px;
       cursor: pointer;
       transition: 0.2s;
     }
+
+    .tab-btn:hover { border-color: var(--cyan); color: #fff; }
 
     .tab-btn.active {
       border-color: var(--green);
@@ -102,9 +104,7 @@
       background: rgba(0, 255, 157, 0.1);
       box-shadow: 0 0 12px rgba(0, 255, 157, 0.2);
     }
-
-    .tab-btn.locked { opacity: 0.45; cursor: not-allowed; }
-
+/* === SECTION 03/12: ROBOT BAY, CHALKBOARD & INPUT CONTROLS === */
     .stage {
       display: grid;
       grid-template-columns: 230px 1fr;
@@ -112,7 +112,7 @@
       margin-bottom: 1.25rem;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 720px) {
       .stage { grid-template-columns: 1fr; }
     }
 
@@ -149,8 +149,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 240px;
-      position: relative;
+      min-height: 250px;
     }
 
     .topic-bar {
@@ -170,17 +169,19 @@
       color: var(--cyan);
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.75rem;
-      padding: 0.25rem 0.5rem;
+      padding: 0.3rem 0.55rem;
       outline: none;
     }
 
     .problem-text {
       font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.2rem, 3vw, 1.75rem);
+      font-size: clamp(1.05rem, 2.5vw, 1.45rem);
       color: #ffffff;
       text-align: center;
       margin: 1rem 0;
-      letter-spacing: 1px;
+      line-height: 1.5;
+      letter-spacing: 0.8px;
+      white-space: pre-line;
     }
 
     .steps-box {
@@ -204,12 +205,12 @@
 
     #answerInput {
       flex: 1;
-      min-width: 160px;
+      min-width: 180px;
       background: rgba(4, 6, 11, 0.95);
       border: 1px solid var(--cyan);
       color: #fff;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       padding: 0.8rem 1rem;
       outline: none;
     }
@@ -218,8 +219,8 @@
       border: none;
       font-family: 'Orbitron', sans-serif;
       font-weight: 800;
-      font-size: 0.78rem;
-      padding: 0.8rem 1.2rem;
+      font-size: 0.76rem;
+      padding: 0.8rem 1.15rem;
       cursor: pointer;
       letter-spacing: 1px;
       transition: 0.2s;
@@ -228,18 +229,10 @@
     .btn-submit { background: var(--green); color: #04060b; }
     .btn-submit:hover { background: #7affcb; box-shadow: 0 0 16px rgba(0, 255, 157, 0.6); }
 
-    .btn-step {
-      background: rgba(255, 190, 11, 0.14);
-      border: 1px solid var(--amber);
-      color: var(--amber);
-    }
+    .btn-step { background: rgba(255, 190, 11, 0.14); border: 1px solid var(--amber); color: var(--amber); }
     .btn-step:hover { background: var(--amber); color: #04060b; }
 
-    .btn-next {
-      background: rgba(0, 240, 255, 0.14);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-    }
+    .btn-next { background: rgba(0, 240, 255, 0.14); border: 1px solid var(--cyan); color: var(--cyan); }
     .btn-next:hover { background: var(--cyan); color: #04060b; }
 
     .stats-strip {
@@ -257,7 +250,7 @@
     .stats-strip strong { color: var(--green); font-family: 'Orbitron', sans-serif; }
   </style>
 </head>
-<!-- === SECTION 02/04: CLASSROOM HTML LAYOUT === -->
+<!-- === SECTION 04/12: CLASSROOM DOM MARKUP === -->
 <body>
   <div class="classroom">
     <div class="top-bar">
@@ -265,38 +258,33 @@
       <a href="./index.html" class="back-link">← RETURN TO VAULT</a>
     </div>
 
-    <!-- Modular Subject Selector (Ready for future subjects) -->
     <div class="subject-tabs" id="subjectTabs">
       <button class="tab-btn active" data-subject="math">01 // MATHEMATICS</button>
-      <button class="tab-btn locked" title="Module compiling...">02 // PHYSICS [SOON]</button>
-      <button class="tab-btn locked" title="Module compiling...">03 // CHEMISTRY [SOON]</button>
-      <button class="tab-btn locked" title="Module compiling...">04 // CODE LOGIC [SOON]</button>
+      <button class="tab-btn" data-subject="physics">02 // PHYSICS</button>
+      <button class="tab-btn" data-subject="chemistry">03 // CHEMISTRY</button>
+      <button class="tab-btn" data-subject="code">04 // CODE LOGIC</button>
+      <button class="tab-btn" data-subject="english">05 // ENGLISH</button>
     </div>
 
     <div class="stage">
       <div class="bot-bay">
         <canvas id="botCanvas" width="80" height="80"></canvas>
-        <div class="bot-dialogue" id="botSpeech">"Greetings, cadet. Select a math module and compute the output."</div>
+        <div class="bot-dialogue" id="botSpeech">"Greetings, cadet. All 5 neural curriculum cores are online."</div>
       </div>
 
       <div class="chalkboard">
         <div class="topic-bar">
-          <span>MODULE: <strong id="topicLabel" style="color:var(--green);">ARITHMETIC</strong></span>
-          <select id="topicSelect" class="topic-select">
-            <option value="arithmetic">Arithmetic & Order of Ops</option>
-            <option value="algebra">Linear Algebra (Solve for x)</option>
-            <option value="powers">Exponents & Square Roots</option>
-            <option value="geometry">Geometry & Triangles</option>
-          </select>
+          <span>SUBJECT: <strong id="subjectLabel" style="color:var(--green);">MATHEMATICS</strong></span>
+          <select id="topicSelect" class="topic-select"></select>
         </div>
 
-        <div class="problem-text" id="problemDisplay">LOADING EQUATION...</div>
+        <div class="problem-text" id="problemDisplay">INITIALIZING CORE...</div>
         <div class="steps-box" id="stepsDisplay"></div>
       </div>
     </div>
 
     <div class="controls-row">
-      <input type="text" id="answerInput" placeholder="Enter numeric answer (e.g. 42)..." autocomplete="off" />
+      <input type="text" id="answerInput" placeholder="Enter your answer..." autocomplete="off" spellcheck="false" />
       <button class="btn btn-submit" id="submitBtn">VERIFY</button>
       <button class="btn btn-step" id="stepBtn">SHOW STEPS</button>
       <button class="btn btn-next" id="nextBtn">SKIP ↻</button>
@@ -308,12 +296,17 @@
       <span>BOB'S DEBT PAID: <strong id="zoonusEarned">0 ZN</strong></span>
     </div>
   </div>
-<!-- === SECTION 03/04: PIXEL ROBOT TEACHER & VOICE SYNTH === -->
+<!-- === SECTION 05/12: WEB AUDIO VOICE SYNTH === -->
   <script>
     let audioCtx = null;
+
     function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
     }
 
     function botVoiceChirp(mood = "talk") {
@@ -321,9 +314,9 @@
         initAudio();
         const now = audioCtx.currentTime;
         const patterns = {
-          talk:,
+          talk: [440, 523.25],
           happy: [523.25, 659.25, 783.99, 1046.5],
-          error:,
+          error: [220, 155.56],
           hint: [392, 493.88, 587.33]
         };
         const freqs = patterns[mood] || patterns.talk;
@@ -341,16 +334,16 @@
         });
       } catch (e) {}
     }
-
+/* === SECTION 06/12: PIXEL ROBOT TEACHER CANVAS RENDERER === */
     const botCanvas = document.getElementById("botCanvas");
     const bCtx = botCanvas.getContext("2d");
     let botTick = 0;
-    let botMood = "idle"; // idle | happy | error | hint
+    let botMood = "idle";
     let botMoodTimer = 0;
 
     function setBotMood(mood, text) {
       botMood = mood;
-      botMoodTimer = 90;
+      botMoodTimer = 95;
       const speechEl = document.getElementById("botSpeech");
       if (speechEl && text) speechEl.textContent = `"${text}"`;
       botVoiceChirp(mood === "idle" ? "talk" : mood);
@@ -374,17 +367,20 @@
       const ox = 8 + shake;
       const oy = 4 + hover;
 
-      // Graduation Cap (Mortarboard)
+      // Graduation Cap
       rpx(ox + 6, oy + 2, 12, 2, "#1e293b");
       rpx(ox + 3, oy + 4, 18, 2, "#334155");
-      rpx(ox + 19, oy + 5, 1, 5, "#ffbe0b"); // Gold tassel
+      rpx(ox + 19, oy + 5, 1, 5, "#ffbe0b");
 
-      // Robot Head Frame
+      // Head & Visor
       rpx(ox + 5, oy + 6, 14, 11, "#94a3b8");
-      rpx(ox + 6, oy + 7, 12, 9, "#04060b"); // Dark LED screen
+      rpx(ox + 6, oy + 7, 12, 9, "#04060b");
 
-      // LED Eyes based on mood
-      const eyeCol = botMood === "happy" ? "#00ff9d" : botMood === "error" ? "#ff2a85" : botMood === "hint" ? "#ffbe0b" : "#00f0ff";
+      const eyeCol =
+        botMood === "happy" ? "#00ff9d" :
+        botMood === "error" ? "#ff2a85" :
+        botMood === "hint" ? "#ffbe0b" : "#00f0ff";
+
       if (botMood === "happy") {
         rpx(ox + 8, oy + 9, 3, 1, eyeCol);
         rpx(ox + 7, oy + 10, 1, 1, eyeCol);
@@ -414,20 +410,20 @@
       const wave = botMoodTimer > 45 ? (botTick % 6 < 3 ? 2 : 1) : 1;
       rpx(ox + 9, oy + 13, 6, wave, eyeCol);
 
-      // Torso & Chest Core
+      // Chassis & Chest Core
       rpx(ox + 6, oy + 18, 12, 10, "#64748b");
       rpx(ox + 8, oy + 20, 8, 6, "#1e293b");
       rpx(ox + 10, oy + 21, 4, 4, eyeCol);
 
-      // Pointing Arm (points toward chalkboard when hinting)
+      // Pointing Arm & Laser Pointer
       const armLift = botMood === "hint" ? -3 : Math.round(Math.sin(botTick * 0.1) * 1);
       rpx(ox + 3, oy + 19, 2, 6, "#94a3b8");
       rpx(ox + 19, oy + 19 + armLift, 4, 2, "#94a3b8");
       if (botMood === "hint") {
-        rpx(ox + 23, oy + 17 + armLift, 4, 1, "#ffbe0b"); // Laser pointer
+        rpx(ox + 23, oy + 17 + armLift, 4, 1, "#ffbe0b");
       }
 
-      // Hover Thruster Base
+      // Thruster Base
       rpx(ox + 8, oy + 28, 8, 2, "#334155");
       if (botTick % 4 < 2) {
         rpx(ox + 9, oy + 30, 6, 2, "#00f0ff");
@@ -436,68 +432,265 @@
       requestAnimationFrame(drawProfessorZ);
     }
     drawProfessorZ();
-<!-- === SECTION 04/04: MODULAR MATH ENGINE & VAULT SYNC === -->
-    const SUBJECTS = {
+/* === SECTION 07/12: SUBJECT 01 - MATHEMATICS === */
+    const CURRICULUM = {
       math: {
-        arithmetic() {
-          const a = Math.floor(Math.random() * 18) + 4;
-          const b = Math.floor(Math.random() * 12) + 3;
-          const c = Math.floor(Math.random() * 25) + 5;
-          const ans = a * b + c;
-          return {
-            question: `(${a} × ${b}) + ${c} = ?`,
-            answer: ans,
-            steps: [
-              `Step 1: Follow PEMDAS/BODMAS — multiply first: ${a} × ${b} = ${a * b}`,
-              `Step 2: Add the remaining term: ${a * b} + ${c} = ${ans}`
-            ]
-          };
-        },
-        algebra() {
-          const x = Math.floor(Math.random() * 14) + 2;
-          const m = Math.floor(Math.random() * 7) + 2;
-          const b = Math.floor(Math.random() * 20) + 1;
-          const total = m * x + b;
-          return {
-            question: `Solve for x:  ${m}x + ${b} = ${total}`,
-            answer: x,
-            steps: [
-              `Step 1: Subtract ${b} from both sides → ${m}x = ${total} - ${b} = ${total - b}`,
-              `Step 2: Divide both sides by ${m} → x = ${total - b} ÷ ${m} = ${x}`
-            ]
-          };
-        },
-        powers() {
-          const base = Math.floor(Math.random() * 11) + 3;
-          const sq = base * base;
-          const extra = Math.floor(Math.random() * 10) + 2;
-          const ans = base + extra;
-          return {
-            question: `√${sq} + ${extra} = ?`,
-            answer: ans,
-            steps: [
-              `Step 1: Find the square root: √${sq} = ${base} (since ${base} × ${base} = ${sq})`,
-              `Step 2: Add ${extra}: ${base} + ${extra} = ${ans}`
-            ]
-          };
-        },
-        geometry() {
-          const base = (Math.floor(Math.random() * 9) + 2) * 2;
-          const height = Math.floor(Math.random() * 12) + 3;
-          const area = 0.5 * base * height;
-          return {
-            question: `Triangle Area: base = ${base}, height = ${height}`,
-            answer: area,
-            steps: [
-              `Step 1: Use formula Area = ½ × base × height`,
-              `Step 2: ½ × ${base} × ${height} = ${0.5 * base} × ${height} = ${area}`
-            ]
-          };
+        label: "MATHEMATICS",
+        placeholder: "Enter numeric answer (e.g. 42)...",
+        topics: {
+          arithmetic: {
+            name: "Arithmetic & Order of Ops",
+            gen() {
+              const a = Math.floor(Math.random() * 18) + 4;
+              const b = Math.floor(Math.random() * 12) + 3;
+              const c = Math.floor(Math.random() * 25) + 5;
+              const ans = a * b + c;
+              return {
+                question: `(${a} × ${b}) + ${c} = ?`,
+                answer: ans,
+                steps: [
+                  `Step 1: Multiply first (PEMDAS/BODMAS): ${a} × ${b} = ${a * b}`,
+                  `Step 2: Add the remaining term: ${a * b} + ${c} = ${ans}`
+                ]
+              };
+            }
+          },
+          algebra: {
+            name: "Linear Algebra (Solve for x)",
+            gen() {
+              const x = Math.floor(Math.random() * 14) + 2;
+              const m = Math.floor(Math.random() * 7) + 2;
+              const b = Math.floor(Math.random() * 20) + 1;
+              const total = m * x + b;
+              return {
+                question: `Solve for x:  ${m}x + ${b} = ${total}`,
+                answer: x,
+                steps: [
+                  `Step 1: Subtract ${b} from both sides → ${m}x = ${total - b}`,
+                  `Step 2: Divide by ${m} → x = ${total - b} ÷ ${m} = ${x}`
+                ]
+              };
+            }
+          },
+          powers: {
+            name: "Exponents & Square Roots",
+            gen() {
+              const base = Math.floor(Math.random() * 11) + 3;
+              const sq = base * base;
+              const extra = Math.floor(Math.random() * 12) + 2;
+              const ans = base + extra;
+              return {
+                question: `√${sq} + ${extra} = ?`,
+                answer: ans,
+                steps: [
+                  `Step 1: Compute square root: √${sq} = ${base} (since ${base}² = ${sq})`,
+                  `Step 2: Add ${extra}: ${base} + ${extra} = ${ans}`
+                ]
+              };
+            }
+          },
+          geometry: {
+            name: "Geometry & Triangle Area",
+            gen() {/* === SECTION 08/12: SUBJECT 02 - PHYSICS === */
+      physics: {
+        label: "PHYSICS",
+        placeholder: "Enter numeric value (no units)...",
+        topics: {
+          kinematics: {
+            name: "Kinematics (Speed, Distance, Time)",
+            gen() {
+              const speed = (Math.floor(Math.random() * 15) + 5) * 2;
+              const time = Math.floor(Math.random() * 9) + 2;
+              const dist = speed * time;
+              return {
+                question: `A drone travels at ${speed} m/s for ${time} s.\nFind distance (in meters):`,
+                answer: dist,
+                steps: [
+                  `Step 1: Use Distance = Speed × Time (d = v × t)`,
+                  `Step 2: d = ${speed} m/s × ${time} s = ${dist} m`
+                ]
+              };
+            }
+          },
+          forces: {
+            name: "Newton's Second Law (F = ma)",
+            gen() {
+              const mass = Math.floor(Math.random() * 18) + 3;
+              const acc = Math.floor(Math.random() * 10) + 2;
+              const force = mass * acc;
+              return {
+                question: `Mass = ${mass} kg, Acceleration = ${acc} m/s².\nCalculate Net Force (in Newtons):`,
+                answer: force,
+                steps: [
+                  `Step 1: Apply Newton's Second Law: F = m × a`,
+                  `Step 2: F = ${mass} kg × ${acc} m/s² = ${force} N`
+                ]
+              };
+            }
+          },
+          electricity: {
+            name: "Ohm's Law (V = I × R)",
+            gen() {
+              const current = Math.floor(Math.random() * 8) + 2;
+              const resistance = (Math.floor(Math.random() * 10) + 2) * 5;
+              const voltage = current * resistance;
+              return {
+                question: `Circuit Current = ${current} A, Resistance = ${resistance} Ω.\nFind Voltage (in Volts):`,
+                answer: voltage,
+                steps: [
+                  `Step 1: Apply Ohm's Law: V = I × R`,
+                  `Step 2: V = ${current} A × ${resistance} Ω = ${voltage} V`
+                ]
+              };
+            }
+          }
+        }
+      },
+/* === SECTION 09/12: SUBJECT 03 - CHEMISTRY === */
+      chemistry: {
+        label: "CHEMISTRY",
+        placeholder: "Enter symbol, number, or formula...",
+        topics: {
+          elements: {
+            name: "Periodic Table Symbols & Atomic Numbers",
+            gen() {
+              const bank = [
+                { q: "Chemical symbol for Gold?", a: "Au", s: ["Gold's Latin name is Aurum.", "Symbol: Au (Atomic Number 79)."] },
+                { q: "Chemical symbol for Sodium?", a: "Na", s: ["Sodium's Latin name is Natrium.", "Symbol: Na (Atomic Number 11)."] },
+                { q: "Chemical symbol for Potassium?", a: "K", s: ["Potassium comes from Kalium.", "Symbol: K (Atomic Number 19)."] },
+                { q: "Chemical symbol for Iron?", a: "Fe", s: ["Iron comes from Ferrum.", "Symbol: Fe (Atomic Number 26)."] },
+                { q: "Atomic number of Carbon (C)?", a: "6", s: ["Carbon sits in Group 14, Period 2.", "It has 6 protons → Atomic Number = 6."] },
+                { q: "Atomic number of Oxygen (O)?", a: "8", s: ["Oxygen is in Group 16, Period 2.", "It has 8 protons → Atomic Number = 8."] }
+              ];
+              const item = bank[Math.floor(Math.random() * bank.length)];
+              return { question: item.q, answer: item.a, steps: item.s };
+            }
+          },
+          molarMass: {
+            name: "Molecular Mass (g/mol)",
+            gen() {
+              const molecules = [
+                { name: "Water (H₂O)", calc: "(2 × 1) + 16 = 18", ans: 18 },
+                { name: "Carbon Dioxide (CO₂)", calc: "12 + (2 × 16) = 44", ans: 44 },
+                { name: "Methane (CH₄)", calc: "12 + (4 × 1) = 16", ans: 16 },
+                { name: "Ammonia (NH₃)", calc: "14 + (3 × 1) = 17", ans: 17 },
+                { name: "Oxygen Gas (O₂)", calc: "2 × 16 = 32", ans: 32 }
+              ];
+              const m = molecules[Math.floor(Math.random() * molecules.length)];
+              return {
+                question: `Calculate Molar Mass of ${m.name}\n(H=1, C=12, N=14, O=16):`,
+                answer: m.ans,
+                steps: [
+                  `Step 1: Sum the atomic masses of every atom in ${m.name}`,
+                  `Step 2: ${m.calc} g/mol`
+                ]
+              };
+            }
+          },
+          phScale: {
+            name: "pH Scale & Acid/Base Classification",
+            gen() {
+              const cases = [
+                { q: "A solution has pH = 2. Is it Acid, Base, or Neutral?", a: "Acid", s: ["pH < 7 indicates an acidic solution.", "pH = 2 is strongly Acid."] },
+                { q: "A solution has pH = 12. Is it Acid, Base, or Neutral?", a: "Base", s: ["pH > 7 indicates a basic/alkaline solution.", "pH = 12 is a strong Base."] },
+                { q: "Pure water at 25°C has pH = 7. Is it Acid, Base, or Neutral?", a: "Neutral", s: ["pH = 7 is the exact midpoint of the scale.", "Therefore, it is Neutral."] }
+              ];
+              const c = cases[Math.floor(Math.random() * cases.length)];
+              return { question: c.q, answer: c.a, steps: c.s };
+            }
+          }
+        }
+      },
+/* === SECTION 10/12: SUBJECT 04 - CODE LOGIC === */
+      code: {
+        label: "CODE LOGIC",
+        placeholder: "Enter output value (e.g. 10 or true)...",
+        topics: {
+          binary: {
+            name: "Binary & Hexadecimal Conversion",
+            gen() {
+              const num = Math.floor(Math.random() * 24) + 5;
+              const bin = num.toString(2);
+              return {
+                question: `Convert Binary  ${bin}  to Decimal:`,
+                answer: num,
+                steps: [
+                  `Step 1: Multiply each bit in ${bin} by powers of 2 from right to left (1, 2, 4, 8, 16...)`,
+                  `Step 2: Sum the active 1-bits → ${num}`
+                ]
+              };
+            }
+          },
+          bitwise: {
+            name: "Bitwise & Modulo Operators",
+            gen() {
+              const a = Math.floor(Math.random() * 35) + 12;
+              const b = Math.floor(Math.random() * 7) + 3;
+              const rem = a % b;
+              return {
+                question: `Evaluate JS/Python expression:\n${a} % ${b}`,
+                answer: rem,
+                steps: [
+                  `Step 1: '%' is the modulo operator (remainder after integer division).`,
+                  `Step 2: ${a} ÷ ${b} = ${Math.floor(a / b)} with remainder ${rem}`
+                ]
+              };
+            }
+          },
+          loops: {
+            name: "Loop Trace & Array Indexing",
+            gen() {
+              const start = Math.floor(Math.random() * 4) + 1;
+              const steps = Math.floor(Math.random() * 4) + 3;
+              let sum = 0;
+              for (let i = start; i < start + steps; i++) sum += i;
+              return {
+                question: `let s = 0;\nfor (let i = ${start}; i < ${start + steps}; i++) s += i;\nWhat is s?`,
+                answer: sum,
+                steps: [
+                  `Step 1: Loop runs for i = ${Array.from({ length: steps }, (_, k) => start + k).join(", ")}`,
+                  `Step 2: Sum those values → ${sum}`
+                ]
+              };
+            }
+          }
+        }
+      },
+/* === SECTION 11/12: SUBJECT 05 - ENGLISH === */
+      english: {
+        label: "ENGLISH",
+        placeholder: "Type the word or answer...",
+        topics: {
+          vocabulary: {
+            name: "Cyber & Academic Vocabulary",
+            gen() {
+              const words = [
+                { q: "Synonym for 'Ephemeral' (Short-lived / Fleeting)?", a: "Fleeting", s: ["'Ephemeral' means lasting for a very short time.", "Closest match: Fleeting."] },
+                { q: "Antonym for 'Benevolent' (Malevolent / Kind)?", a: "Malevolent", s: ["'Benevolent' means well-meaning and kindly.", "Its direct opposite is Malevolent."] },
+                { q: "Word meaning 'present everywhere at once' (Omnipresent / Dormant)?", a: "Omnipresent", s: ["'Omni-' means all; 'present' means existing in a place.", "Answer: Omnipresent."] },
+                { q: "Synonym for 'Cryptic' (Mysterious / Obvious)?", a: "Mysterious", s: ["'Cryptic' means having a meaning that is hidden or obscure.", "Answer: Mysterious."] }
+              ];
+              const w = words[Math.floor(Math.random() * words.length)];
+              return { question: w.q, answer: w.a, steps: w.s };
+            }
+          },
+          grammar: {
+            name: "Grammar & Word Correction",
+            gen() {
+              const items = [
+                { q: "Fix the verb: 'Neither of the drones (was / were) active.'", a: "was", s: ["'Neither' is a singular indefinite pronoun.", "Use singular verb: was."] },
+                { q: "Choose right word: 'The laser had a strong (affect / effect).'", a: "effect", s: ["'Effect' is usually a noun meaning result/impact.", "Correct word: effect."] },
+                { q: "Choose right pronoun: 'Between you and (I / me), the vault is open.'", a: "me", s: ["Prepositions like 'between' take object pronouns.", "Correct pronoun: me."] },
+                { q: "Fix spelling: 'accomodate' -> type correct spelling:", a: "accommodate", s: ["Remember double 'c' and double 'm'.", "Correct spelling: accommodate."] }
+              ];
+              const g = items[Math.floor(Math.random() * items.length)];
+              return { question: g.q, answer: g.a, steps: g.s };
+            }
+          }
         }
       }
-      // Future subjects (physics, chemistry, code) can be added right here!
     };
-
+<!-- === SECTION 12/12: CONTROLLER, ANSWER VERIFICATION & INIT === -->
     let currentSubject = "math";
     let currentTopic = "arithmetic";
     let currentProblem = null;
@@ -509,7 +702,7 @@
     const stepsDisplay = document.getElementById("stepsDisplay");
     const answerInput = document.getElementById("answerInput");
     const topicSelect = document.getElementById("topicSelect");
-    const topicLabel = document.getElementById("topicLabel");
+    const subjectLabel = document.getElementById("subjectLabel");
 
     function creditBobDebt(amount) {
       sessionZoonus += amount;
@@ -521,10 +714,24 @@
       }
     }
 
-    function generateProblem() {
+    function populateTopics(subjectKey) {
+      const subj = CURRICULUM[subjectKey];
+      subjectLabel.textContent = subj.label;
+      answerInput.placeholder = subj.placeholder;
+      topicSelect.innerHTML = "";
+      Object.entries(subj.topics).forEach(([key, obj]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = obj.name;
+        topicSelect.appendChild(opt);
+      });
       currentTopic = topicSelect.value;
-      topicLabel.textContent = currentTopic.toUpperCase();
-      currentProblem = SUBJECTS[currentSubject][currentTopic]();
+    }
+
+    function generateProblem() {
+      const subj = CURRICULUM[currentSubject];
+      currentTopic = topicSelect.value;
+      currentProblem = subj.topics[currentTopic].gen();
       problemDisplay.textContent = currentProblem.question;
       stepsDisplay.classList.remove("visible");
       stepsDisplay.innerHTML = currentProblem.steps.join("<br>");
@@ -534,28 +741,54 @@
 
     function checkAnswer() {
       if (!currentProblem) return;
-      const userVal = parseFloat(answerInput.value.trim());
-      if (Number.isNaN(userVal)) {
-        setBotMood("error", "Input error: please enter a valid number.");
+      const raw = answerInput.value.trim();
+      if (!raw) {
+        setBotMood("error", "Empty input detected. Type your answer first.");
         return;
       }
 
-      if (Math.abs(userVal - currentProblem.answer) < 0.001) {
+      const expected = currentProblem.answer;
+      let isCorrect = false;
+
+      if (typeof expected === "number") {
+        const numVal = parseFloat(raw);
+        isCorrect = !Number.isNaN(numVal) && Math.abs(numVal - expected) < 0.01;
+      } else {
+        isCorrect = raw.toLowerCase() === String(expected).toLowerCase();
+      }
+
+      if (isCorrect) {
         solved++;
         streak++;
         const reward = 15000 + streak * 2500;
         creditBobDebt(reward);
         document.getElementById("solvedCount").textContent = solved;
         document.getElementById("streakCount").textContent = streak + "x";
-        setBotMood("happy", `Optimal! +${reward.toLocaleString()} ZN sent to Bob's Mars debt!`);
-        setTimeout(generateProblem, 1100);
+        setBotMood("happy", `Verified! +${reward.toLocaleString()} ZN transferred to Bob's Mars debt!`);
+        setTimeout(generateProblem, 1050);
       } else {
         streak = 0;
         document.getElementById("streakCount").textContent = "0x";
         stepsDisplay.classList.add("visible");
-        setBotMood("error", "Calculation mismatch. Review the breakdown on the board.");
+        setBotMood("error", "Mismatch detected. Check the neural breakdown on the board.");
       }
     }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentSubject = btn.dataset.subject;
+        populateTopics(currentSubject);
+        setBotMood("idle", `${CURRICULUM[currentSubject].label} core loaded. Ready for input.`);
+        generateProblem();
+      });
+    });
+
+    topicSelect.addEventListener("change", () => {
+      setBotMood("idle", "Switching sub-module...");
+      generateProblem();
+    });
 
     document.getElementById("submitBtn").addEventListener("click", checkAnswer);
     answerInput.addEventListener("keydown", (e) => {
@@ -564,22 +797,34 @@
 
     document.getElementById("stepBtn").addEventListener("click", () => {
       stepsDisplay.classList.add("visible");
-      setBotMood("hint", "Displaying step-by-step neural derivation.");
+      setBotMood("hint", "Displaying step-by-step derivation.");
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
       streak = 0;
       document.getElementById("streakCount").textContent = "0x";
-      setBotMood("idle", "Loading next equation...");
+      setBotMood("idle", "Generating new problem...");
       generateProblem();
     });
 
-    topicSelect.addEventListener("change", () => {
-      setBotMood("idle", `Switching module to ${topicSelect.value.toUpperCase()}.`);
-      generateProblem();
-    });
-
+    populateTopics("math");
     generateProblem();
   </script>
 </body>
 </html>
+
+              const base = (Math.floor(Math.random() * 9) + 2) * 2;
+              const height = Math.floor(Math.random() * 12) + 3;
+              const area = 0.5 * base * height;
+              return {
+                question: `Triangle Area: base = ${base}, height = ${height}`,
+                answer: area,
+                steps: [
+                  `Step 1: Apply Area = ½ × base × height`,
+                  `Step 2: ½ × ${base} × ${height} = ${area}`
+                ]
+              };
+            }
+          }
+        }
+      },
