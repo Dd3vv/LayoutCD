@@ -1,4 +1,4 @@
-<!-- === SECTION 01/12: HEAD & CYBER VARIABLES === -->
+<!-- === SECTION 01/20: HEAD & ROOT VARIABLES === -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +19,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
+/* === SECTION 02/20: BODY BACKGROUND & CLASSROOM PANEL === */
     body {
       background-color: var(--bg);
       background-image:
@@ -35,7 +35,7 @@
       align-items: center;
       padding: 1.25rem;
     }
-/* === SECTION 02/12: CLASSROOM CONTAINER, HEADER & SUBJECT TABS === */
+
     .classroom {
       width: 100%;
       max-width: 940px;
@@ -45,7 +45,7 @@
       box-shadow: 0 0 38px rgba(0, 240, 255, 0.14);
       clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
     }
-
+/* === SECTION 03/20: TOP BAR & SUBJECT NAVIGATION TABS === */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -104,7 +104,7 @@
       background: rgba(0, 255, 157, 0.1);
       box-shadow: 0 0 12px rgba(0, 255, 157, 0.2);
     }
-/* === SECTION 03/12: ROBOT BAY, CHALKBOARD & INPUT CONTROLS === */
+/* === SECTION 04/20: STAGE, ROBOT BAY & CHALKBOARD === */
     .stage {
       display: grid;
       grid-template-columns: 230px 1fr;
@@ -183,7 +183,7 @@
       letter-spacing: 0.8px;
       white-space: pre-line;
     }
-
+/* === SECTION 05/20: STEPS BOX, BUTTONS & STATS STRIP === */
     .steps-box {
       background: rgba(0, 240, 255, 0.06);
       border-left: 3px solid var(--amber);
@@ -250,7 +250,7 @@
     .stats-strip strong { color: var(--green); font-family: 'Orbitron', sans-serif; }
   </style>
 </head>
-<!-- === SECTION 04/12: CLASSROOM DOM MARKUP === -->
+<!-- === SECTION 06/20: CLASSROOM DOM MARKUP === -->
 <body>
   <div class="classroom">
     <div class="top-bar">
@@ -269,7 +269,7 @@
     <div class="stage">
       <div class="bot-bay">
         <canvas id="botCanvas" width="80" height="80"></canvas>
-        <div class="bot-dialogue" id="botSpeech">"Greetings, cadet. All 5 neural curriculum cores are online."</div>
+        <div class="bot-dialogue" id="botSpeech">"Greetings, cadet. School and College neural modules are online."</div>
       </div>
 
       <div class="chalkboard">
@@ -296,7 +296,7 @@
       <span>BOB'S DEBT PAID: <strong id="zoonusEarned">0 ZN</strong></span>
     </div>
   </div>
-<!-- === SECTION 05/12: WEB AUDIO VOICE SYNTH === -->
+<!-- === SECTION 07/20: WEB AUDIO VOICE SYNTH === -->
   <script>
     let audioCtx = null;
 
@@ -334,7 +334,7 @@
         });
       } catch (e) {}
     }
-/* === SECTION 06/12: PIXEL ROBOT TEACHER CANVAS RENDERER === */
+/* === SECTION 08/20: ROBOT TEACHER RENDERER - PART 1 === */
     const botCanvas = document.getElementById("botCanvas");
     const bCtx = botCanvas.getContext("2d");
     let botTick = 0;
@@ -380,7 +380,7 @@
         botMood === "happy" ? "#00ff9d" :
         botMood === "error" ? "#ff2a85" :
         botMood === "hint" ? "#ffbe0b" : "#00f0ff";
-
+/* === SECTION 09/20: ROBOT TEACHER RENDERER - PART 2 === */
       if (botMood === "happy") {
         rpx(ox + 8, oy + 9, 3, 1, eyeCol);
         rpx(ox + 7, oy + 10, 1, 1, eyeCol);
@@ -432,7 +432,7 @@
       requestAnimationFrame(drawProfessorZ);
     }
     drawProfessorZ();
-/* === SECTION 07/12: SUBJECT 01 - MATHEMATICS === */
+/* === SECTION 10/20: MATHEMATICS (SCHOOL MODULES) === */
     const CURRICULUM = {
       math: {
         label: "MATHEMATICS",
@@ -472,47 +472,80 @@
               };
             }
           },
-          powers: {
-            name: "Exponents & Square Roots",
+          geometry: {
+            name: "Geometry & Triangle Area",
             gen() {
-              const base = Math.floor(Math.random() * 11) + 3;
-              const sq = base * base;
-              const extra = Math.floor(Math.random() * 12) + 2;
-              const ans = base + extra;
+              const base = (Math.floor(Math.random() * 9) + 2) * 2;
+              const height = Math.floor(Math.random() * 12) + 3;
+              const area = 0.5 * base * height;
               return {
-                question: `√${sq} + ${extra} = ?`,
-                answer: ans,
+                question: `Triangle Area: base = ${base}, height = ${height}`,
+                answer: area,
                 steps: [
-                  `Step 1: Compute square root: √${sq} = ${base} (since ${base}² = ${sq})`,
-                  `Step 2: Add ${extra}: ${base} + ${extra} = ${ans}`
+                  `Step 1: Apply Area = ½ × base × height`,
+                  `Step 2: ½ × ${base} × ${height} = ${area}`
                 ]
               };
             }
           },
-          geometry: {
-            name: "Geometry & Triangle Area",
-            gen() {/* === SECTION 08/12: SUBJECT 02 - PHYSICS === */
+/* === SECTION 11/20: MATHEMATICS (COLLEGE MODULES) === */
+          calculus: {
+            name: "[COLLEGE] Differential & Integral Calculus",
+            gen() {
+              if (Math.random() > 0.5) {
+                const coeff = Math.floor(Math.random() * 6) + 2;
+                const exp = Math.floor(Math.random() * 3) + 2;
+                const xVal = Math.floor(Math.random() * 4) + 2;
+                const ans = coeff * exp * Math.pow(xVal, exp - 1);
+                return {
+                  question: `Find f'(${xVal}) for f(x) = ${coeff}x^${exp}`,
+                  answer: ans,
+                  steps: [
+                    `Step 1: Power Rule d/dx [ax^n] = a·n·x^(n-1) → f'(x) = ${coeff * exp}x^${exp - 1}`,
+                    `Step 2: Evaluate at x = ${xVal}: ${coeff * exp} × (${xVal}^${exp - 1}) = ${ans}`
+                  ]
+                };
+              } else {
+                const coeff = (Math.floor(Math.random() * 4) + 1) * 3;
+                const upper = Math.floor(Math.random() * 4) + 2;
+                const ans = (coeff / 3) * Math.pow(upper, 3);
+                return {
+                  question: `Definite Integral: ∫₀^${upper} (${coeff}x²) dx`,
+                  answer: ans,
+                  steps: [
+                    `Step 1: Antiderivative of ${coeff}x² is (${coeff}/3)x³ = ${coeff / 3}x³`,
+                    `Step 2: Evaluate from 0 to ${upper}: ${coeff / 3}(${upper}³) - 0 = ${ans}`
+                  ]
+                };
+              }
+            }
+          },
+          matrices: {
+            name: "[COLLEGE] 2×2 Matrix Determinants",
+            gen() {
+              const a = Math.floor(Math.random() * 9) + 1;
+              const b = Math.floor(Math.random() * 8) + 1;
+              const c = Math.floor(Math.random() * 7) + 1;
+              const d = Math.floor(Math.random() * 9) + 2;
+              const det = a * d - b * c;
+              return {
+                question: `Find det(A) for 2×2 Matrix:\n[ ${a}   ${b} ]\n[ ${c}   ${d} ]`,
+                answer: det,
+                steps: [
+                  `Step 1: For [[a, b], [c, d]], det(A) = (a × d) - (b × c)`,
+                  `Step 2: (${a} × ${d}) - (${b} × ${c}) = ${a * d} - ${b * c} = ${det}`
+                ]
+              };
+            }
+          }
+        }
+      },
+/* === SECTION 12/20: PHYSICS (SCHOOL MODULES) === */
       physics: {
         label: "PHYSICS",
         placeholder: "Enter numeric value (no units)...",
         topics: {
           kinematics: {
-            name: "Kinematics (Speed, Distance, Time)",
-            gen() {
-              const speed = (Math.floor(Math.random() * 15) + 5) * 2;
-              const time = Math.floor(Math.random() * 9) + 2;
-              const dist = speed * time;
-              return {
-                question: `A drone travels at ${speed} m/s for ${time} s.\nFind distance (in meters):`,
-                answer: dist,
-                steps: [
-                  `Step 1: Use Distance = Speed × Time (d = v × t)`,
-                  `Step 2: d = ${speed} m/s × ${time} s = ${dist} m`
-                ]
-              };
-            }
-          },
-          forces: {
             name: "Newton's Second Law (F = ma)",
             gen() {
               const mass = Math.floor(Math.random() * 18) + 3;
@@ -543,154 +576,218 @@
                 ]
               };
             }
+          },
+/* === SECTION 13/20: PHYSICS (COLLEGE MODULES) === */
+          quantum: {
+            name: "[COLLEGE] Quantum Photon Energy (E = hf)",
+            gen() {
+              const freqTHz = Math.floor(Math.random() * 6) + 2;
+              const energyEV = Number((4.14 * freqTHz).toFixed(2));
+              return {
+                question: `Photon frequency f = ${freqTHz} × 10¹⁵ Hz.\nFind Energy E in eV (h = 4.14 × 10⁻¹⁵ eV·s):`,
+                answer: energyEV,
+                steps: [
+                  `Step 1: Use Planck-Einstein relation: E = h × f`,
+                  `Step 2: E = (4.14 × 10⁻¹⁵) × (${freqTHz} × 10¹⁵) = ${energyEV} eV`
+                ]
+              };
+            }
+          },
+          relativity: {
+            name: "[COLLEGE] Relativistic Time Dilation",
+            gen() {
+              const properTime = (Math.floor(Math.random() * 6) + 2) * 3;
+              const dilated = (properTime * 5) / 3;
+              return {
+                question: `Ship travels at v = 0.8c (γ = 5/3).\nIf proper time Δt₀ = ${properTime} yrs, find Earth time Δt:`,
+                answer: dilated,
+                steps: [
+                  `Step 1: Time dilation formula: Δt = γ · Δt₀`,
+                  `Step 2: At v = 0.8c, γ = 1 / √(1 - 0.8²) = 5/3`,
+                  `Step 3: Δt = (5/3) × ${properTime} = ${dilated} years`
+                ]
+              };
+            }
           }
         }
       },
-/* === SECTION 09/12: SUBJECT 03 - CHEMISTRY === */
+/* === SECTION 14/20: CHEMISTRY (SCHOOL & COLLEGE MODULES) === */
       chemistry: {
         label: "CHEMISTRY",
-        placeholder: "Enter symbol, number, or formula...",
+        placeholder: "Enter symbol, number, or value...",
         topics: {
-          elements: {
-            name: "Periodic Table Symbols & Atomic Numbers",
-            gen() {
-              const bank = [
-                { q: "Chemical symbol for Gold?", a: "Au", s: ["Gold's Latin name is Aurum.", "Symbol: Au (Atomic Number 79)."] },
-                { q: "Chemical symbol for Sodium?", a: "Na", s: ["Sodium's Latin name is Natrium.", "Symbol: Na (Atomic Number 11)."] },
-                { q: "Chemical symbol for Potassium?", a: "K", s: ["Potassium comes from Kalium.", "Symbol: K (Atomic Number 19)."] },
-                { q: "Chemical symbol for Iron?", a: "Fe", s: ["Iron comes from Ferrum.", "Symbol: Fe (Atomic Number 26)."] },
-                { q: "Atomic number of Carbon (C)?", a: "6", s: ["Carbon sits in Group 14, Period 2.", "It has 6 protons → Atomic Number = 6."] },
-                { q: "Atomic number of Oxygen (O)?", a: "8", s: ["Oxygen is in Group 16, Period 2.", "It has 8 protons → Atomic Number = 8."] }
-              ];
-              const item = bank[Math.floor(Math.random() * bank.length)];
-              return { question: item.q, answer: item.a, steps: item.s };
-            }
-          },
           molarMass: {
-            name: "Molecular Mass (g/mol)",
+            name: "Molecular Molar Mass (g/mol)",
             gen() {
               const molecules = [
                 { name: "Water (H₂O)", calc: "(2 × 1) + 16 = 18", ans: 18 },
                 { name: "Carbon Dioxide (CO₂)", calc: "12 + (2 × 16) = 44", ans: 44 },
                 { name: "Methane (CH₄)", calc: "12 + (4 × 1) = 16", ans: 16 },
-                { name: "Ammonia (NH₃)", calc: "14 + (3 × 1) = 17", ans: 17 },
-                { name: "Oxygen Gas (O₂)", calc: "2 × 16 = 32", ans: 32 }
+                { name: "Sulfuric Acid (H₂SO₄)", calc: "(2×1) + 32 + (4×16) = 98", ans: 98 },
+                { name: "Glucose (C₆H₁₂O₆)", calc: "(6×12) + (12×1) + (6×16) = 180", ans: 180 }
               ];
               const m = molecules[Math.floor(Math.random() * molecules.length)];
               return {
-                question: `Calculate Molar Mass of ${m.name}\n(H=1, C=12, N=14, O=16):`,
+                question: `Calculate Molar Mass of ${m.name}\n(H=1, C=12, O=16, S=32):`,
                 answer: m.ans,
                 steps: [
-                  `Step 1: Sum the atomic masses of every atom in ${m.name}`,
+                  `Step 1: Sum atomic weights of every atom in ${m.name}`,
                   `Step 2: ${m.calc} g/mol`
                 ]
               };
             }
           },
-          phScale: {
-            name: "pH Scale & Acid/Base Classification",
+          thermodynamics: {
+            name: "[COLLEGE] Gibbs Free Energy (ΔG = ΔH - TΔS)",
             gen() {
-              const cases = [
-                { q: "A solution has pH = 2. Is it Acid, Base, or Neutral?", a: "Acid", s: ["pH < 7 indicates an acidic solution.", "pH = 2 is strongly Acid."] },
-                { q: "A solution has pH = 12. Is it Acid, Base, or Neutral?", a: "Base", s: ["pH > 7 indicates a basic/alkaline solution.", "pH = 12 is a strong Base."] },
-                { q: "Pure water at 25°C has pH = 7. Is it Acid, Base, or Neutral?", a: "Neutral", s: ["pH = 7 is the exact midpoint of the scale.", "Therefore, it is Neutral."] }
-              ];
-              const c = cases[Math.floor(Math.random() * cases.length)];
-              return { question: c.q, answer: c.a, steps: c.s };
+              const dH = (Math.floor(Math.random() * 8) + 4) * 10;
+              const temp = 300;
+              const dS_kJ = (Math.floor(Math.random() * 4) + 1) * 0.1;
+              const dG = Math.round(dH - temp * dS_kJ);
+              return {
+                question: `ΔH = ${dH} kJ, T = ${temp} K, ΔS = ${Math.round(dS_kJ * 1000)} J/K.\nCalculate Gibbs Free Energy ΔG (in kJ):`,
+                answer: dG,
+                steps: [
+                  `Step 1: Convert ΔS to kJ/K: ${Math.round(dS_kJ * 1000)} ÷ 1000 = ${dS_kJ} kJ/K`,
+                  `Step 2: Apply ΔG = ΔH - TΔS → ${dH} - (${temp} × ${dS_kJ}) = ${dG} kJ`
+                ]
+              };
+            }
+          },
+          phLogs: {
+            name: "[COLLEGE] Logarithmic pH & [H⁺] Concentration",
+            gen() {
+              const exp = Math.floor(Math.random() * 6) + 2;
+              return {
+                question: `A strong acid has [H⁺] = 1.0 × 10⁻${exp} M.\nCalculate exact pH:`,
+                answer: exp,
+                steps: [
+                  `Step 1: Apply pH = -log₁₀[H⁺]`,
+                  `Step 2: -log₁₀(10⁻${exp}) = ${exp}`
+                ]
+              };
             }
           }
         }
       },
-/* === SECTION 10/12: SUBJECT 04 - CODE LOGIC === */
+/* === SECTION 15/20: CODE LOGIC (SCHOOL & COLLEGE CS) === */
       code: {
         label: "CODE LOGIC",
-        placeholder: "Enter output value (e.g. 10 or true)...",
+        placeholder: "Enter output or Big-O (e.g. O(log n))...",
         topics: {
           binary: {
-            name: "Binary & Hexadecimal Conversion",
+            name: "Binary & Bitwise Conversion",
             gen() {
-              const num = Math.floor(Math.random() * 24) + 5;
+              const num = Math.floor(Math.random() * 28) + 5;
               const bin = num.toString(2);
               return {
                 question: `Convert Binary  ${bin}  to Decimal:`,
                 answer: num,
                 steps: [
                   `Step 1: Multiply each bit in ${bin} by powers of 2 from right to left (1, 2, 4, 8, 16...)`,
-                  `Step 2: Sum the active 1-bits → ${num}`
+                  `Step 2: Sum active 1-bits → ${num}`
                 ]
               };
             }
           },
-          bitwise: {
-            name: "Bitwise & Modulo Operators",
+          complexity: {
+            name: "[COLLEGE] Big-O Asymptotic Complexity",
             gen() {
-              const a = Math.floor(Math.random() * 35) + 12;
-              const b = Math.floor(Math.random() * 7) + 3;
-              const rem = a % b;
-              return {
-                question: `Evaluate JS/Python expression:\n${a} % ${b}`,
-                answer: rem,
-                steps: [
-                  `Step 1: '%' is the modulo operator (remainder after integer division).`,
-                  `Step 2: ${a} ÷ ${b} = ${Math.floor(a / b)} with remainder ${rem}`
-                ]
-              };
+              const cases = [
+                {
+                  q: "Worst-case time complexity of Binary Search on n sorted items?",
+                  a: "O(log n)",
+                  s: ["Each comparison halves the search space.", "Complexity: O(log n)"]
+                },
+                {
+                  q: "Average-case time complexity of Merge Sort on n items?",
+                  a: "O(n log n)",
+                  s: ["Divides array log(n) times and merges n elements per level.", "Complexity: O(n log n)"]
+                },
+                {
+                  q: "Average lookup time complexity in a Hash Table?",
+                  a: "O(1)",
+                  s: ["Direct hash index lookup runs in constant time.", "Complexity: O(1)"]
+                },
+                {
+                  q: "Worst-case complexity of two nested loops each running n times?",
+                  a: "O(n^2)",
+                  s: ["n outer iterations × n inner iterations = n².", "Complexity: O(n^2)"]
+                }
+              ];
+              const c = cases[Math.floor(Math.random() * cases.length)];
+              return { question: c.q, answer: c.a, steps: c.s };
             }
           },
-          loops: {
-            name: "Loop Trace & Array Indexing",
+          recursion: {
+            name: "[COLLEGE] Recursive Stack Evaluation",
             gen() {
-              const start = Math.floor(Math.random() * 4) + 1;
-              const steps = Math.floor(Math.random() * 4) + 3;
-              let sum = 0;
-              for (let i = start; i < start + steps; i++) sum += i;
+              const n = Math.floor(Math.random() * 4) + 4;
+              const fact = (k) => (k <= 1 ? 1 : k * fact(k - 1));
+              const ans = fact(n);
               return {
-                question: `let s = 0;\nfor (let i = ${start}; i < ${start + steps}; i++) s += i;\nWhat is s?`,
-                answer: sum,
+                question: `function f(n) { return n <= 1 ? 1 : n * f(n - 1); }\nEvaluate f(${n}):`,
+                answer: ans,
                 steps: [
-                  `Step 1: Loop runs for i = ${Array.from({ length: steps }, (_, k) => start + k).join(", ")}`,
-                  `Step 2: Sum those values → ${sum}`
+                  `Step 1: f(n) computes n! recursively.`,
+                  `Step 2: ${n}! = ${Array.from({ length: n }, (_, i) => n - i).join(" × ")} = ${ans}`
                 ]
               };
             }
           }
         }
       },
-/* === SECTION 11/12: SUBJECT 05 - ENGLISH === */
+/* === SECTION 16/20: ENGLISH (VOCABULARY & COLLEGE RHETORIC) === */
       english: {
         label: "ENGLISH",
-        placeholder: "Type the word or answer...",
+        placeholder: "Type the exact word or term...",
         topics: {
           vocabulary: {
-            name: "Cyber & Academic Vocabulary",
+            name: "Academic & GRE Vocabulary",
             gen() {
               const words = [
-                { q: "Synonym for 'Ephemeral' (Short-lived / Fleeting)?", a: "Fleeting", s: ["'Ephemeral' means lasting for a very short time.", "Closest match: Fleeting."] },
-                { q: "Antonym for 'Benevolent' (Malevolent / Kind)?", a: "Malevolent", s: ["'Benevolent' means well-meaning and kindly.", "Its direct opposite is Malevolent."] },
+                { q: "Synonym for 'Ephemeral' (Fleeting / Eternal)?", a: "Fleeting", s: ["'Ephemeral' means lasting for a very short time.", "Answer: Fleeting."] },
                 { q: "Word meaning 'present everywhere at once' (Omnipresent / Dormant)?", a: "Omnipresent", s: ["'Omni-' means all; 'present' means existing in a place.", "Answer: Omnipresent."] },
-                { q: "Synonym for 'Cryptic' (Mysterious / Obvious)?", a: "Mysterious", s: ["'Cryptic' means having a meaning that is hidden or obscure.", "Answer: Mysterious."] }
+                { q: "Word meaning 'using very few words' (Laconic / Verbose)?", a: "Laconic", s: ["Derived from Laconia (Sparta), known for terse speech.", "Answer: Laconic."] },
+                { q: "Word meaning 'harmless or inoffensive' (Innocuous / Virulent)?", a: "Innocuous", s: ["'In-' (not) + 'nocuus' (harmful).", "Answer: Innocuous."] }
               ];
               const w = words[Math.floor(Math.random() * words.length)];
               return { question: w.q, answer: w.a, steps: w.s };
             }
           },
-          grammar: {
-            name: "Grammar & Word Correction",
+          rhetoric: {
+            name: "[COLLEGE] Rhetorical Devices & Literary Analysis",
             gen() {
-              const items = [
-                { q: "Fix the verb: 'Neither of the drones (was / were) active.'", a: "was", s: ["'Neither' is a singular indefinite pronoun.", "Use singular verb: was."] },
-                { q: "Choose right word: 'The laser had a strong (affect / effect).'", a: "effect", s: ["'Effect' is usually a noun meaning result/impact.", "Correct word: effect."] },
-                { q: "Choose right pronoun: 'Between you and (I / me), the vault is open.'", a: "me", s: ["Prepositions like 'between' take object pronouns.", "Correct pronoun: me."] },
-                { q: "Fix spelling: 'accomodate' -> type correct spelling:", a: "accommodate", s: ["Remember double 'c' and double 'm'.", "Correct spelling: accommodate."] }
+              const terms = [
+                {
+                  q: "Rhetorical device contrasting opposite ideas in parallel grammar\n(e.g., 'It was the best of times, it was the worst of times'):",
+                  a: "Antithesis",
+                  s: ["Juxtaposes contrasting concepts in balanced parallel clauses.", "Device: Antithesis."]
+                },
+                {
+                  q: "Figure of speech where a part represents the whole\n(e.g., 'All hands on deck' for sailors):",
+                  a: "Synecdoche",
+                  s: ["Uses a specific part ('hands') to refer to the whole person.", "Device: Synecdoche."]
+                },
+                {
+                  q: "A seemingly self-contradictory statement revealing a deeper truth\n(e.g., 'Less is more'):",
+                  a: "Paradox",
+                  s: ["Combines contradictory ideas that hold truth upon reflection.", "Device: Paradox."]
+                },
+                {
+                  q: "Deliberate understatement using double negatives\n(e.g., 'Not bad' meaning 'very good'):",
+                  a: "Litotes",
+                  s: ["Affirms a positive by negating its contrary.", "Device: Litotes."]
+                }
               ];
-              const g = items[Math.floor(Math.random() * items.length)];
-              return { question: g.q, answer: g.a, steps: g.s };
+              const t = terms[Math.floor(Math.random() * terms.length)];
+              return { question: t.q, answer: t.a, steps: t.s };
             }
           }
         }
       }
     };
-<!-- === SECTION 12/12: CONTROLLER, ANSWER VERIFICATION & INIT === -->
+/* === SECTION 17/20: STATE, DOM REFS & BOB DEBT SYNC === */
     let currentSubject = "math";
     let currentTopic = "arithmetic";
     let currentProblem = null;
@@ -713,7 +810,7 @@
         localStorage.setItem(key, String(Math.max(0, cur - amount)));
       }
     }
-
+/* === SECTION 18/20: TOPIC DROPDOWN & PROBLEM GENERATOR === */
     function populateTopics(subjectKey) {
       const subj = CURRICULUM[subjectKey];
       subjectLabel.textContent = subj.label;
@@ -738,7 +835,7 @@
       answerInput.value = "";
       answerInput.focus();
     }
-
+/* === SECTION 19/20: ANSWER VERIFICATION ENGINE === */
     function checkAnswer() {
       if (!currentProblem) return;
       const raw = answerInput.value.trim();
@@ -752,19 +849,25 @@
 
       if (typeof expected === "number") {
         const numVal = parseFloat(raw);
-        isCorrect = !Number.isNaN(numVal) && Math.abs(numVal - expected) < 0.01;
+        isCorrect = !Number.isNaN(numVal) && Math.abs(numVal - expected) < 0.05;
       } else {
-        isCorrect = raw.toLowerCase() === String(expected).toLowerCase();
+        const cleanRaw = raw.toLowerCase().replace(/\s+/g, "");
+        const cleanExp = String(expected).toLowerCase().replace(/\s+/g, "");
+        isCorrect = cleanRaw === cleanExp;
       }
 
       if (isCorrect) {
         solved++;
         streak++;
-        const reward = 15000 + streak * 2500;
+        const selectedName = topicSelect.options[topicSelect.selectedIndex].textContent;
+        const isCollege = selectedName.includes("[COLLEGE]");
+        const baseReward = isCollege ? 30000 : 15000;
+        const reward = baseReward + streak * 2500;
+
         creditBobDebt(reward);
         document.getElementById("solvedCount").textContent = solved;
         document.getElementById("streakCount").textContent = streak + "x";
-        setBotMood("happy", `Verified! +${reward.toLocaleString()} ZN transferred to Bob's Mars debt!`);
+        setBotMood("happy", `Verified! +${reward.toLocaleString()} ZN sent to Bob's Mars debt!`);
         setTimeout(generateProblem, 1050);
       } else {
         streak = 0;
@@ -773,7 +876,7 @@
         setBotMood("error", "Mismatch detected. Check the neural breakdown on the board.");
       }
     }
-
+<!-- === SECTION 20/20: EVENT LISTENERS & INITIALIZATION === -->
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -812,19 +915,3 @@
   </script>
 </body>
 </html>
-
-              const base = (Math.floor(Math.random() * 9) + 2) * 2;
-              const height = Math.floor(Math.random() * 12) + 3;
-              const area = 0.5 * base * height;
-              return {
-                question: `Triangle Area: base = ${base}, height = ${height}`,
-                answer: area,
-                steps: [
-                  `Step 1: Apply Area = ½ × base × height`,
-                  `Step 2: ½ × ${base} × ${height} = ${area}`
-                ]
-              };
-            }
-          }
-        }
-      },
