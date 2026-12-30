@@ -2531,12 +2531,11 @@ let loreMusicTimer = null;
 let loreMusicStep = 0;
 let loreMasterGain = null;
 
-// Bittersweet minor-9th ambient progression (original composition)
 const LORE_AMBIENT_CHORDS = [
-  { bass: 110.00, pad: [220.00, 261.63, 329.63, 493.88] }, // Am9
-  { bass: 87.31,  pad: [174.61, 220.00, 261.63, 392.00] }, // Fmaj9
-  { bass: 65.41,  pad: [196.00, 246.94, 329.63, 392.00] }, // Cmaj7/G
-  { bass: 82.41,  pad: [164.81, 246.94, 293.66, 392.00] }  // Em7
+  { bass: 110.00, pad: [220.00, 261.63, 329.63, 493.88] },
+  { bass: 87.31,  pad: [174.61, 220.00, 261.63, 392.00] },
+  { bass: 65.41,  pad: [196.00, 246.94, 329.63, 392.00] },
+  { bass: 82.41,  pad: [164.81, 246.94, 293.66, 392.00] }
 ];
 
 function playLoreAmbientStep(step) {
@@ -2552,7 +2551,6 @@ function playLoreAmbientStep(step) {
     const chord = LORE_AMBIENT_CHORDS[step % LORE_AMBIENT_CHORDS.length];
     const duration = 3.4;
 
-    // Warm sub-bass note
     const bassOsc = audioCtx.createOscillator();
     const bassGain = audioCtx.createGain();
     bassOsc.type = "sine";
@@ -2565,7 +2563,6 @@ function playLoreAmbientStep(step) {
     bassOsc.start(now);
     bassOsc.stop(now + duration + 0.05);
 
-    // Floating emotional pad & bell arpeggio
     chord.pad.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const filter = audioCtx.createBiquadFilter();
@@ -2643,3 +2640,51 @@ function closeBobLoreModal() {
   stopLoreAmbientMusic();
   cancelAnimationFrame(loreRaf);
 }
+
+if (bobLoreBtn) {
+  bobLoreBtn.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+  });
+  bobLoreBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openBobLoreModal();
+  });
+}
+
+if (bobLoreClose) {
+  bobLoreClose.addEventListener("click", closeBobLoreModal);
+}
+
+if (bobLoreModal) {
+  bobLoreModal.addEventListener("click", (e) => {
+    if (e.target === bobLoreModal) closeBobLoreModal();
+  });
+}
+
+if (bobLorePrev) {
+  bobLorePrev.addEventListener("click", () => {
+    if (loreIndex > 0) {
+      loreIndex--;
+      updateLoreChapter();
+    }
+  });
+}
+
+if (bobLoreNext) {
+  bobLoreNext.addEventListener("click", () => {
+    if (loreIndex < BOB_LORE_CHAPTERS.length - 1) {
+      loreIndex++;
+      updateLoreChapter();
+    } else {
+      closeBobLoreModal();
+    }
+  });
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && bobLoreModal && bobLoreModal.classList.contains("open")) {
+    closeBobLoreModal();
+  }
+});
+
+refreshBobDebtUI();
