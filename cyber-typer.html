@@ -35,10 +35,10 @@
       justify-content: center;
       padding: 1.5rem;
     }
-/* === SECTION 02/08: TERMINAL, HUD & BAD APPLE SCREEN STYLES === */
+/* === SECTION 02/08: TERMINAL CONTAINER, HEADER & HUD === */
     .terminal {
       width: 100%;
-      max-width: 820px;
+      max-width: 840px;
       background: var(--panel);
       border: 1px solid rgba(0, 240, 255, 0.35);
       padding: 2rem;
@@ -49,7 +49,7 @@
 
     .terminal.bad-apple-active {
       border-color: #ffffff;
-      box-shadow: 0 0 40px rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 42px rgba(255, 255, 255, 0.28);
     }
 
     .top-bar {
@@ -101,7 +101,7 @@
     .stat-val { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; color: var(--green); margin-top: 4px; }
     .stat-val.pink { color: var(--magenta); }
     .stat-val.cyan { color: var(--cyan); }
-/* === SECTION 03/08: PROMPT DISPLAY, INPUTS & ASCII VIEWPORT === */
+/* === SECTION 03/08: PROMPT SCREEN, PIXEL CANVAS & ROTTING APPLE === */
     .prompt-area {
       background: rgba(4, 6, 11, 0.85);
       border: 1px solid rgba(0, 255, 157, 0.35);
@@ -109,7 +109,7 @@
       font-size: 1.2rem;
       line-height: 1.8;
       letter-spacing: 0.5px;
-      min-height: 130px;
+      min-height: 140px;
       margin-bottom: 1.25rem;
       user-select: none;
       position: relative;
@@ -126,15 +126,14 @@
       justify-content: center;
     }
 
-    .bad-apple-screen {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.45rem, 1.35vw, 0.72rem);
-      line-height: 1.05;
-      letter-spacing: 1px;
-      color: #ffffff;
-      white-space: pre;
-      text-align: center;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+    #badAppleCanvas {
+      width: 100%;
+      max-width: 740px;
+      height: 270px;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #000000;
+      image-rendering: pixelated;
     }
 
     .bad-apple-banner {
@@ -153,7 +152,12 @@
     .char.wrong { color: #fff; background: var(--magenta); border-radius: 2px; }
     .char.active { border-bottom: 2px solid var(--cyan); color: #fff; }
 
-    .input-row { display: flex; gap: 0.75rem; }
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: stretch;
+      position: relative;
+    }
 
     #typeInput {
       flex: 1;
@@ -182,6 +186,67 @@
 
     .btn-reset:hover { background: #7affcb; box-shadow: 0 0 18px rgba(0, 255, 157, 0.6); }
 
+    /* Rotting Apple beside Typing Booth */
+    .rotting-apple-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 6, 11, 0.95);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      padding: 0 0.65rem;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      user-select: none;
+    }
+
+    .rotting-apple-slot:hover {
+      border-color: var(--magenta);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.4);
+      transform: scale(1.04);
+    }
+
+    #rottingAppleIcon {
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .apple-popup {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      right: 0;
+      width: max-content;
+      max-width: 280px;
+      background: #04060b;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      padding: 0.6rem 0.85rem;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    .apple-popup::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      right: 16px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+    }
+
+    .apple-popup.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .mode-bar {
       display: flex;
       gap: 0.5rem;
@@ -203,7 +268,7 @@
     .mode-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.1); }
   </style>
 </head>
-<!-- === SECTION 04/08: TERMINAL DOM MARKUP === -->
+<!-- === SECTION 04/08: TERMINAL HTML & ROTTING APPLE BOOTH === -->
 <body>
   <div class="terminal" id="terminalBox">
     <div class="top-bar">
@@ -217,10 +282,10 @@
     </div>
 
     <div class="hud">
-      <div class="stat-box"><div class="stat-label" id="lblTime">TIME</div><div class="stat-val cyan" id="timer">30s</div></div>
-      <div class="stat-box"><div class="stat-label" id="lblWpm">SPEED (WPM)</div><div class="stat-val" id="wpm">0</div></div>
-      <div class="stat-box"><div class="stat-label" id="lblAcc">ACCURACY</div><div class="stat-val" id="acc">100%</div></div>
-      <div class="stat-box"><div class="stat-label" id="lblStreak">STREAK</div><div class="stat-val pink" id="streak">0x</div></div>
+      <div class="stat-box"><div class="stat-label">TIME</div><div class="stat-val cyan" id="timer">30s</div></div>
+      <div class="stat-box"><div class="stat-label">SPEED (WPM)</div><div class="stat-val" id="wpm">0</div></div>
+      <div class="stat-box"><div class="stat-label">ACCURACY</div><div class="stat-val" id="acc">100%</div></div>
+      <div class="stat-box"><div class="stat-label">STREAK</div><div class="stat-val pink" id="streak">0x</div></div>
     </div>
 
     <div class="prompt-area" id="promptDisplay"></div>
@@ -228,6 +293,10 @@
     <div class="input-row">
       <input type="text" id="typeInput" placeholder="Start typing to initiate neural link..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
       <button class="btn-reset" id="resetBtn">REBOOT</button>
+      <div class="rotting-apple-slot" id="rottingAppleBtn" title="Inspect specimen">
+        <canvas id="rottingAppleIcon" width="32" height="32"></canvas>
+        <div class="apple-popup" id="applePopup">Hm.... Seems like this is going to be a Bad Apple</div>
+      </div>
     </div>
   </div>
 <!-- === SECTION 05/08: WEB AUDIO ENGINE & BAD APPLE MELODY === -->
@@ -315,6 +384,19 @@
             osc.start(now + i * 0.045);
             osc.stop(now + i * 0.045 + 0.1);
           });
+        } else if (type === "clue") {
+          [311.13, 466.16].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.09, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.19);
+          });
         }
       } catch (e) {}
     }
@@ -336,99 +418,354 @@
         const gain = audioCtx.createGain();
         osc.type = "square";
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + 0.155);
+        osc.stop(now + 0.145);
       } catch (e) {}
     }
+/* === SECTION 06/08: ROTTING APPLE SPRITE & HIGH-PIXEL BAD APPLE ENGINE === */
+    const appleCanvas = document.getElementById("rottingAppleIcon");
+    const aCtx = appleCanvas ? appleCanvas.getContext("2d") : null;
+    let appleRotTick = 0;
 
-/* === SECTION 06/08: BAD APPLE!! ICONIC SILHOUETTE FRAMES === */
-    const BAD_APPLE_FRAMES = [
-      // Frame 0: The Apple (White on Black)
-      [
-        "                     ██                       ",
-        "                    ████                      ",
-        "                   ██  ██                     ",
-        "               ██████████████                 ",
-        "             ██████████████████               ",
-        "            ████████████████████              ",
-        "            ████████████████████              ",
-        "            ████████████████████              ",
-        "             ██████████████████               ",
-        "              ████████████████                ",
-        "               ██████  ██████                 "
-      ].join("\n"),
+    function animateRottingApple() {
+      if (aCtx) {
+        aCtx.clearRect(0, 0, 32, 32);
+        appleRotTick++;
+        const rotStage = (Math.sin(appleRotTick * 0.025) + 1) * 0.5; // Cycles fresh -> rotting
 
-      // Frame 1: The Apple Inverted (Black on White)
-      [
-        "█████████████████████  ███████████████████████",
-        "████████████████████    ██████████████████████",
-        "███████████████████  ██  █████████████████████",
-        "███████████████              █████████████████",
-        "█████████████                  ███████████████",
-        "████████████                    ██████████████",
-        "████████████                    ██████████████",
-        "████████████                    ██████████████",
-        "█████████████                  ███████████████",
-        "██████████████                ████████████████",
-        "███████████████      ██      █████████████████"
-      ].join("\n"),
+        // Stem & withered leaf
+        aCtx.fillStyle = "#78350f";
+        aCtx.fillRect(15, 3, 2, 5);
+        aCtx.fillStyle = rotStage > 0.5 ? "#65a30d" : "#22c55e";
+        aCtx.fillRect(17, 4, 4, 2);
+        aCtx.fillRect(19, 3, 3, 2);
 
-      // Frame 2: Reimu Hakurei (Big Ribbon & Hair Tubes)
-      [
-        "               ████      ████                 ",
-        "              ██████    ██████                ",
-        "               ██████████████                 ",
-        "                ████████████                  ",
-        "               ██ ████████ ██                 ",
-        "              ██  ████████  ██                ",
-        "              ██ ██████████ ██                ",
-        "                ████████████                  ",
-        "               ██████████████                 ",
-        "              ████████████████                ",
-        "             ██████████████████               "
-      ].join("\n"),
+        // Apple body (transitions from crimson to bruised dark brown/purple)
+        const baseColor = rotStage > 0.65 ? "#4c1d24" : rotStage > 0.35 ? "#991b1b" : "#ef4444";
+        aCtx.fillStyle = baseColor;
+        aCtx.fillRect(9, 8, 14, 16);
+        aCtx.fillRect(7, 10, 18, 12);
+        aCtx.fillRect(10, 24, 12, 2);
 
-      // Frame 3: Marisa Kirisame (Pointed Witch Hat & Broomstick)
-      [
-        "                    ████                      ",
-        "                   ██████                     ",
-        "                  ████████                    ",
-        "              ████████████████                ",
-        "                 ██████████                   ",
-        "                ████████████       ██         ",
-        "          ████████████████████████████        ",
-        "               ██████████████     ████        ",
-        "              ████████████████   ██████       ",
-        "             ██████████████████   ████        ",
-        "            ████████████████████              "
-      ].join("\n"),
+        // Top indentation
+        aCtx.clearRect(14, 8, 4, 2);
 
-      // Frame 4: Spinning Yin-Yang Orb
-      [
-        "                 ██████████                   ",
-        "               ██████████████                 ",
-        "              ████████  ██████                ",
-        "             █████████  ███████               ",
-        "             ██████████████████               ",
-        "             ███████      █████               ",
-        "             ██████  ██   █████               ",
-        "             ███████      █████               ",
-        "              ████████████████                ",
-        "               ██████████████                 ",
-        "                 ██████████                   "
-      ].join("\n")
-    ];
-
-    function renderBadAppleFrame(frameIdx) {
-      const idx = Math.floor(frameIdx / 4) % BAD_APPLE_FRAMES.length;
-      return BAD_APPLE_FRAMES[idx];
+        // Spreading rot spots & pixel mold
+        aCtx.fillStyle = "#1e1b18";
+        aCtx.fillRect(16, 13, 5, 5);
+        aCtx.fillRect(18, 12, 4, 7);
+        if (rotStage > 0.3) {
+          aCtx.fillStyle = "#3f2e21";
+          aCtx.fillRect(10, 17, 4, 4);
+        }
+        if (rotStage > 0.6) {
+          // Pixel spores / flies floating off
+          aCtx.fillStyle = "#a3e635";
+          aCtx.fillRect(17, 15, 2, 2);
+          const flyY = 4 + Math.round(Math.sin(appleRotTick * 0.15) * 2);
+          aCtx.fillStyle = "#94a3b8";
+          aCtx.fillRect(24, flyY, 2, 2);
+        }
+      }
+      requestAnimationFrame(animateRottingApple);
     }
+    animateRottingApple();
 
-/* === SECTION 07/08: GAME STATE, PROMPTS & BAD APPLE OVERRIDE === */
+    // Offscreen low-res pixel buffer for crisp high-density 1-bit pixelation (400x150 -> 800x300)
+    const pixelBuffer = document.createElement("canvas");
+    pixelBuffer.width = 400;
+    pixelBuffer.height = 150;
+    const pCtx = pixelBuffer.getContext("2d");
+
+    function drawBadAppleScene(targetCtx, outW, outH, frameTime) {
+      const w = pixelBuffer.width;
+      const h = pixelBuffer.height;
+      const scene = Math.floor(frameTime / 4.2) % 6;
+      const localT = (frameTime % 4.2) / 4.2;
+      const invert = Math.floor(frameTime / 2.1) % 2 === 1 && (scene === 1 || scene === 3 || scene === 5);
+
+      const bg = invert ? "#ffffff" : "#000000";
+      const fg = invert ? "#000000" : "#ffffff";
+
+      pCtx.fillStyle = bg;
+      pCtx.fillRect(0, 0, w, h);
+      pCtx.fillStyle = fg;
+      pCtx.strokeStyle = fg;
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      if (scene === 0) {
+        // SCENE 1: Iconic Apple Drop, Open Hand Catch & Concentric Ripples
+        const appleY = h * (0.18 + Math.sin(localT * Math.PI * 0.9) * 0.44);
+        const r = 17;
+
+        pCtx.beginPath();
+        pCtx.arc(cx - 6, appleY, r, 0, Math.PI * 2);
+        pCtx.arc(cx + 6, appleY, r, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.fillStyle = bg;
+        pCtx.beginPath();
+        pCtx.arc(cx, appleY - r - 1, 7, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.fillStyle = fg;
+        pCtx.fillRect(cx - 1, appleY - r - 9, 3, 10);
+        pCtx.beginPath();
+        pCtx.ellipse(cx + 8, appleY - r - 7, 8, 3.5, -0.45, 0, Math.PI * 2);
+        pCtx.fill();
+
+        // Silhouette Hand reaching from below
+        const handY = h - 18 - Math.sin(localT * Math.PI) * 14;
+        pCtx.beginPath();
+        pCtx.moveTo(cx - 24, h);
+        pCtx.lineTo(cx - 18, handY);
+        pCtx.lineTo(cx - 10, handY - 6);
+        pCtx.lineTo(cx, handY - 2);
+        pCtx.lineTo(cx + 12, handY - 6);
+        pCtx.lineTo(cx + 20, handY + 2);
+        pCtx.lineTo(cx + 24, h);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // Concentric water/shadow rings
+        for (let i = 0; i < 4; i++) {
+          const prog = (localT + i * 0.25) % 1;
+          pCtx.lineWidth = 1.5 * (1 - prog);
+          pCtx.beginPath();
+          pCtx.ellipse(cx, h * 0.88, 22 + prog * 130, 4 + prog * 15, 0, 0, Math.PI * 2);
+          pCtx.stroke();
+        }
+      } else if (scene === 1) {
+        // SCENE 2: Reimu Hakurei (Detailed Bow, Hair Tubes, Flowing Sleeves & Gohei)
+        const sway = Math.sin(frameTime * 3.2) * 6;
+
+        // Giant Ribbon
+        pCtx.beginPath();
+        pCtx.moveTo(cx, cy - 34);
+        pCtx.lineTo(cx - 42, cy - 56 + sway);
+        pCtx.lineTo(cx - 34, cy - 22 + sway * 0.5);
+        pCtx.closePath();
+        pCtx.fill();
+
+        pCtx.beginPath();
+        pCtx.moveTo(cx, cy - 34);
+        pCtx.lineTo(cx + 42, cy - 56 - sway);
+        pCtx.lineTo(cx + 34, cy - 22 - sway * 0.5);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // Head & Hair Tubes
+        pCtx.beginPath();
+        pCtx.arc(cx, cy - 20, 15, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.fillRect(cx - 18, cy - 17, 6, 32);
+        pCtx.fillRect(cx + 12, cy - 17, 6, 32);
+
+        // Torso & Wide Detached Sleeves
+        pCtx.beginPath();
+        pCtx.moveTo(cx - 11, cy - 4);
+        pCtx.lineTo(cx + 11, cy - 4);
+        pCtx.lineTo(cx + 34, h);
+        pCtx.lineTo(cx - 34, h);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // Flowing Left & Right Shrine Sleeves
+        pCtx.beginPath();
+        pCtx.moveTo(cx - 11, cy - 2);
+        pCtx.quadraticCurveTo(cx - 42, cy - 10 + sway, cx - 58, cy - 24 + sway);
+        pCtx.lineTo(cx - 48, cy + 16 + sway);
+        pCtx.lineTo(cx - 14, cy + 12);
+        pCtx.closePath();
+        pCtx.fill();
+
+        pCtx.beginPath();
+        pCtx.moveTo(cx + 11, cy - 2);
+        pCtx.quadraticCurveTo(cx + 42, cy + 4 - sway, cx + 62, cy - 12 - sway);
+        pCtx.lineTo(cx + 52, cy + 22 - sway);
+        pCtx.lineTo(cx + 14, cy + 12);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // Purification Rod (Gohei)
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.moveTo(cx + 56, cy - 36 - sway);
+        pCtx.lineTo(cx + 38, cy + 28 - sway);
+        pCtx.stroke();
+      } else if (scene === 2) {
+        // SCENE 3: Marisa Kirisame on Broomstick with Pointed Hat & Dense Pixel Starfield
+        const flyX = w * 0.15 + localT * w * 0.7;
+        const flyY = cy + Math.sin(frameTime * 4.5) * 10;
+
+        pCtx.save();
+        pCtx.translate(flyX, flyY);
+        pCtx.rotate(-0.14);
+
+        // Broomstick & Bristles
+        pCtx.fillRect(-68, 10, 125, 3.5);
+        pCtx.beginPath();
+        pCtx.moveTo(-68, 11.5);
+        pCtx.lineTo(-96, 2);
+        pCtx.lineTo(-91, 11.5);
+        pCtx.lineTo(-97, 21);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // Pointed Witch Hat
+        pCtx.beginPath();
+        pCtx.ellipse(4, -24, 30, 6.5, -0.1, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.beginPath();
+        pCtx.moveTo(-13, -24);
+        pCtx.lineTo(20, -24);
+        pCtx.lineTo(-5, -56);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // Head, Flowing Braid & Apron Dress
+        pCtx.beginPath();
+        pCtx.arc(4, -14, 10.5, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.beginPath();
+        pCtx.moveTo(-3, -6);
+        pCtx.lineTo(16, -3);
+        pCtx.lineTo(26, 16);
+        pCtx.lineTo(-24, 16);
+        pCtx.closePath();
+        pCtx.fill();
+        pCtx.restore();
+
+        // Dense Pixel Stardust Trail
+        for (let s = 0; s < 32; s++) {
+          const sx = (flyX - 25 - s * 11 + w * 2) % w;
+          const sy = flyY + Math.sin(s * 1.7 + frameTime * 6) * 24;
+          const sz = (s % 3) + 1;
+          pCtx.fillRect(Math.round(sx), Math.round(sy), sz, sz);
+        }
+      } else if (scene === 3) {
+        // SCENE 4: High-Detail Spinning Yin-Yang Orb with Orbiting Seals
+        const rot = frameTime * 2.6;
+        const radius = 52;
+
+        pCtx.save();
+        pCtx.translate(cx, cy);
+        pCtx.rotate(rot);
+
+        pCtx.lineWidth = 2.5;
+        pCtx.beginPath();
+        pCtx.arc(0, 0, radius, 0, Math.PI * 2);
+        pCtx.stroke();
+
+        pCtx.beginPath();
+        pCtx.arc(0, 0, radius, -Math.PI / 2, Math.PI / 2);
+        pCtx.fill();
+
+        pCtx.beginPath();
+        pCtx.arc(0, -radius / 2, radius / 2, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.fillStyle = bg;
+        pCtx.beginPath();
+        pCtx.arc(0, radius / 2, radius / 2, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.beginPath();
+        pCtx.arc(0, -radius / 2, radius / 6, 0, Math.PI * 2);
+        pCtx.fill();
+
+        pCtx.fillStyle = fg;
+        pCtx.beginPath();
+        pCtx.arc(0, radius / 2, radius / 6, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+      } else if (scene === 4) {
+        // SCENE 5: Sakuya Izayoi Stopwatch & 16 Spinning Throwing Knives
+        pCtx.lineWidth = 2.5;
+        pCtx.beginPath();
+        pCtx.arc(cx, cy, 34, 0, Math.PI * 2);
+        pCtx.stroke();
+        pCtx.fillRect(cx - 3, cy - 40, 6, 6);
+
+        const hAngle = frameTime * 5.5;
+        const mAngle = frameTime * 14.0;
+        pCtx.beginPath();
+        pCtx.moveTo(cx, cy);
+        pCtx.lineTo(cx + Math.cos(hAngle) * 20, cy + Math.sin(hAngle) * 20);
+        pCtx.moveTo(cx, cy);
+        pCtx.lineTo(cx + Math.cos(mAngle) * 29, cy + Math.sin(mAngle) * 29);
+        pCtx.stroke();
+
+        for (let k = 0; k < 16; k++) {
+          const ka = (k / 16) * Math.PI * 2 + frameTime * 1.8;
+          const kx = cx + Math.cos(ka) * 66;
+          const ky = cy + Math.sin(ka) * 52;
+          pCtx.save();
+          pCtx.translate(kx, ky);
+          pCtx.rotate(ka);
+          pCtx.beginPath();
+          pCtx.moveTo(10, 0);
+          pCtx.lineTo(-7, -2.8);
+          pCtx.lineTo(-7, 2.8);
+          pCtx.closePath();
+          pCtx.fill();
+          pCtx.restore();
+        }
+      } else {
+        // SCENE 6: Flandre Scarlet Crystal Wings Silhouette
+        const flap = Math.sin(frameTime * 5) * 6;
+        pCtx.beginPath();
+        pCtx.arc(cx, cy - 18, 12, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.beginPath();
+        pCtx.moveTo(cx - 10, cy - 4);
+        pCtx.lineTo(cx + 10, cy - 4);
+        pCtx.lineTo(cx + 26, h);
+        pCtx.lineTo(cx - 26, h);
+        pCtx.closePath();
+        pCtx.fill();
+
+        // 8 Crystal Wing Branches (4 left, 4 right)
+        for (let side of [-1, 1]) {
+          pCtx.lineWidth = 2;
+          pCtx.beginPath();
+          pCtx.moveTo(cx + side * 8, cy);
+          pCtx.lineTo(cx + side * 125, cy - 28 + flap);
+          pCtx.stroke();
+
+          for (let c = 0; c < 4; c++) {
+            const wx = cx + side * (36 + c * 24);
+            const wy = cy - 6 - c * 6 + flap * (c * 0.25);
+            pCtx.beginPath();
+            pCtx.moveTo(wx, wy);
+            pCtx.lineTo(wx - 5, wy - 14);
+            pCtx.lineTo(wx + 5, wy - 14);
+            pCtx.closePath();
+            pCtx.fill();
+          }
+        }
+      }
+
+      // Blit crisp pixel buffer to main canvas with fine pixel-matrix grid
+      targetCtx.imageSmoothingEnabled = false;
+      targetCtx.clearRect(0, 0, outW, outH);
+      targetCtx.drawImage(pixelBuffer, 0, 0, outW, outH);
+
+      // Fine pixel-grid overlay for extra pixel density look
+      targetCtx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      for (let y = 0; y < outH; y += 2) {
+        targetCtx.fillRect(0, y, outW, 1);
+      }
+      for (let x = 0; x < outW; x += 2) {
+        targetCtx.fillRect(x, 0, 1, outH);
+      }
+    }
     const PROMPTS = {
       cyber: [
         "Bypassing mainframe firewall protocols via encrypted quantum relay node seven.",
@@ -454,8 +791,11 @@
     let streak = 0;
 
     let badAppleActive = false;
-    let badAppleInterval = null;
-    let badAppleFrame = 0;
+    let badAppleRaf = null;
+    let badAppleAudioTimer = null;
+    let badAppleStartTime = 0;
+    let badAppleNoteStep = 0;
+    let applePopupTimer = null;
 
     const terminalBox = document.getElementById("terminalBox");
     const terminalTitle = document.getElementById("terminalTitle");
@@ -465,12 +805,25 @@
     const wpmEl = document.getElementById("wpm");
     const accEl = document.getElementById("acc");
     const streakEl = document.getElementById("streak");
+    const rottingAppleBtn = document.getElementById("rottingAppleBtn");
+    const applePopup = document.getElementById("applePopup");
 
+    if (rottingAppleBtn && applePopup) {
+      rottingAppleBtn.addEventListener("click", () => {
+        playKeySound("clue");
+        applePopup.classList.add("show");
+        clearTimeout(applePopupTimer);
+        applePopupTimer = setTimeout(() => {
+          applePopup.classList.remove("show");
+        }, 3400);
+      });
+    }
     function startBadAppleEasterEgg() {
       if (badAppleActive) return;
       badAppleActive = true;
       clearInterval(timerId);
-      badAppleFrame = 0;
+      badAppleNoteStep = 0;
+      badAppleStartTime = performance.now();
 
       terminalBox.classList.add("bad-apple-active");
       terminalTitle.textContent = "CYBER-TYPER // BAD_APPLE.EXE";
@@ -485,27 +838,34 @@
 
       promptDisplay.innerHTML = `
         <div class="bad-apple-banner">// SHADOW_SIGNAL DETECTED: BAD APPLE!! //</div>
-        <pre class="bad-apple-screen" id="badAppleCanvas"></pre>
+        <canvas id="badAppleCanvas" width="800" height="300"></canvas>
       `;
 
-      const screenEl = document.getElementById("badAppleCanvas");
-      screenEl.textContent = renderBadAppleFrame(0);
-      playBadAppleStep(0);
+      const canvas = document.getElementById("badAppleCanvas");
+      const ctx = canvas.getContext("2d");
 
-      badAppleInterval = setInterval(() => {
-        badAppleFrame++;
-        if (screenEl) {
-          screenEl.textContent = renderBadAppleFrame(badAppleFrame);
-        }
-        playBadAppleStep(badAppleFrame);
+      function renderLoop(now) {
+        if (!badAppleActive) return;
+        const elapsedSec = (now - badAppleStartTime) / 1000;
+        drawBadAppleScene(ctx, canvas.width, canvas.height, elapsedSec);
+        badAppleRaf = requestAnimationFrame(renderLoop);
+      }
+      badAppleRaf = requestAnimationFrame(renderLoop);
+
+      playBadAppleStep(0);
+      badAppleAudioTimer = setInterval(() => {
+        badAppleNoteStep++;
+        playBadAppleStep(badAppleNoteStep);
       }, 150);
     }
 
     function stopBadAppleEasterEgg() {
       if (!badAppleActive) return;
       badAppleActive = false;
-      clearInterval(badAppleInterval);
-      badAppleInterval = null;
+      cancelAnimationFrame(badAppleRaf);
+      clearInterval(badAppleAudioTimer);
+      badAppleRaf = null;
+      badAppleAudioTimer = null;
       terminalBox.classList.remove("bad-apple-active");
       terminalTitle.textContent = "CYBER-TYPER // OVERCLOCK";
       promptDisplay.classList.remove("ascii-mode");
@@ -538,8 +898,6 @@
       loadNewPrompt();
       typeInput.focus();
     }
-
-<!-- === SECTION 08/08: TIMER, INPUT HANDLERS & INIT === -->
     function startTimer() {
       started = true;
       timerId = setInterval(() => {
@@ -569,7 +927,7 @@
       const rawVal = typeInput.value;
       const normalized = rawVal.toLowerCase().replace(/\s+/g, "");
 
-      if (normalized.endsWith("badapple") || normalized.endsWith("touhou")) {
+      if (normalized.endsWith("badapple")) {
         playKeySound("clear");
         startBadAppleEasterEgg();
         return;
