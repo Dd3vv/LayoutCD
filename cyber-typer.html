@@ -321,7 +321,9 @@
 
     const BAD_APPLE_NOTES = [
       311.13, 349.23, 369.99, 415.30, 466.16, 0, 622.25, 554.37,
-      466.16, 0, 311.13, 0, 466.16, 415.30, 369.99, 349.23
+      466.16, 0, 311.13, 0, 466.16, 415.30, 369.99, 349.23,
+      311.13, 349.23, 369.99, 415.30, 466.16, 0, 622.25, 554.37,
+      466.16, 0, 554.37, 622.25, 698.46, 739.99, 698.46, 622.25
     ];
 
     function playBadAppleStep(step) {
@@ -334,72 +336,98 @@
         const gain = audioCtx.createGain();
         osc.type = "square";
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.055, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + 0.165);
+        osc.stop(now + 0.155);
       } catch (e) {}
     }
-/* === SECTION 06/08: BAD APPLE!! PROCEDURAL ASCII SILHOUETTE RENDERER === */
-    const ASCII_W = 46;
-    const ASCII_H = 16;
+
+/* === SECTION 06/08: BAD APPLE!! ICONIC SILHOUETTE FRAMES === */
+    const BAD_APPLE_FRAMES = [
+      // Frame 0: The Apple (White on Black)
+      [
+        "                     ██                       ",
+        "                    ████                      ",
+        "                   ██  ██                     ",
+        "               ██████████████                 ",
+        "             ██████████████████               ",
+        "            ████████████████████              ",
+        "            ████████████████████              ",
+        "            ████████████████████              ",
+        "             ██████████████████               ",
+        "              ████████████████                ",
+        "               ██████  ██████                 "
+      ].join("\n"),
+
+      // Frame 1: The Apple Inverted (Black on White)
+      [
+        "█████████████████████  ███████████████████████",
+        "████████████████████    ██████████████████████",
+        "███████████████████  ██  █████████████████████",
+        "███████████████              █████████████████",
+        "█████████████                  ███████████████",
+        "████████████                    ██████████████",
+        "████████████                    ██████████████",
+        "████████████                    ██████████████",
+        "█████████████                  ███████████████",
+        "██████████████                ████████████████",
+        "███████████████      ██      █████████████████"
+      ].join("\n"),
+
+      // Frame 2: Reimu Hakurei (Big Ribbon & Hair Tubes)
+      [
+        "               ████      ████                 ",
+        "              ██████    ██████                ",
+        "               ██████████████                 ",
+        "                ████████████                  ",
+        "               ██ ████████ ██                 ",
+        "              ██  ████████  ██                ",
+        "              ██ ██████████ ██                ",
+        "                ████████████                  ",
+        "               ██████████████                 ",
+        "              ████████████████                ",
+        "             ██████████████████               "
+      ].join("\n"),
+
+      // Frame 3: Marisa Kirisame (Pointed Witch Hat & Broomstick)
+      [
+        "                    ████                      ",
+        "                   ██████                     ",
+        "                  ████████                    ",
+        "              ████████████████                ",
+        "                 ██████████                   ",
+        "                ████████████       ██         ",
+        "          ████████████████████████████        ",
+        "               ██████████████     ████        ",
+        "              ████████████████   ██████       ",
+        "             ██████████████████   ████        ",
+        "            ████████████████████              "
+      ].join("\n"),
+
+      // Frame 4: Spinning Yin-Yang Orb
+      [
+        "                 ██████████                   ",
+        "               ██████████████                 ",
+        "              ████████  ██████                ",
+        "             █████████  ███████               ",
+        "             ██████████████████               ",
+        "             ███████      █████               ",
+        "             ██████  ██   █████               ",
+        "             ███████      █████               ",
+        "              ████████████████                ",
+        "               ██████████████                 ",
+        "                 ██████████                   "
+      ].join("\n")
+    ];
 
     function renderBadAppleFrame(frameIdx) {
-      const t = frameIdx * 0.16;
-      const phase = Math.floor(frameIdx / 24) % 4;
-      let lines = [];
-
-      for (let y = 0; y < ASCII_H; y++) {
-        let row = "";
-        const ny = (y / (ASCII_H - 1)) * 2 - 1;
-
-        for (let x = 0; x < ASCII_W; x++) {
-          const nx = ((x / (ASCII_W - 1)) * 2 - 1) * 1.45;
-          let isWhite = false;
-
-          if (phase === 0) {
-            // Falling Apple + Silhouette Figure
-            const appleY = -0.75 + ((frameIdx % 24) / 24) * 1.5;
-            const dApple = Math.hypot(nx - 0.35, (ny - appleY) * 1.2);
-            const dHead = Math.hypot(nx + 0.35, ny + 0.25);
-            const inBody = Math.abs(nx + 0.35) < 0.22 + (ny * 0.18) && ny > -0.05;
-            isWhite = dApple < 0.22 || dHead < 0.24 || inBody;
-          } else if (phase === 1) {
-            // Yin-Yang Orbit Spin
-            const angle = Math.atan2(ny, nx) + t * 1.4;
-            const dist = Math.hypot(nx, ny);
-            const orb1 = Math.hypot(nx - Math.cos(t * 1.4) * 0.42, ny - Math.sin(t * 1.4) * 0.42);
-            const orb2 = Math.hypot(nx + Math.cos(t * 1.4) * 0.42, ny + Math.sin(t * 1.4) * 0.42);
-            if (dist < 0.92) {
-              isWhite = (Math.sin(angle) > 0 && orb2 > 0.38) || orb1 < 0.38;
-              if (orb1 < 0.13) isWhite = false;
-              if (orb2 < 0.13) isWhite = true;
-            }
-          } else if (phase === 2) {
-            // Spinning Katana / Scythe Slash & Shadow Dancer
-            const slash = Math.abs(ny - Math.sin(t * 1.8) * nx * 1.1);
-            const dDancer = Math.hypot(nx - Math.sin(t) * 0.35, ny - 0.1);
-            isWhite = slash < 0.11 || (dDancer < 0.36 && (x + y + frameIdx) % 2 === 0);
-          } else {
-            // Expanding Monochrome Ripple Burst
-            const dist = Math.hypot(nx, ny);
-            const wave = Math.sin(dist * 7.5 - t * 2.5);
-            isWhite = wave > 0.08;
-          }
-
-          // Invert contrast every half-cycle for authentic Bad Apple flash transitions
-          if (Math.floor(frameIdx / 12) % 2 === 1) {
-            isWhite = !isWhite;
-          }
-
-          row += isWhite ? "█" : " ";
-        }
-        lines.push(row);
-      }
-      return lines.join("\n");
+      const idx = Math.floor(frameIdx / 4) % BAD_APPLE_FRAMES.length;
+      return BAD_APPLE_FRAMES[idx];
     }
+
 /* === SECTION 07/08: GAME STATE, PROMPTS & BAD APPLE OVERRIDE === */
     const PROMPTS = {
       cyber: [
@@ -470,7 +498,7 @@
           screenEl.textContent = renderBadAppleFrame(badAppleFrame);
         }
         playBadAppleStep(badAppleFrame);
-      }, 130);
+      }, 150);
     }
 
     function stopBadAppleEasterEgg() {
@@ -510,6 +538,7 @@
       loadNewPrompt();
       typeInput.focus();
     }
+
 <!-- === SECTION 08/08: TIMER, INPUT HANDLERS & INIT === -->
     function startTimer() {
       started = true;
