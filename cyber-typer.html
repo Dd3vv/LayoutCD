@@ -426,7 +426,7 @@
         osc.stop(now + 0.145);
       } catch (e) {}
     }
-/* === SECTION 06/08: ROTTING APPLE SPRITE & 1-BIT VIDEO THRESHOLD ENGINE === */
+/* === SECTION 06/08: ROTTING APPLE SPRITE & DIRECT URL BAD APPLE ENGINE === */
     const appleCanvas = document.getElementById("rottingAppleIcon");
     const aCtx = appleCanvas ? appleCanvas.getContext("2d") : null;
     let appleRotTick = 0;
@@ -472,17 +472,30 @@
     }
     animateRottingApple();
 
-    // Mobile-safe HTML5 video loader for ./bad-apple.mp4
+    // Direct Internet Archive stream URL (no GitHub upload required)
+    const BAD_APPLE_STREAM_URL = "https://archive.org";
+
     const baVideo = document.createElement("video");
-    baVideo.src = "./bad-apple.mp4";
+    baVideo.crossOrigin = "anonymous";
+    baVideo.src = BAD_APPLE_STREAM_URL;
     baVideo.loop = true;
-    baVideo.muted = true; // Web Audio synth plays the chiptune audio cleanly on mobile
+    baVideo.muted = true; // Web Audio synth plays the chiptune audio cleanly
     baVideo.playsInline = true;
     baVideo.setAttribute("playsinline", "");
     baVideo.setAttribute("webkit-playsinline", "");
     baVideo.preload = "auto";
 
-    // High-density 1-bit pixel buffer (280x210 -> crisp 2px pixel blocks)
+    let corsTainted = false;
+    baVideo.addEventListener("error", () => {
+      // Retry without crossOrigin attribute if host blocks anonymous CORS
+      if (baVideo.crossOrigin) {
+        corsTainted = true;
+        baVideo.removeAttribute("crossOrigin");
+        baVideo.src = BAD_APPLE_STREAM_URL;
+        baVideo.load();
+      }
+    });
+
     const pixelBuffer = document.createElement("canvas");
     pixelBuffer.width = 280;
     pixelBuffer.height = 210;
@@ -496,32 +509,39 @@
         if (baVideo.paused) baVideo.play().catch(() => {});
         pCtx.drawImage(baVideo, 0, 0, w, h);
 
-        // Threshold every pixel into pure 1-bit monochrome
-        const imgData = pCtx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-        for (let i = 0; i < data.length; i += 4) {
-          const lum = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-          const bit = lum > 127 ? 255 : 0;
-          data[i] = bit;
-          data[i + 1] = bit;
-          data[i + 2] = bit;
-          data[i + 3] = 255;
+        if (!corsTainted) {
+          try {
+            const imgData = pCtx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            for (let i = 0; i < data.length; i += 4) {
+              const lum = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+              const bit = lum > 127 ? 255 : 0;
+              data[i] = bit;
+              data[i + 1] = bit;
+              data[i + 2] = bit;
+              data[i + 3] = 255;
+            }
+            pCtx.putImageData(imgData, 0, 0);
+          } catch (e) {
+            corsTainted = true;
+          }
         }
-        pCtx.putImageData(imgData, 0, 0);
       } else {
         pCtx.fillStyle = "#000000";
         pCtx.fillRect(0, 0, w, h);
         pCtx.fillStyle = "#ffffff";
         pCtx.font = "bold 11px monospace";
         pCtx.textAlign = "center";
-        pCtx.fillText("BUFFERING BAD-APPLE.MP4...", w / 2, h / 2 - 6);
+        pCtx.fillText("STREAMING BAD APPLE!!...", w / 2, h / 2 - 6);
         pCtx.font = "9px monospace";
-        pCtx.fillText("PLACE bad-apple.mp4 IN SITE ROOT", w / 2, h / 2 + 10);
+        pCtx.fillText("ESTABLISHING ARCHIVE.ORG UPLINK", w / 2, h / 2 + 10);
       }
 
       targetCtx.imageSmoothingEnabled = false;
       targetCtx.clearRect(0, 0, outW, outH);
+      targetCtx.filter = corsTainted ? "grayscale(100%) contrast(300%)" : "none";
       targetCtx.drawImage(pixelBuffer, 0, 0, outW, outH);
+      targetCtx.filter = "none";
 
       // Fine pixel-matrix grid
       targetCtx.fillStyle = "rgba(0, 0, 0, 0.22)";
