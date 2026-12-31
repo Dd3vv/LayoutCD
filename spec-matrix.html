@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPEC-MATRIX // Hardware Comparator — Dd3vv</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #04060b;
+      --panel: rgba(10, 16, 28, 0.92);
+      --cyan: #00f0ff;
+      --magenta: #ff2a85;
+      --green: #00ff9d;
+      --gold: #ffbe0b;
+      --text: #e2e8f0;
+      --muted: #7c8da6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.14), transparent 60%),
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100dvh;
+      padding: 1.5rem 1rem 6.5rem;
+      position: relative;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.14);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
+    .title-group {
+      border-left: 4px solid var(--cyan);
+      padding-left: 0.9rem;
+    }
+
+    .sys-tag {
+      font-size: 0.68rem;
+      color: var(--green);
+      letter-spacing: 2px;
+      margin-bottom: 0.25rem;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.25rem, 3vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .currency-select, .search-input, .custom-input {
+      background: rgba(4, 6, 11, 0.95);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 0.5rem 0.75rem;
+      outline: none;
+    }
+
+    .currency-select {
+      color: var(--gold);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.76rem;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      padding: 0.5rem 0.85rem;
+      transition: 0.2s;
+    }
+
+    .back-link:hover { background: var(--cyan); color: #04060b; }
+
+    /* CATEGORY TABS & TOOLBAR */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: rgba(10, 16, 28, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      color: var(--muted);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.6rem 1rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover { border-color: var(--cyan); color: #fff; }
+
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #04060b;
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .search-input { width: 220px; }
+
+    .btn-custom-toggle {
+      background: rgba(255, 42, 133, 0.14);
+      border: 1px solid var(--magenta);
+      color: var(--magenta);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.52rem 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-custom-toggle:hover { background: var(--magenta); color: #fff; }
+
+    /* CUSTOM HARDWARE MODAL / DRAWER */
+    .custom-drawer {
+      background: var(--panel);
+      border: 1px solid var(--magenta);
+      padding: 1.15rem;
+      margin-bottom: 1.35rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .custom-drawer.hidden { display: none; }
+
+    .custom-drawer h3 {
+      grid-column: 1 / -1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      color: var(--magenta);
+      letter-spacing: 1.5px;
+    }
+
+    .btn-add-custom {
+      background: var(--green);
+      color: #04060b;
+      border: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 0.55rem 1rem;
+      cursor: pointer;
+    }
+    /* COMPARISON MATRIX SECTION */
+    .matrix-panel {
+      background: var(--panel);
+      border: 1px solid rgba(0, 255, 157, 0.45);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 0 28px rgba(0, 255, 157, 0.14);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
+    .matrix-panel.hidden { display: none; }
+
+    .matrix-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(0, 255, 157, 0.25);
+      padding-bottom: 0.7rem;
+    }
+
+    .matrix-header h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: var(--green);
+      letter-spacing: 1.5px;
+    }
+
+    .btn-clear {
+      background: rgba(255, 42, 85, 0.16);
+      border: 1px solid #ff2a55;
+      color: #ff2a55;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover { background: #ff2a55; color: #fff; }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.8rem;
+    }
+
+    table.compare-table th,
+    table.compare-table td {
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      padding: 0.7rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.compare-table th {
+      background: rgba(0, 240, 255, 0.08);
+      font-family: 'Orbitron', sans-serif;
+      color: #fff;
+      font-size: 0.82rem;
+    }
+
+    table.compare-table td.factor-col {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      width: 170px;
+      background: rgba(4, 6, 11, 0.7);
+      letter-spacing: 0.8px;
+    }
+
+    .winner-cell {
+      background: rgba(0, 255, 157, 0.11);
+      color: var(--green);
+      font-weight: 700;
+      box-shadow: inset 0 0 12px rgba(0, 255, 157, 0.12);
+    }
+
+    .winner-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      background: var(--green);
+      color: #04060b;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      padding: 1px 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .remove-col-btn {
+      display: inline-block;
+      margin-top: 0.4rem;
+      background: transparent;
+      border: 1px solid rgba(255, 42, 133, 0.5);
+      color: var(--magenta);
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+
+    /* HARDWARE CATALOG GRID */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .hw-card {
+      background: var(--panel);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.2s;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    .hw-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.16);
+    }
+
+    .hw-card.selected {
+      border-color: var(--green);
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.25);
+    }
+
+    .hw-cat-tag {
+      font-size: 0.65rem;
+      color: var(--magenta);
+      letter-spacing: 1px;
+      margin-bottom: 0.35rem;
+    }
+
+    .hw-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.96rem;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+
+    .hw-price {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .hw-mini-specs {
+      list-style: none;
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      margin-bottom: 1rem;
+    }
+
+    .hw-mini-specs span { color: var(--text); }
+
+    .btn-compare {
+      width: 100%;
+      padding: 0.6rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan);
+      transition: 0.2s;
+    }
+
+    .btn-compare:hover { background: var(--cyan); color: #04060b; }
+
+    .btn-compare.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #04060b;
+    }
+
+    /* FLOATING DOCK BAR */
+    .compare-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(6, 11, 20, 0.96);
+      border-top: 1px solid var(--green);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      z-index: 50;
+      box-shadow: 0 -6px 25px rgba(0, 255, 157, 0.2);
+    }
+
+    .compare-dock.hidden { display: none; }
+
+    .dock-text {
+      font-size: 0.78rem;
+      color: #fff;
+    }
+
+    .dock-text span { color: var(--green); font-weight: 700; }
+
+    .btn-jump {
+      background: var(--green);
+      color: #04060b;
+      border: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 0.55rem 1.1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <div class="sys-tag">SILICON_INDEX // MULTI-CURRENCY BENCHMARK</div>
+        <h1>SPEC-MATRIX // COMPARATOR</h1>
+      </div>
+      <div class="header-actions">
+        <select id="currencySelect" class="currency-select" aria-label="Select Currency">
+          <option value="INR">₹ INR (Rupee)</option>
+          <option value="USD">$ USD (US Dollar)</option>
+          <option value="EUR">€ EUR (Euro)</option>
+          <option value="JPY">¥ JPY (Yen)</option>
+          <option value="GBP">£ GBP (Pound)</option>
+          <option value="AUD">A$ AUD (Aus Dollar)</option>
+          <option value="CAD">C$ CAD (Can Dollar)</option>
+          <option value="AED">د.إ AED (Dirham)</option>
+        </select>
+        <a href="./index.html" class="back-link">← RETURN TO VAULT</a>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" data-cat="ALL">ALL HARDWARE</button>
+        <button class="tab-btn" data-cat="LAPTOP">LAPTOPS</button>
+        <button class="tab-btn" data-cat="MOBILE">MOBILES</button>
+        <button class="tab-btn" data-cat="PCPART">PC PARTS</button>
+        <button class="tab-btn" data-cat="ROBOTICS">ROBOTIC MCUs</button>
+      </div>
+      <div class="toolbar-right">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search model, CPU, GPU..." />
+        <button type="button" id="toggleCustomBtn" class="btn-custom-toggle">+ ADD CUSTOM MODEL</button>
+      </div>
+    </div>
+
+    <form id="customDrawer" class="custom-drawer hidden">
+      <h3>// INJECT CUSTOM HARDWARE NODE INTO MATRIX</h3>
+      <select id="cCat" class="custom-input">
+        <option value="LAPTOP">Laptop</option>
+        <option value="MOBILE">Mobile</option>
+        <option value="PCPART">PC Part</option>
+        <option value="ROBOTICS">Robotic MCU</option>
+      </select>
+      <input type="text" id="cName" class="custom-input" placeholder="Model Name (e.g. ThinkPad X1)" required />
+      <input type="number" id="cPriceUsd" class="custom-input" placeholder="Approx Price in USD ($)" required />
+      <input type="text" id="cF1" class="custom-input" placeholder="Factor 1: Core / SoC / Chip" required />
+      <input type="text" id="cF2" class="custom-input" placeholder="Factor 2: Memory / VRAM / Flash" required />
+      <input type="text" id="cF3" class="custom-input" placeholder="Factor 3: Display / Clock / Pins" required />
+      <input type="text" id="cF4" class="custom-input" placeholder="Factor 4: Battery / TDP / Voltage" required />
+      <input type="text" id="cF5" class="custom-input" placeholder="Factor 5: Connectivity / Extras" required />
+      <input type="number" id="cPerf" class="custom-input" min="1" max="100" placeholder="Perf Score (1-100)" value="85" required />
+      <button type="submit" class="btn-add-custom">⚡ ADD &amp; COMPARE</button>
+    </form>
+
+    <section id="matrixPanel" class="matrix-panel hidden">
+      <div class="matrix-header">
+        <h2 id="matrixTitle">SIDE-BY-SIDE MATRIX (2 SELECTED)</h2>
+        <button type="button" id="clearCompareBtn" class="btn-clear">✕ CLEAR SELECTION</button>
+      </div>
+      <div class="table-scroll">
+        <table class="compare-table" id="compareTable"></table>
+      </div>
+    </section>
+
+    <main class="catalog-grid" id="catalogGrid"></main>
+  </div>
+
+  <div id="compareDock" class="compare-dock hidden">
+    <div class="dock-text">DOCKED FOR COMPARISON: <span id="dockCount">0</span> / 4 MODELS</div>
+    <button type="button" id="jumpMatrixBtn" class="btn-jump">▲ VIEW COMPARISON MATRIX</button>
+  </div>
+  <script>
+    // Exchange rates relative to 1 USD
+    const CURRENCIES = {
+      INR: { symbol: "₹", rate: 84.5, decimals: 0 },
+      USD: { symbol: "$", rate: 1.0, decimals: 0 },
+      EUR: { symbol: "€", rate: 0.92, decimals: 0 },
+      JPY: { symbol: "¥", rate: 154.0, decimals: 0 },
+      GBP: { symbol: "£", rate: 0.79, decimals: 0 },
+      AUD: { symbol: "A$", rate: 1.53, decimals: 0 },
+      CAD: { symbol: "C$", rate: 1.39, decimals: 0 },
+      AED: { symbol: "د.إ", rate: 3.67, decimals: 0 }
+    };
+
+    const HARDWARE_DB = [
+      // LAPTOPS
+      {
+        id: "lap-macbook-air-m3",
+        cat: "LAPTOP",
+        name: "MacBook Air 15 (M3)",
+        priceUsd: 1299,
+        perfScore: 86,
+        factors: {
+          "Processor / SoC": "Apple M3 (8-Core CPU, 10-Core GPU)",
+          "Memory & Storage": "16GB Unified RAM • 512GB NVMe SSD",
+          "Display": "15.3\" Liquid Retina IPS (60Hz, 500 nits)",
+          "Battery & Charging": "66.5Wh • Up to 18 hrs • MagSafe 3",
+          "Weight & Build": "1.51 kg • Fanless CNC Aluminum",
+          "I/O & Wireless": "2x Thunderbolt 4, Wi-Fi 6E, BT 5.3"
+        }
+      },
+      {
+        id: "lap-rog-zephyrus-g14",
+        cat: "LAPTOP",
+        name: "ASUS ROG Zephyrus G14",
+        priceUsd: 1599,
+        perfScore: 93,
+        factors: {
+          "Processor / SoC": "AMD Ryzen 9 8945HS + RTX 4060 (8GB)",
+          "Memory & Storage": "16GB LPDDR5X • 1TB PCIe 4.0 SSD",
+          "Display": "14\" 3K OLED (120Hz, 0.2ms, G-SYNC)",
+          "Battery & Charging": "73Wh • 180W Slim Adapter + USB-C PD",
+          "Weight & Build": "1.50 kg • CNC Aluminum Slash Lighting",
+          "I/O & Wireless": "USB4, HDMI 2.1, microSD, Wi-Fi 6E"
+        }
+      },
+      {
+        id: "lap-lenovo-loq",
+        cat: "LAPTOP",
+        name: "Lenovo LOQ 15 Gen 9",
+        priceUsd: 899,
+        perfScore: 81,
+        factors: {
+          "Processor / SoC": "Intel Core i7-13650HX + RTX 4050 (6GB)",
+          "Memory & Storage": "16GB DDR5-4800 • 512GB Gen4 SSD",
+          "Display": "15.6\" FHD IPS (144Hz, 100% sRGB)",
+          "Battery & Charging": "60Wh • 170W Rapid Charge Pro",
+          "Weight & Build": "2.38 kg • Polycarbonate Gaming Chassis",
+          "I/O & Wireless": "3x USB-A, USB-C PD, HDMI 2.1, RJ45"
+        }
+      },
+      {
+        id: "lap-dell-xps14",
+        cat: "LAPTOP",
+        name: "Dell XPS 14 (9440)",
+        priceUsd: 1699,
+        perfScore: 88,
+        factors: {
+          "Processor / SoC": "Intel Core Ultra 7 155H + RTX 4050",
+          "Memory & Storage": "32GB LPDDR5X • 1TB NVMe SSD",
+          "Display": "14.5\" 3.2K OLED Touch (120Hz)",
+          "Battery & Charging": "69.5Wh • 100W Type-C ExpressCharge",
+          "Weight & Build": "1.68 kg • Machined Aluminum + Gorilla Glass",
+          "I/O & Wireless": "3x Thunderbolt 4, microSDXC, Wi-Fi 7"
+        }
+      },
+
+      // MOBILES
+      {
+        id: "mob-s24-ultra",
+        cat: "MOBILE",
+        name: "Samsung Galaxy S24 Ultra",
+        priceUsd: 1199,
+        perfScore: 95,
+        factors: {
+          "Chipset / SoC": "Snapdragon 8 Gen 3 for Galaxy (4nm)",
+          "RAM & Storage": "12GB LPDDR5X • 256GB/512GB UFS 4.0",
+          "Display": "6.8\" QHD+ Dynamic AMOLED 2X (1-120Hz)",
+          "Camera System": "200MP Main + 50MP 5x Periscope + 12MP UW",
+          "Battery & Charging": "5000mAh • 45W Wired • 15W Wireless",
+          "Extras & OS": "Built-in S-Pen • Titanium • 7 Yrs OS Updates"
+        }
+      },
+      {
+        id: "mob-iphone-16-pro",
+        cat: "MOBILE",
+        name: "Apple iPhone 16 Pro",
+        priceUsd: 999,
+        perfScore: 96,
+        factors: {
+          "Chipset / SoC": "Apple A18 Pro (3nm, 6-Core GPU)",
+          "RAM & Storage": "8GB RAM • 128GB/256GB NVMe",
+          "Display": "6.3\" Super Retina XDR OLED (120Hz ProMotion)",
+          "Camera System": "48MP Fusion + 48MP UW + 12MP 5x Tetraprism",
+          "Battery & Charging": "3582mAh • 25W MagSafe • USB 3 (10Gbps)",
+          "Extras & OS": "Camera Control Button • Grade 5 Titanium • iOS"
+        }
+      },
+      {
+        id: "mob-oneplus-12",
+        cat: "MOBILE",
+        name: "OnePlus 12",
+        priceUsd: 799,
+        perfScore: 91,
+        factors: {
+          "Chipset / SoC": "Snapdragon 8 Gen 3 (4nm, Adreno 750)",
+          "RAM & Storage": "16GB LPDDR5X • 512GB UFS 4.0",
+          "Display": "6.82\" 2K LTPO AMOLED (120Hz, 4500 nits)",
+          "Camera System": "50MP Sony LYT-808 + 64MP 3x Periscope",
+          "Battery & Charging": "5400mAh • 100W SUPERVOOC • 50W AIRVOOC",
+          "Extras & OS": "Alert Slider • Aqua Touch • IR Blaster"
+        }
+      },
+      {
+        id: "mob-nothing-2a",
+        cat: "MOBILE",
+        name: "Nothing Phone (2a)",
+        priceUsd: 349,
+        perfScore: 76,
+        factors: {
+          "Chipset / SoC": "MediaTek Dimensity 7200 Pro (4nm)",
+          "RAM & Storage": "12GB RAM • 256GB UFS 2.2",
+          "Display": "6.7\" FHD+ Flexible AMOLED (120Hz)",
+          "Camera System": "50MP OIS Main + 50MP Ultra-Wide",
+          "Battery & Charging": "5000mAh • 45W Fast Wired Charging",
+          "Extras & OS": "Glyph Interface LEDs • Clean Nothing OS"
+        }
+      },
+
+      // PC PARTS
+      {
+        id: "pc-rtx-4070-super",
+        cat: "PCPART",
+        name: "NVIDIA RTX 4070 SUPER",
+        priceUsd: 599,
+        perfScore: 90,
+        factors: {
+          "Architecture / Core": "Ada Lovelace • 7,168 CUDA Cores",
+          "Memory / Cache": "12GB GDDR6X (192-bit, 504 GB/s)",
+          "Clock Speed": "1980 MHz Base • 2475 MHz Boost",
+          "TDP & Power": "220W TDP • 1x 16-Pin (12VHPWR)",
+          "Tech & Features": "DLSS 3.5 Frame Gen • Dual AV1 Encoders",
+          "Target Resolution": "1440p Ultra High-FPS / Entry 4K"
+        }
+      },
+      {
+        id: "pc-rx-7800-xt",
+        cat: "PCPART",
+        name: "AMD Radeon RX 7800 XT",
+        priceUsd: 499,
+        perfScore: 87,
+        factors: {
+          "Architecture / Core": "RDNA 3 • 3,840 Stream Processors",
+          "Memory / Cache": "16GB GDDR6 (256-bit, 624 GB/s)",
+          "Clock Speed": "2124 MHz Game • 2430 MHz Boost",
+          "TDP & Power": "263W TDP • 2x 8-Pin PCIe Power",
+          "Tech & Features": "FSR 3 Frame Gen • DisplayPort 2.1",
+          "Target Resolution": "1440p High-Refresh Rasterization"
+        }
+      },
+      {
+        id: "pc-ryzen-7-7800x3d",
+        cat: "PCPART",
+        name: "AMD Ryzen 7 7800X3D",
+        priceUsd: 389,
+        perfScore: 95,
+        factors: {
+          "Architecture / Core": "Zen 4 (AM5) • 8 Cores / 16 Threads",
+          "Memory / Cache": "96MB L3 3D V-Cache • DDR5-5200",
+          "Clock Speed": "4.2 GHz Base • 5.0 GHz Max Boost",
+          "TDP & Power": "120W TDP (~65W Actual Gaming Draw)",
+          "Tech & Features": "PCIe 5.0 • Integrated RDNA 2 Graphics",
+          "Target Resolution": "Flagship Esports & Gaming CPU"
+        }
+      },
+      {
+        id: "pc-i5-14600k",
+        cat: "PCPART",
+        name: "Intel Core i5-14600K",
+        priceUsd: 299,
+        perfScore: 86,
+        factors: {
+          "Architecture / Core": "Raptor Lake Refresh (LGA1700) • 14C (6P+8E)",
+          "Memory / Cache": "24MB Smart Cache • DDR4 & DDR5 Support",
+          "Clock Speed": "3.5 GHz Base • 5.3 GHz Turbo Boost",
+          "TDP & Power": "125W Base • 181W Max Turbo Power",
+          "Tech & Features": "Unlocked Multiplier • UHD 770 iGPU",
+          "Target Resolution": "Hybrid Gaming + Multithreaded Creator"
+        }
+      },
+
+      // ROBOTIC MICROCONTROLLERS
+      {
+        id: "mcu-esp32-s3",
+        cat: "ROBOTICS",
+        name: "ESP32-S3 DevKitC-1",
+        priceUsd: 11,
+        perfScore: 84,
+        factors: {
+          "CPU & Clock": "Dual-Core Xtensa LX7 @ 240 MHz + AI Vector",
+          "SRAM & Flash": "512KB SRAM • 8MB PSRAM • 16MB Flash",
+          "GPIO & Analog": "45x GPIO • 20x 12-bit ADC • 8x PWM",
+          "Wireless & Comms": "Wi-Fi 4 (802.11n) + BLE 5.0 + Native USB OTG",
+          "Logic & Input Voltage": "3.3V Logic • 5V USB / 3.3V Vin",
+          "Best Robotics Use": "Edge AI Vision, Telemetry & Swarm Drones"
+        }
+      },
+      {
+        id: "mcu-arduino-uno-r4",
+        cat: "ROBOTICS",
+        name: "Arduino Uno R4 WiFi",
+        priceUsd: 28,
+        perfScore: 75,
+        factors: {
+          "CPU & Clock": "Renesas RA4M1 (ARM Cortex-M4) @ 48 MHz",
+          "SRAM & Flash": "32KB SRAM • 256KB Flash • 8KB EEPROM",
+          "GPIO & Analog": "14x Digital • 6x 14-bit ADC • 12-bit DAC",
+          "Wireless & Comms": "ESP32-S3 Wi-Fi/BLE Co-Processor + CAN Bus",
+          "Logic & Input Voltage": "5V Tolerant Logic • 6–24V Barrel Input",
+          "Best Robotics Use": "5V Industrial Sensors, Motor Shields & Lab Prototypes"
+        }
+      },
+      {
+        id: "mcu-rpi-pico-2",
+        cat: "ROBOTICS",
+        name: "Raspberry Pi Pico 2 (RP2350)",
+        priceUsd: 6,
+        perfScore: 82,
+        factors: {
+          "CPU & Clock": "Dual ARM Cortex-M33 / RISC-V @ 150 MHz",
+          "SRAM & Flash": "520KB SRAM • 4MB QSPI Flash",
+          "GPIO & Analog": "26x Multi-Function GPIO • 12x PIO State Machines",
+          "Wireless & Comms": "2x UART, 2x SPI, 2x I2C, USB 1.1 Host/Device",
+          "Logic & Input Voltage": "3.3V Logic • 1.8V–5.5V Wide VSYS Input",
+          "Best Robotics Use": "Ultra-Fast Servo/Stepper PIO Timing & LiPo Bots"
+        }
+      },
+      {
+        id: "mcu-teensy-41",
+        cat: "ROBOTICS",
+        name: "PJRC Teensy 4.1",
+        priceUsd: 32,
+        perfScore: 94,
+        factors: {
+          "CPU & Clock": "ARM Cortex-M7 (NXP i.MX RT1062) @ 600 MHz",
+          "SRAM & Flash": "1024KB Tightly-Coupled RAM • 8MB Flash",
+          "GPIO & Analog": "55x I/O Pins • 35x PWM • 18x Analog Inputs",
+          "Wireless & Comms": "3x CAN FD, 8x Serial, Ethernet PHY, SDIO",
+          "Logic & Input Voltage": "3.3V Logic • 3.6V–5.5V Input",
+          "Best Robotics Use": "High-Speed Flight Controllers & Inverse Kinematics"
+        }
+      },
+      {
+        id: "mcu-jetson-orin-nano",
+        cat: "ROBOTICS",
+        name: "NVIDIA Jetson Orin Nano 8GB",
+        priceUsd: 249,
+        perfScore: 99,
+        factors: {
+          "CPU & Clock": "6-Core Cortex-A78AE + 1024-Core Ampere GPU (40 TOPS)",
+          "SRAM & Flash": "8GB 128-bit LPDDR5 • NVMe M.2 SSD Slot",
+          "GPIO & Analog": "40-Pin Header (PWM, I2C, SPI, UART) + 2x MIPI CSI",
+          "Wireless & Comms": "GbE Ethernet, 4x USB 3.2, M.2 Key E Wi-Fi",
+          "Logic & Input Voltage": "3.3V Header • 7W–15W Configurable TDP (9–19V DC)",
+          "Best Robotics Use": "ROS 2 SLAM, LiDAR Navigation & Local Vision AI"
+        }
+      }
+    ];
+
+    let activeCategory = "ALL";
+    let searchQuery = "";
+    let activeCurrency = "INR";
+    let selectedIds = ["lap-macbook-air-m3", "lap-rog-zephyrus-g14"]; // Pre-loaded 2-item comparison
+
+    const catalogGrid = document.getElementById("catalogGrid");
+    const matrixPanel = document.getElementById("matrixPanel");
+    const matrixTitle = document.getElementById("matrixTitle");
+    const compareTable = document.getElementById("compareTable");
+    const compareDock = document.getElementById("compareDock");
+    const dockCount = document.getElementById("dockCount");
+    const currencySelect = document.getElementById("currencySelect");
+    const searchInput = document.getElementById("searchInput");
+
+    function formatPrice(usdAmount) {
+      const c = CURRENCIES[activeCurrency] || CURRENCIES.INR;
+      const converted = usdAmount * c.rate;
+      const formatted = converted.toLocaleString(activeCurrency === "INR" ? "en-IN" : "en-US", {
+        minimumFractionDigits: c.decimals,
+        maximumFractionDigits: c.decimals
+      });
+      return `${c.symbol}${formatted}`;
+    }
+
+    function toggleCompare(id) {
+      const idx = selectedIds.indexOf(id);
+      if (idx > -1) {
+        selectedIds.splice(idx, 1);
+      } else {
+        if (selectedIds.length >= 4) {
+          selectedIds.shift(); // Keep max 4 columns smoothly
+        }
+        selectedIds.push(id);
+      }
+      renderAll();
+    }
+    function renderMatrix() {
+      const items = selectedIds.map(id => HARDWARE_DB.find(x => x.id === id)).filter(Boolean);
+      dockCount.textContent = items.length;
+
+      if (items.length === 0) {
+        matrixPanel.classList.add("hidden");
+        compareDock.classList.add("hidden");
+        return;
+      }
+
+      compareDock.classList.remove("hidden");
+      matrixPanel.classList.remove("hidden");
+      matrixTitle.textContent = `SIDE-BY-SIDE MATRIX (${items.length} OF 4 DOCKED)`;
+
+      // Determine lowest price & highest performance score for winner highlights
+      const minPrice = Math.min(...items.map(i => i.priceUsd));
+      const maxPerf = Math.max(...items.map(i => i.perfScore));
+
+      // Collect all unique factor keys across selected devices (at least 6 factors)
+      const factorKeys = [];
+      items.forEach(item => {
+        Object.keys(item.factors).forEach(k => {
+          if (!factorKeys.includes(k)) factorKeys.push(k);
+        });
+      });
+
+      let thead = `<thead><tr><th class="factor-col">KEY FACTOR</th>`;
+      items.forEach(item => {
+        thead += `
+          <th>
+            <div style="font-size:0.64rem;color:var(--cyan);margin-bottom:2px;">${item.cat}</div>
+            <div>${item.name}</div>
+            <button type="button" class="remove-col-btn" onclick="toggleCompare('${item.id}')">✕ REMOVE</button>
+          </th>
+        `;
+      });
+      thead += `</tr></thead>`;
+
+      let tbody = `<tbody>`;
+
+      // Row 1: Price Comparison
+      tbody += `<tr><td class="factor-col">PRICE (${activeCurrency})</td>`;
+      items.forEach(item => {
+        const isCheapest = items.length > 1 && item.priceUsd === minPrice;
+        tbody += `<td class="${isCheapest ? "winner-cell" : ""}" style="font-family:'Orbitron',sans-serif;color:${isCheapest ? "var(--green)" : "var(--gold)"};">
+          ${formatPrice(item.priceUsd)}${isCheapest ? '<span class="winner-badge">BEST VALUE</span>' : ""}
+        </td>`;
+      });
+      tbody += `</tr>`;
+
+      // Row 2: Benchmark / Capability Index
+      tbody += `<tr><td class="factor-col">SILICON INDEX</td>`;
+      items.forEach(item => {
+        const isTop = items.length > 1 && item.perfScore === maxPerf;
+        tbody += `<td class="${isTop ? "winner-cell" : ""}">
+          ${item.perfScore} / 100${isTop ? '<span class="winner-badge">TOP TIER</span>' : ""}
+        </td>`;
+      });
+      tbody += `</tr>`;
+
+      // Rows 3–8: All 6 Key Hardware Factors
+      factorKeys.forEach(key => {
+        tbody += `<tr><td class="factor-col">${key.toUpperCase()}</td>`;
+        items.forEach(item => {
+          tbody += `<td>${item.factors[key] || "—"}</td>`;
+        });
+        tbody += `</tr>`;
+      });
+
+      tbody += `</tbody>`;
+      compareTable.innerHTML = thead + tbody;
+    }
+    function renderCatalog() {
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = HARDWARE_DB.filter(item => {
+        const matchCat = activeCategory === "ALL" || item.cat === activeCategory;
+        const blob = (item.name + " " + item.cat + " " + Object.values(item.factors).join(" ")).toLowerCase();
+        return matchCat && blob.includes(q);
+      });
+
+      catalogGrid.innerHTML = filtered.map(item => {
+        const isSel = selectedIds.includes(item.id);
+        const entries = Object.entries(item.factors).slice(0, 4);
+        return `
+          <article class="hw-card ${isSel ? "selected" : ""}">
+            <div>
+              <div class="hw-cat-tag">${item.cat} // INDEX ${item.perfScore}</div>
+              <h3 class="hw-name">${item.name}</h3>
+              <div class="hw-price">${formatPrice(item.priceUsd)}</div>
+              <ul class="hw-mini-specs">
+                ${entries.map(([k, v]) => `<li><strong>${k}:</strong> <span>${v}</span></li>`).join("")}
+              </ul>
+            </div>
+            <button type="button" class="btn-compare ${isSel ? "active" : ""}" onclick="toggleCompare('${item.id}')">
+              ${isSel ? "✓ DOCKED IN MATRIX" : "+ COMPARE SPECS"}
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderMatrix();
+      renderCatalog();
+    }
+
+    currencySelect.addEventListener("change", (e) => {
+      activeCurrency = e.target.value;
+      renderAll();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById("categoryTabs").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("tab-btn")) return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      activeCategory = e.target.dataset.cat;
+      renderCatalog();
+    });
+
+    document.getElementById("clearCompareBtn").addEventListener("click", () => {
+      selectedIds = [];
+      renderAll();
+    });
+
+    document.getElementById("jumpMatrixBtn").addEventListener("click", () => {
+      matrixPanel.scrollIntoView({ behavior: "smooth" });
+    });
+    const customDrawer = document.getElementById("customDrawer");
+    document.getElementById("toggleCustomBtn").addEventListener("click", () => {
+      customDrawer.classList.toggle("hidden");
+    });
+
+    customDrawer.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newId = "custom-" + Date.now();
+      HARDWARE_DB.unshift({
+        id: newId,
+        cat: document.getElementById("cCat").value,
+        name: document.getElementById("cName").value.trim(),
+        priceUsd: Math.max(1, Number(document.getElementById("cPriceUsd").value) || 100),
+        perfScore: Math.min(100, Math.max(1, Number(document.getElementById("cPerf").value) || 80)),
+        factors: {
+          "Processor / SoC": document.getElementById("cF1").value.trim(),
+          "Memory & Storage": document.getElementById("cF2").value.trim(),
+          "Display / Clock / Pins": document.getElementById("cF3").value.trim(),
+          "Battery / Power": document.getElementById("cF4").value.trim(),
+          "Connectivity & Extras": document.getElementById("cF5").value.trim()
+        }
+      });
+      customDrawer.reset();
+      customDrawer.classList.add("hidden");
+      toggleCompare(newId);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
