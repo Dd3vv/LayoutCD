@@ -371,21 +371,26 @@
     }
 
     async function fetchLiveHardware(query, cat) {
-      feedStatus.textContent = `// SCANNING LIVE PRICES & IMAGES [${cat}]...`;
+      feedStatus.textContent = `// SCANNING LIVE HARDWARE & PRICES [${cat}]...`;
       catalogGrid.innerHTML = "";
 
       try {
-        const res = await fetch(`/api/specs?q=${encodeURIComponent(query || "")}&cat=${encodeURIComponent(cat)}`);
+        const edgeUrl = new URL("/api/specs", window.location.origin);
+        edgeUrl.searchParams.set("q", query || "");
+        edgeUrl.searchParams.set("cat", cat);
+        const res = await fetch(edgeUrl.toString());
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.items) && data.items.length > 0) {
-            liveCatalog = data.items;
-            feedStatus.textContent = `// STREAM ONLINE: ${liveCatalog.length} LIVE MODELS TRACKED [${data.mode}]`;
-            renderCatalog();
-            return;
-          }
+          liveCatalog = Array.isArray(data.items) ? data.items : [];
+          feedStatus.textContent = `// STREAM ONLINE: ${liveCatalog.length} HARDWARE MODELS [${data.mode || "LIVE"}]`;
+          renderCatalog();
+          return;
         }
       } catch (e) {}
+
+      feedStatus.textContent = "// STREAM ERROR: UNABLE TO REACH /api/specs";
+    }
+
 
       try {
         const base = "https://" + "dummyjson.com";
