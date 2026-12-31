@@ -395,17 +395,39 @@
 
       feedStatus.textContent = "// STREAM STANDBY: VERIFY /api/specs DEPLOYMENT";
     }
-    function toggleCompare(itemId) {
+    async function toggleCompare(itemId) {
       const existingIdx = dockedItems.findIndex(x => x.id === itemId);
       if (existingIdx > -1) {
         dockedItems.splice(existingIdx, 1);
-      } else {
-        const found = liveCatalog.find(x => x.id === itemId);
-        if (!found) return;
-        if (dockedItems.length >= 4) dockedItems.shift();
-        dockedItems.push(found);
+        renderAll();
+        return;
       }
+
+      const found = liveCatalog.find(x => x.id === itemId);
+      if (!found) return;
+      if (dockedItems.length >= 4) dockedItems.shift();
+
+      const cloned = JSON.parse(JSON.stringify(found));
+      dockedItems.push(cloned);
       renderAll();
+
+      // Fetch full hardware spec sheet (RAM, Storage, OLED/Hz, Battery) on demand
+      if (cloned.pageToken && !cloned.specsLoaded) {
+        try {
+          const specUrl = new URL("/api/specs", window.location.origin);
+          specUrl.searchParams.set("token", cloned.pageToken);
+          const res = await fetch(specUrl.toString());
+          if (res.ok) {
+            const data = await res.json();
+            if (data.ok && data.factors) {
+              const merchant = cloned.factors["Live Merchant"];
+              cloned.factors = { ...data.factors, "Live Merchant": merchant || "Verified Store" };
+              cloned.specsLoaded = true;
+              renderAll();
+            }
+          }
+        } catch (e) {}
+      }
     }
 
     function renderMatrix() {
